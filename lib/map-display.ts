@@ -7,6 +7,12 @@ export const hiddenTerrainLabels = new Set(['Tushar Mountains', 'Pavant Range', 
 export const roadColors = { Freeway: '#1769aa', Highway: '#d44444', 'State road': '#27834d', 'County road': '#92968b' } as const;
 export const destinationColor = (type: string) => type === 'easy' ? '#2478cc' : type === 'hard' ? '#d54b3f' : '#318b57';
 export const cityLabels = new Set(['salt-lake-city','ogden','logan','brigham-city','tremonton','i84-idaho-border','i84-sr30-junction','boise','malad-city','pocatello','preston','park-valley','oasis','provo','orem','spanish-fork','nephi','fillmore','delta','salina','richfield','price','green-river','moab','blanding','bluff','monticello','vernal','roosevelt','duchesne','heber-city','park-city','tooele','cedar-city','parowan','panguitch','circleville','bryce-canyon','kanab','st-george','mesquite','evanston','rock-springs','cortez','page','grand-canyon','grand-canyon-south-rim','jacob-lake','ely','coalville','milford','hanksville','torrey','escalante','cisco','vernon','simpson-springs','thistle']);
+// Keep a sparse set of geographic anchors at the fit-to-screen scale.
+export const overviewMapLabelIds = new Set<string>([
+  ...homeBases, 'boise', 'pocatello', 'logan', 'ogden', 'salt-lake-city', 'provo',
+  'park-city', 'price', 'vernal', 'moab', 'richfield', 'cedar-city', 'st-george',
+  'kanab', 'cortez', 'page', 'ely', 'evanston',
+]);
 export const destinationHubIds = new Set(destinations.flatMap(destination => destinationHubs(destination)));
 type DestinationMarker = { hub: string; x: number; y: number; anchorX: number; anchorY: number };
 const destinationMarkerSeeds: DestinationMarker[] = destinations.flatMap(destination => destinationHubs(destination).map(hub => {

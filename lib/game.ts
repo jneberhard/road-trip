@@ -145,6 +145,22 @@ const removedRoadDotIds = new Set(['tooele-spiral-jetty-9','tooele-spiral-jetty-
 for (const id of removedRoadDotIds) delete spaces[id];
 for (let i=edges.length-1;i>=0;i--) if(removedRoadDotIds.has(edges[i].a)||removedRoadDotIds.has(edges[i].b)) edges.splice(i,1);
 for (let i=roadMapSegments.length-1;i>=0;i--) if(removedRoadDotIds.has(roadMapSegments[i].a)||removedRoadDotIds.has(roadMapSegments[i].b)) roadMapSegments.splice(i,1);
+// Keep the removed span closed, but connect the remaining Spiral Jetty road
+// at Golden Spike, where the existing road geometry passes the visitor center.
+const jettyApproach='tooele-spiral-jetty-11',jettyDeparture='tooele-spiral-jetty-12',jettyJunction='golden-spike';
+const jettySegmentIndex=roadMapSegments.findIndex(segment=>segment.a===jettyApproach&&segment.b===jettyDeparture);
+const jettyEdgeIndex=edges.findIndex(edge=>edge.a===jettyApproach&&edge.b===jettyDeparture);
+if(jettySegmentIndex>=0&&jettyEdgeIndex>=0){
+ const segment=roadMapSegments[jettySegmentIndex],junction=spaces[jettyJunction];
+ const distance=(point:{x:number;y:number})=>Math.hypot(point.x-junction.x,point.y-junction.y);
+ let split=1;
+ for(let i=2;i<segment.points.length-1;i++)if(distance(segment.points[i])<distance(segment.points[split]))split=i;
+ roadMapSegments.splice(jettySegmentIndex,1,
+  {...segment,b:jettyJunction,points:[...segment.points.slice(0,split),junction]},
+  {...segment,a:jettyJunction,points:[junction,...segment.points.slice(split+1)]});
+ const edge=edges[jettyEdgeIndex];
+ edges.splice(jettyEdgeIndex,1,{...edge,b:jettyJunction},{...edge,a:jettyJunction});
+}
 // Place Dot #245 on the Price–Spanish Fork highway and join its route at that junction.
 const highwayJoinDot='price-scofield-2',highwaySplitA='spanish-fork-price-2',highwaySplitB='spanish-fork-price-3';
 const highwaySegmentIndex=roadMapSegments.findIndex(segment=>edgeKey(segment.a,segment.b)===edgeKey(highwaySplitA,highwaySplitB));
