@@ -1,10 +1,9 @@
 import cards from './cards.json';
 import blackDotNumberIds from './black-dot-number-ids.json';
-import savedMapSettings from './map-settings.json';
-import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mappedLakes, mountainShapes, projectRoadPoint, riverLabels, routeShapes, spaces, stateLabels } from './game';
+import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mappedLakes, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds } from './game';
 
 export const hiddenTerrainLabels = new Set(['Tushar Mountains', 'Pavant Range', 'Wasatch Plateau', 'Wasatch Range']);
-export const roadColors = { Freeway: '#1769aa', Highway: '#d44444', 'State road': '#27834d', 'County road': '#92968b' } as const;
+export const roadColors = { Freeway: '#1769aa', Highway: '#d44444', 'State road': '#27834d', 'County road': '#565b53' } as const;
 export const destinationColor = (type: string) => type === 'easy' ? '#2478cc' : type === 'hard' ? '#d54b3f' : '#318b57';
 export const cityLabels = new Set(['salt-lake-city','ogden','logan','brigham-city','tremonton','i84-idaho-border','i84-sr30-junction','boise','malad-city','pocatello','preston','park-valley','oasis','provo','orem','spanish-fork','nephi','fillmore','delta','salina','richfield','price','green-river','moab','blanding','bluff','monticello','vernal','roosevelt','duchesne','heber-city','park-city','tooele','cedar-city','parowan','panguitch','circleville','bryce-canyon','kanab','st-george','mesquite','evanston','rock-springs','cortez','page','grand-canyon','grand-canyon-south-rim','jacob-lake','ely','coalville','milford','hanksville','torrey','escalante','cisco','vernon','simpson-springs','thistle']);
 // Keep a sparse set of geographic anchors at the fit-to-screen scale.
@@ -32,11 +31,8 @@ for (let pass = 0; pass < 100; pass++) {
   if (!moved) break;
 }
 export const destinationMarkerPositions = new Map(destinationMarkerSeeds.map(marker => [marker.hub, marker]));
-const savedMapPositions = savedMapSettings.positions as Record<string, { x: number; y: number }>;
-const destinationMarkerPosition = (marker: DestinationMarker) => savedMapPositions[marker.hub] ?? marker;
-const savedPosition = (id: string, fallback: { x: number; y: number }) => savedMapPositions[id] ?? fallback;
-const overlapsDestination = (x: number, y: number, dotRadius: number) => destinationMarkerSeeds.some(marker => { const position = destinationMarkerPosition(marker); return Math.hypot(x - position.x, y - position.y) < dotRadius + 2 + .4; });
-export const hiddenHubDots = new Set(hubs.filter(([id,,x,y]) => { const dot = savedPosition(id, { x, y }); return !destinationHubIds.has(id) && overlapsDestination(dot.x, dot.y, 1.2); }).map(([id]) => id));
+const overlapsDestination = (x: number, y: number, dotRadius: number) => destinationMarkerSeeds.some(marker => { const position = marker; return Math.hypot(x - position.x, y - position.y) < dotRadius + 2 + .4; });
+export const hiddenHubDots = new Set(hubs.filter(([id,,x,y]) => { return !boardJunctionIds.has(id) && !destinationHubIds.has(id) && overlapsDestination(x, y, 1.2); }).map(([id]) => id));
 const blackDotPositions: { x: number; y: number; r: number }[] = [];
 const visibleBlackDotPositions: { x: number; y: number; r: number }[] = [];
 const manuallyRemovedBlackDotIds = new Set(['hub:layton','space:salina-meadow-lava-tubes-5','space:page-monument-valley-1','space:page-monument-valley-4','space:kanab-the-wave-1','space:bluff-goosenecks-1','space:bluff-monument-valley-3','space:torrey-hanksville-1','space:price-scofield-1','space:duchesne-roosevelt-1','space:myton-duchesne-2','space:four-corners-kayenta-2']);
@@ -49,19 +45,20 @@ const minimumVisibleDotGap = 1.8;
 function registerBlackDot(id: string, x: number, y: number, r: number, name: string) {
   if (manuallyRemovedBlackDotIds.has(id)) return;
   const visibleRadius = Math.min(r, 1.2);
-  if (overlapsDestination(x, y, visibleRadius) || visibleBlackDotPositions.some(dot => Math.hypot(x - dot.x, y - dot.y) < visibleRadius + dot.r + minimumVisibleDotGap)) { hiddenBlackDots.add(id); return; }
+  const location=id.slice(id.indexOf(':')+1);
+  if (!boardJunctionIds.has(location)&&(overlapsDestination(x, y, visibleRadius) || visibleBlackDotPositions.some(dot => Math.hypot(x - dot.x, y - dot.y) < visibleRadius + dot.r + minimumVisibleDotGap))) { hiddenBlackDots.add(id); return; }
   visibleBlackDotPositions.push({ x, y, r: visibleRadius });
   blackDotPositions.push({ x, y, r });
   numberedBlackDots.set(id, { number: blackDotNumberById.get(id) ?? nextBlackDotNumber++, name });
 }
-for (const marker of destinationMarkerSeeds) { const position = destinationMarkerPosition(marker); blackDotPositions.push({ x: position.x, y: position.y, r: 4 }); }
-for (const [id,name,x,y] of [...hubs].sort((a,b) => Number(cityLabels.has(b[0])) - Number(cityLabels.has(a[0])))) if (!destinationHubIds.has(id) && !homeBases.includes(id as typeof homeBases[number]) && !hiddenHubDots.has(id)) { const position = savedPosition(id, { x, y }); registerBlackDot(`hub:${id}`, position.x, position.y, 2.4, name); }
-for (const space of Object.values(spaces).filter(space => !space.hub)) { const position = savedPosition(space.id, space); registerBlackDot(`space:${space.id}`, position.x, position.y, 2.05, space.name); }
+for (const marker of destinationMarkerSeeds) { const position = marker; blackDotPositions.push({ x: position.x, y: position.y, r: 4 }); }
+for (const [id,name,x,y] of [...hubs].sort((a,b) => Number(cityLabels.has(b[0])) - Number(cityLabels.has(a[0])))) if (!destinationHubIds.has(id) && !homeBases.includes(id as typeof homeBases[number]) && !hiddenHubDots.has(id)) { registerBlackDot(`hub:${id}`, x, y, 2.4, name); }
+for (const space of Object.values(spaces).filter(space => !space.hub)) { registerBlackDot(`space:${space.id}`, space.x, space.y, 2.05, space.name); }
 export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id => id.slice(id.indexOf(':') + 1)));
 
 export type MapLabel = { id: string; text: string; x: number; y: number; anchorX: number; anchorY: number; location: string; priority: number; home?: boolean; color?: string };
 type LabelBox = { left: number; right: number; top: number; bottom: number };
-const labelRoadSegments = routeShapes.flatMap(route => route.points.slice(1).map((point,i) => ({ a: route.points[i], b: point })));
+const labelRoadSegments = roadMapSegments.flatMap(route => route.points.slice(1).map((point,i) => ({ a: route.points[i], b: point })));
 const fixedMapLabels: LabelBox[] = [...stateLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...riverLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...[{ x: bookCliffsShape.label.x, y: bookCliffsShape.label.y, text: bookCliffsShape.name }, ...mountainShapes.filter(shape => !hiddenTerrainLabels.has(shape.name)).map(shape => ({ x: shape.label.x, y: shape.label.y + 28, text: shape.name }))], ...mappedLakes.map(lake => {
   const point = projectRoadPoint(lake.name === 'Great Salt Lake' ? [-112.57,41.19] : lake.name === 'Utah Lake' ? [-111.78,40.19] : [-110.98,37.42]);
   return { x: point.x, y: point.y, text: lake.name };
