@@ -340,7 +340,7 @@ export function destinationHubs(destination:number|typeof destinations[number]){
 export const homeBases=['st-george','richfield','blanding','provo','fillmore','salt-lake-city','ogden','logan'] as const;
 export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
 export type CardReveal={id:string;ownerSeat:number;recipientSeat:number;cardId:string};
-export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;questionDeadline:number|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number};
+export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;questionDeadline:number|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
 export function edgeKey(a:string,b:string){return [a,b].sort().join('|')}
 export function isConstruction(g:Game,e:Edge){const key=edgeKey(e.a,e.b),to=(e as Edge & {to?:string}).to;return e.barrel||g.players.some(p=>p.cones.includes(key)||(!!to&&p.cones.includes(to)))}
 export function die(){return 1+Math.floor(Math.random()*6)}
@@ -568,7 +568,15 @@ export function answer(g:Game,correct:boolean){
  if(g.phase!=='question'||g.pending===null)throw Error('No destination question is waiting.');
  const p=g.players[g.turn],id=g.pending;if(g.questionDeadline!==null&&Date.now()>=g.questionDeadline)correct=false;
  if(correct){p.visited.push(id);log(g,`${p.name} answered correctly and collected ${spaces[p.pos].name}!`);}
- else{const index=p.cards.indexOf(id),oldType=destinations.find(d=>d.id===id)?.type;p.cards.splice(index,1);if(g.stock.length){let replacement=g.stock.findIndex(next=>destinations.find(d=>d.id===next)?.type===oldType);if(replacement<0)replacement=0;p.cards.push(g.stock.splice(replacement,1)[0]);}log(g,`${p.name} missed the question${g.stock.length||g.stock.length===0&&p.cards.length?'; draw a new destination.':' and there are no destinations left in the draw pile.'}`);}
+ else{
+  const index=p.cards.indexOf(id),type=destinations.find(d=>d.id===id)?.type;
+  const replacement=g.stock.findIndex(next=>destinations.find(d=>d.id===next)?.type===type);
+  if(index>=0&&replacement>=0){
+   p.cards[index]=g.stock.splice(replacement,1)[0];
+   log(g,`${p.name} missed the question and drew a new destination of the same type.`);
+  }else log(g,`${p.name} missed the question. No matching destination cards are left, so this stop stays on the itinerary for another try.`);
+ }
+
  g.pending=null;g.pendingQuestion=null;g.questionDeadline=null;
  if(p.pos===p.homeBase&&p.visited.length===p.cards.length&&p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
  endTurn(g);

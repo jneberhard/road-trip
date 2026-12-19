@@ -28,11 +28,11 @@ type Action = {
   revealId?: string;
 };
 
-function publicGame(game: Game, viewerSeat: number) {
+function publicGame(game: Game, viewerSeat: number, rev: number) {
   const visibleReveals=game.cardReveals.filter(reveal=>reveal.recipientSeat===viewerSeat&&game.players[reveal.ownerSeat]?.hand.includes(reveal.cardId));
   const privateChoice=viewerSeat!==game.turn&&['destination-choice','card-reveal','hand'].includes(game.phase);
   const visiblePhase=privateChoice?(game.phase==='destination-choice'?'move':'roll'):game.phase;
-  return { ...game, host: undefined, phase:visiblePhase, pendingScenario:game.phase==='event'||viewerSeat===game.turn?game.pendingScenario:null, pendingDestination:viewerSeat===game.turn?game.pendingDestination:null, roadChoicePending:viewerSeat===game.turn?game.roadChoicePending:false, roadChangeDot:viewerSeat===game.turn?game.roadChangeDot:null, roadChangeType:viewerSeat===game.turn?game.roadChangeType:null, scenarioDeck:[], scenarioDiscard:[], cardReveals:visibleReveals, players: game.players.map(({ token: _,reservedRoadCard: _reserved, ...player },ownerSeat) => ({...player,hand:ownerSeat===viewerSeat?player.hand:player.hand.filter(cardId=>visibleReveals.some(reveal=>reveal.ownerSeat===ownerSeat&&reveal.cardId===cardId))})) };
+  return { ...game, rev, connectedHumans:game.players.filter(player=>!player.bot&&player.token).length, host: undefined, phase:visiblePhase, pendingScenario:game.phase==='event'||viewerSeat===game.turn?game.pendingScenario:null, pendingDestination:viewerSeat===game.turn?game.pendingDestination:null, roadChoicePending:viewerSeat===game.turn?game.roadChoicePending:false, roadChangeDot:viewerSeat===game.turn?game.roadChangeDot:null, roadChangeType:viewerSeat===game.turn?game.roadChangeType:null, scenarioDeck:[], scenarioDiscard:[], cardReveals:visibleReveals, players: game.players.map(({ token: _,reservedRoadCard: _reserved, ...player },ownerSeat) => ({...player,hand:ownerSeat===viewerSeat?player.hand:player.hand.filter(cardId=>visibleReveals.some(reveal=>reveal.ownerSeat===ownerSeat&&reveal.cardId===cardId))})) };
 }
 
 function response(data: unknown, status = 200) {
@@ -47,6 +47,13 @@ function makeCode() {
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as Action;
+    return await roomAction(body);
+  } catch (error) {
+    return response({ error: error instanceof Error ? error.message : "Unable to update the game." }, 400);
+  }
+}
+
+async function roomAction(body: Action, joinRetries = 7): Promise<Response> {
     const db = getDb();
 
     if (body.action === "create") {
@@ -56,8 +63,8 @@ export async function POST(req: Request) {
       game.host = token;
       for (let attempt = 0; attempt < 8; attempt++) {
         const code = makeCode();
-        const inserted = await db.insert(rooms).values({ code, state: game }).onConflictDoNothing().returning({ code: rooms.code });
-        if (inserted.length) return response({ code, token, seat: 0, game: publicGame(game,0) });
+        const inserted = await db.insert(rooms).values({ code, state: game }).onConflictDoNothing().returning({ rev: rooms.rev });
+        if (inserted.length) return response({ code, token, seat: 0, game: publicGame(game,0,inserted[0].rev) });
       }
       throw new Error("Please try creating a room again.");
     }
@@ -71,25 +78,24 @@ export async function POST(req: Request) {
     let token = body.token;
 
     if (body.action === "join") {
-      if (seat < 0) {
-        if (game.phase !== "lobby") throw new Error("This game has already started.");
-        const openSeat = game.players.findIndex((player) => !player.bot && !player.token);
-        if (openSeat < 0) throw new Error("This room is full.");
-        seat = openSeat;
-        token = crypto.randomUUID();
-        game.players[openSeat].token = token;
-        game.players[openSeat].name = (body.name || "Driver").slice(0, 24);
-      }
+      if (seat >= 0) return response({ game: publicGame(game,seat,row.rev), seat, token, code });
+      if (game.phase !== "lobby") throw new Error("This game has already started.");
+      const openSeat = game.players.findIndex((player) => !player.bot && !player.token);
+      if (openSeat < 0) throw new Error("This room is full.");
+      seat = openSeat;
+      token = crypto.randomUUID();
+      game.players[openSeat].token = token;
+      game.players[openSeat].name = (body.name || "Driver").slice(0, 24);
     } else {
       if (seat < 0) return response({ error: "Join this room before playing." }, 403);
       const timedOut = game.phase === "question" && game.questionDeadline !== null && Date.now() >= game.questionDeadline;
       if (body.action === "get") {
         if (timedOut) answer(game, false);
-        else return response({ game: publicGame(game,seat), seat });
+        else return response({ game: publicGame(game,seat,row.rev), seat });
       } else if (body.action === "expire-question") {
         if (!timedOut) throw new Error("The trivia timer has not expired.");
         answer(game, false);
-      } else if (body.rev !== row.rev) return response({ error: "The game changed. Please try again.", game: publicGame(game,seat) }, 409);
+      } else if (body.rev !== row.rev) return response({ error: "The game changed. Please try again.", game: publicGame(game,seat,row.rev) }, 409);
       else if (body.action === "dismiss-card-reveal") {
         if (!body.revealId) throw new Error("Choose a shared card to dismiss.");
         dismissCardReveal(game, body.revealId, seat);
@@ -164,9 +170,16 @@ export async function POST(req: Request) {
 
     const [updated] = await db.update(rooms).set({ state: game, rev: row.rev + 1, updated: new Date() })
       .where(and(eq(rooms.code, code), eq(rooms.rev, row.rev))).returning({ rev: rooms.rev });
-    if (!updated) return response({ error: "Another player just updated the room. Try again." }, 409);
-    return response({ game: publicGame(game,seat), seat, token, code });
-  } catch (error) {
-    return response({ error: error instanceof Error ? error.message : "Unable to update the game." }, 400);
-  }
+    if (!updated) {
+      // Joining changes a seat only after the compare-and-swap succeeds.
+      // If another guest won the race, retry against the new room revision.
+      if (body.action === "join" && joinRetries > 0) return roomAction(body, joinRetries - 1);
+      const [latest] = await db.select().from(rooms).where(eq(rooms.code, code)).limit(1);
+      const currentSeat = latest?.state.players.findIndex(player => player.token && player.token === body.token) ?? -1;
+      return response({
+        error: "Another player just updated the room. Try again.",
+        ...(latest && currentSeat >= 0 ? { game: publicGame(latest.state,currentSeat,latest.rev) } : {}),
+      }, 409);
+    }
+    return response({ game: publicGame(game,seat,updated.rev), seat, token, code });
 }
