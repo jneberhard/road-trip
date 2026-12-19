@@ -9,6 +9,6 @@ export type MapSettings = {
 
 export const defaultMapSettings: MapSettings = {
   positions: savedMapSettings.positions,
-  roads: savedMapSettings.roads,
+  roads: savedMapSettings.roads as MapSettings['roads'],
   labelPositions: savedMapSettings.labelPositions ?? {},
 };

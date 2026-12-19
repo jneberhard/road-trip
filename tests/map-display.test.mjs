@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const result = await build({
-  stdin: { contents: "export * from './lib/map-display'; export { destinations, destinationHubs } from './lib/game';", resolveDir: process.cwd() },
+  stdin: { contents: "export * from './lib/map-display'; export { destinations, destinationHubs, edges, neighbors, homeBases, roadMapSegments, spaces } from './lib/game';", resolveDir: process.cwd() },
   bundle: true, platform: 'node', format: 'esm', write: false,
 });
 const map = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`);
@@ -31,3 +31,16 @@ for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j
 }
 assert.deepEqual(overlaps, [], 'Destination labels must not overlap');
 console.log(`Passed: all ${labels.length} destination labels present, matching marker colors, nearby (maximum text-edge gap ${maxGap.toFixed(1)}), and non-overlapping; requested placements preserved.`);
+
+// Destination cards must not send players to an island in the game graph.
+const reachable = new Set([map.homeBases[0]]);
+const queue = [...reachable];
+for (const start of queue) for (const {to} of map.neighbors(start)) {
+  if (!reachable.has(to)) { reachable.add(to); queue.push(to); }
+}
+assert.deepEqual(Object.keys(map.spaces).filter(id => !reachable.has(id)), [], 'Every road space must be reachable');
+for (const id of ['tooele-spiral-jetty-9', 'tooele-spiral-jetty-10']) assert.ok(!map.spaces[id]);
+const jettySegment = map.roadMapSegments.find(segment => segment.a === 'golden-spike' && segment.b === 'tooele-spiral-jetty-12');
+assert.ok(jettySegment, 'Draw the same connection used for travel to Spiral Jetty');
+assert.equal(jettySegment.road, 'County road');
+console.log(`Passed: all ${reachable.size} road spaces reachable, including Spiral Jetty via Golden Spike.`);

@@ -15,3 +15,26 @@
 
 .map-tools button{width:auto;min-width:38px;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px}.map-tools button.active-edit{background:#e9e2be;color:#344331}.map-edit-panel{position:absolute;z-index:3;left:17px;top:17px;width:240px;padding:13px;background:#fffef6;border:1px solid #d8dfcf;border-radius:8px;box-shadow:0 4px 20px #263c2b26;display:flex;flex-direction:column;gap:8px}.map-edit-panel strong{font-size:10px;letter-spacing:1.5px}.map-edit-panel span,.map-edit-panel small{font-size:10px;line-height:1.45;color:#65715f}.map-edit-panel select,.map-edit-panel button{margin:0;padding:8px 10px;font-size:11px;border:1px solid #d7dfce;background:#fff;border-radius:5px;color:#253e35}.map-edit-panel button{cursor:pointer}.map-fullscreen{position:fixed;inset:0;z-index:40;padding:16px;background:#f3f2e9;overflow:auto}.map-fullscreen .map-scroll{height:calc(100vh - 32px);max-height:none}.map-fullscreen .map-tools{position:fixed;right:26px;top:26px}.map-fullscreen .map-edit-panel{position:fixed;left:26px;top:26px}.map-place-names text{font-size:5.2px}.map-place-names .start-place-name{font-size:7.4px;font-weight:800;fill:#ab8612;stroke-width:2.4px}.map-place-names line{pointer-events:none}
 .admin-map-label{cursor:grab;touch-action:none}.admin-map-label:active{cursor:grabbing}.admin-map-label:hover text{filter:drop-shadow(0 0 2px #fffef5)}
+
+/* Play board only: keep the controls off the map, and leave the admin map unchanged. */
+.play-map-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:6px 10px;background:#fffef6;border-bottom:1px solid #d8dfcf}
+.play-map-hint{margin:0;color:#42584a;font-size:12px;font-weight:700;line-height:1.35}
+.play-map-controls{display:flex;gap:3px;align-items:center;margin-left:auto}
+.play-map-controls button{display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border:1px solid #d8dfcf;border-radius:7px;background:#fffef9;color:#253e35;font-size:17px;font-weight:700}
+.play-map-controls button:first-child{font-size:12px}
+.play-map-controls button[aria-pressed=true]{background:#e3ebda;border-color:#708364}
+.play-map-controls button:focus-visible{outline-offset:-3px}
+.play-map .map-scroll{background:#f3f2e9}
+.play-map .map-place-names{pointer-events:none}
+.play-map .map-place-names .start-place-name{font-size:8px;fill:#624c10}
+.play-map:not(.shows-detail) .map-place-names text{font-size:9px;font-weight:750}
+.play-map:not(.shows-detail) .map-place-names .destination-place-name{font-size:7px}
+.play-map:not(.shows-detail) .terrain-label,.play-map:not(.shows-detail) .water-label{display:none}
+.play-map.map-fullscreen{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.app:has(.play-map.map-fullscreen) .modal-backdrop{z-index:50}
+.play-map.map-fullscreen .play-map-toolbar{padding-top:max(6px,env(safe-area-inset-top));flex:none}
+.play-map.map-fullscreen .map-scroll{height:auto;min-height:0;flex:1}
+@media(max-width:540px){
+ .play-map-controls{margin:0;max-width:100%;flex-wrap:wrap}
+ .play-map-toolbar{align-items:flex-start;flex-direction:column;gap:6px;padding:8px}
+}

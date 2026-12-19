@@ -20,10 +20,14 @@ Local computer games work without a database. To test online rooms, create a Neo
 3. Set the Vercel Framework Preset to **Other** if the project still has the Next.js preset selected. Use the `pnpm build` command in `vercel.json` and leave Output Directory unset so Vercel can use Nitro’s generated `.vercel/output` Build Output API manifest.
 4. Deploy. The Vercel build uses Vinext with Nitro’s Vercel adapter; online game rooms use Neon Postgres.
 5. Apply both SQL migrations in `drizzle-postgres/` to the Neon database. You can run `pnpm db:migrate` with `DATABASE_URL` set locally, or run `0000_luxuriant_shaman.sql` followed by `0001_global_map_settings.sql` in the Neon SQL editor.
-6. To enable the shared map editor, add `MAP_ADMIN_PASSWORD` as a Vercel environment variable for Production (and Preview if needed), then redeploy. Open `/admin/map`, sign in with that password, drag map dots or recolor road segments, and choose **Save for deployed game**. Saved map settings are stored in Neon and appear in game boards automatically.
+6. To enable the shared map editor, add `MAP_ADMIN_PASSWORD` as a Vercel environment variable for Production (and Preview if needed), then redeploy. Open `/admin/map`, sign in with that password, drag place-name labels, and choose **Save for deployed game**. Roads and travel dots follow the shared game network and cannot be recolored or moved independently. Label edits are stored in Neon and appear in game boards automatically.
 
 The migrations create the `rooms` and `map_settings` tables. Game room state and the shared admin map are stored in Neon. Do not commit a database connection string or the map admin password.
 
 ## Rules and source cards
 
 The printable rule book is at `/rules`. The board is schematic and intended for playtesting, not navigation. Destination questions do not include an answer key, so players judge responses together.
+
+### Board roads and estimated driving time
+
+The board is selective, not a street-by-street map. Imported OpenStreetMap/OSRM road paths and UGRC local-road geometry are used for play; a real road junction or a destination can be closer than the 15–20 minute target. Each colored line uses the same road category as the moves allowed by the game. Some longer legs use a distance and typical-speed estimate rather than live traffic. The audited ramps and causeway paths in `lib/verified-road-links.json` come from OSRM driving routes. Source data and colors are not affected by saved cosmetic label edits.

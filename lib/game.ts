@@ -1,6 +1,7 @@
 import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
 import roadMap from './road-map-data.json';
+import verifiedRoadLinks from './verified-road-links.json';
 import blackDotNumberIds from './black-dot-number-ids.json';
 export type Road = 'Freeway' | 'Highway' | 'State road' | 'County road';
 export type StopType='easy'|'hard'|'education';
@@ -63,7 +64,7 @@ export function projectRoadPoint([longitude,latitude]:[number,number]){
  const mercatorY=Math.log(Math.tan(Math.PI/4+latitude*Math.PI/360));
  return {x:18+(longitude-longitudeMin)/(longitudeMax-longitudeMin)*884,y:18+(mercatorMax-mercatorY)/(mercatorMax-mercatorMin)*1010};
 }
-export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=(roadMap.locations as Record<string,[number,number]>)[id];const projected=point?projectRoadPoint(point):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
+export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
 const boundaryData=(roadMap as unknown as {stateBoundaries:{name:string;rings:[number,number][][]}[]}).stateBoundaries;
 export const stateBoundaryShapes=boundaryData.map(state=>({name:state.name,rings:state.rings.map(ring=>ring.map(point=>projectRoadPoint(point)))}));
 export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.48,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
@@ -78,7 +79,7 @@ export const lakeShapes=[
  {name:'Utah Lake',rings:[[[-111.91,40.28],[-111.84,40.34],[-111.75,40.34],[-111.69,40.31],[-111.66,40.23],[-111.68,40.15],[-111.73,40.08],[-111.82,40.07],[-111.89,40.12],[-111.92,40.20],[-111.91,40.28]]]}
 ];
 export const islandShapes=[{name:'Antelope Island',points:geoLine([[-112.27,41.15],[-112.22,41.17],[-112.17,41.16],[-112.12,41.13],[-112.10,41.09],[-112.12,41.05],[-112.10,41.01],[-112.11,40.97],[-112.14,40.93],[-112.16,40.89],[-112.21,40.87],[-112.26,40.90],[-112.29,40.95],[-112.30,41.00],[-112.32,41.05],[-112.31,41.10],[-112.27,41.15]])}];
-export const mappedLakes=lakeShapes.filter(lake=>lake.name!=='Lake Powell').map(lake=>({...lake,rings:lake.rings.map(ring=>geoLine(ring))}));
+export const mappedLakes=lakeShapes.filter(lake=>lake.name!=='Lake Powell').map(lake=>({...lake,rings:lake.rings.map(ring=>geoLine(ring.map(([lon,lat])=>[lon,lat])))}));
 const landform=(name:string,ring:[number,number][],label:[number,number],angle=0)=>({name,points:geoLine(ring),label:projectRoadPoint(label),angle});
 export const mountainShapes=[
  landform('Uinta Mountains',[[-111.72,40.55],[-111.48,40.64],[-111.24,40.72],[-111.02,40.69],[-110.81,40.77],[-110.61,40.79],[-110.41,40.76],[-110.19,40.83],[-109.98,40.89],[-109.75,40.91],[-109.56,40.82],[-109.75,40.72],[-109.98,40.67],[-110.20,40.62],[-110.42,40.63],[-110.64,40.59],[-110.86,40.60],[-111.08,40.55],[-111.31,40.51],[-111.52,40.48],[-111.72,40.55]],[-110.55,40.68],-4),
@@ -113,7 +114,7 @@ const routeDefinitions:[string,string,Road][]=[
  ['park-city','heber-city','Highway'],['heber-city','duchesne','Highway'],['duchesne','roosevelt','Highway'],['roosevelt','vernal','Highway'],['vernal','dinosaur','Highway'],
  ['logan','garden-city','Highway'],['garden-city','preston','Highway'],['ogden','logan','Highway'],['ephraim','thistle','Highway'],
  ['ely','baker','Highway'],['baker','delta','Highway'],['delta','scipio','Highway'],['scipio','salina','Highway'],
- ['kanab','page','Highway'],['zion','kanab','Highway'],['panguitch','kanab','Highway'],['page','grand-canyon-south-rim','Highway'],['kanab','jacob-lake','Highway'],['jacob-lake','grand-canyon','Highway'],['monticello','cortez','Highway'],['cortez','four-corners','Highway'],['four-corners','kayenta','Highway'],
+ ['kanab','page','Highway'],['zion','kanab','Highway'],['panguitch','kanab','Highway'],['page','grand-canyon-south-rim','Highway'],['kanab','jacob-lake','Highway'],['jacob-lake','grand-canyon','State road'],['monticello','cortez','Highway'],['cortez','four-corners','Highway'],['four-corners','kayenta','Highway'],
  // Scenic state highways and county roads
  ['ogden','park-city','State road'],['park-city','salt-lake-city','State road'],['nephi','delta','State road'],['delta','milford','State road'],['milford','baker','State road'],['richfield','cove-fort','State road'],
  ['richfield','loa','State road'],['loa','torrey','State road'],['torrey','hanksville','State road'],['hanksville','green-river','State road'],['torrey','boulder','State road'],['boulder','escalante','State road'],['escalante','cannonville','State road'],['cannonville','bryce-canyon','State road'],['bryce-canyon','panguitch','State road'],['panguitch','circleville','Highway'],['panguitch','parowan','State road'],['parowan','cedar-city','State road'],
@@ -122,29 +123,144 @@ const routeDefinitions:[string,string,Road][]=[
  ['salt-lake-city','antelope-island','County road'],['salt-lake-city','slc-airport','County road'],['tooele','dugway','State road'],['vernon','simpson-springs','County road'],['goshen','vernon','County road'],['camp-floyd','vernon','State road'],['delta','topaz-mountain','County road'],['nephi','jericho','County road'],['nephi','goshen','County road'],['spanish-fork','fairfield','County road'],['park-city','soldier-hollow','County road'],['heber-city','soldier-hollow','County road'],
  ['salt-lake-city','snowbird','County road'],['sandy','living-planet-aquarium','County road'],['farmington','lagoon','County road'],['ogden','hill-aerospace-museum','County road'],['salt-lake-city','hogle-zoo','County road'],['salt-lake-city','temple-square','County road'],['salt-lake-city','this-is-the-place','County road'],['ogden','weber-state','County road'],['salt-lake-city','uofu','County road'],['provo','byu','County road'],['orem','uvu','County road'],['logan','usu','County road'],['ephraim','snow-college','County road'],['cedar-city','suu','County road'],['st-george','utah-tech','County road'],['spanish-fork','timpanogos-cave','County road'],['spanish-fork','mount-timpanogos','County road'],['salt-lake-city','bingham-canyon-mine','County road'],['tooele','spiral-jetty','County road'],['roosevelt','starvation-reservoir','County road'],['preston','lava-hot-springs','County road'],['nephi','yuba-i15-exit','Freeway'],['yuba-i15-exit','yuba-state-park','County road'],['yuba-state-park','salina','State road'],['fillmore','meadow','County road'],['salina','meadow-lava-tubes','County road'],['richfield','fremont-indian','County road'],['torrey','capitol-reef','County road'],['cortez','mesa-verde','County road'],['monticello','bears-ears','County road'],['escalante','grand-staircase','County road'],['kanab','fort-kanab','County road'],['natural-bridges','rainbow-bridge','County road'],['blanding','hovenweep','County road'],['green-river','san-rafael-swell','County road'],['ephraim','wilberg-mine','County road'],['price','wilberg-mine','State road'],['moab','dead-horse-point','County road'],['blanding','edge-of-cedars','County road'],['blanding','newspaper-rock','County road'],['page','glen-canyon-dam','County road'],['cedar-city','enterprise','State road'],['enterprise','mountain-meadows','State road'],['st-george','hurricane','State road'],['salina','ephraim','Highway'],['price','scofield-reservoir','County road'],['goshen','goshen-movie-set','County road'],['farmington','cherry-hill','County road'],['tremonton','golden-spike','County road'],['price','nine-mile-canyon','State road'],['nephi','little-sahara','County road'],['parowan','cedar-breaks','County road'],['coyote-gulch','hole-in-rock','County road'],['kanab','the-wave','County road'],['hurricane','zion','State road'],['st-george','snow-canyon','County road'],['escalante','coyote-gulch','County road'],['blanding','dark-canyon','County road'],['bluff','valley-of-the-gods','County road'],['bluff','navajo-mountain','County road'],['bluff','goosenecks','County road'],['kanab','coral-pink-sand-dunes','County road'],['vernal','dinosaur-nm','County road'],['myton','duchesne','County road'],['ephraim','manti','Highway'],['hurricane','enterprise','State road'],['page','monument-valley','Highway']
 ];
-const routeData=roadMap.routes as Record<string,[number,number][]>;
-const routeCoords=(a:string,b:string)=>{const path=routeData[`${a}|${b}`]??routeData[`${b}|${a}`]?.slice().reverse();if(!path||path.length<2)throw new Error(`Missing road geometry for ${a} → ${b}`);if(a==='salt-lake-city'&&b==='antelope-island')return [...path.slice(0,75),[-112.003,41.06],[-112.006,41.085],[-112.018,41.112],[-112.045,41.137],[-112.078,41.15],[-112.11,41.15],[-112.14,41.13],[-112.17,41.105],[-112.195,41.07],[-112.207,41.03],[-112.211,40.972]] as [number,number][];return path;};
-const projectPath=(path:[number,number][])=>path.map(point=>projectRoadPoint(point));
+type LonLat=[number,number];
+type MapPoint={x:number;y:number};
+const routeData=roadMap.routes as unknown as Record<string,LonLat[]>;
+const routeCoords=(a:string,b:string)=>{
+ const path=routeData[`${a}|${b}`]??routeData[`${b}|${a}`]?.slice().reverse();
+ if(!path||path.length<2)throw new Error(`Missing road geometry for ${a} → ${b}`);
+ return path;
+};
+const projectPath=(path:LonLat[])=>path.map(point=>projectRoadPoint(point));
 const averageRoadSpeedKmh:Record<Road,number>={'Freeway':95,'Highway':80,'State road':65,'County road':50};
-function estimatedDriveMinutes(path:[number,number][],road:Road){let distanceKm=0;for(let i=1;i<path.length;i++){const [lon1,lat1]=path[i-1],[lon2,lat2]=path[i];const toRadians=(degrees:number)=>degrees*Math.PI/180;const dLat=toRadians(lat2-lat1),dLon=toRadians(lon2-lon1),a=Math.sin(dLat/2)**2+Math.cos(toRadians(lat1))*Math.cos(toRadians(lat2))*Math.sin(dLon/2)**2;distanceKm+=6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}return distanceKm/averageRoadSpeedKmh[road]*60;}
-export const routeShapes=routeDefinitions.map(([a,b,road])=>({a,b,road,points:projectPath(routeCoords(a,b))}));
-export type RoadMapSegment={a:string;b:string;road:Road;points:{x:number;y:number}[]};
-export const roadMapSegments:RoadMapSegment[]=[];
-function addRoute(a:string,b:string,road:Road,path:{x:number;y:number}[]){
- const points=path;
- const lengths:number[]=[];let totalLength=0;for(let i=1;i<points.length;i++){const length=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);lengths.push(length);totalLength+=length;}
- const pointAt=(distance:number)=>{let remaining=distance;for(let i=0;i<lengths.length;i++){const length=lengths[i];if(remaining<=length||i===lengths.length-1){const t=length?Math.max(0,Math.min(1,remaining/length)):0;return{x:points[i].x+(points[i+1].x-points[i].x)*t,y:points[i].y+(points[i+1].y-points[i].y)*t};}remaining-=length;}return points.at(-1)!;};
- const segmentCount=Math.max(1,Math.round(estimatedDriveMinutes(routeCoords(a,b),road)/20),a==='price'&&b==='nine-mile-canyon'?2:1);
- let prev=a,previousDistance=0;for(let i=1;i<=segmentCount;i++){const final=i===segmentCount,id=final?b:`${a}-${b}-${i}`,distance=totalLength*i/segmentCount,point=pointAt(distance);if(!final)spaces[id]={id,name:`${spaces[a].name}–${spaces[b].name} · ${i}/${segmentCount}`,...point,hub:false};edges.push({a:prev,b:id,road,barrel:false});
-  const segmentPoints=[spaces[prev],...points.slice(1,-1).filter(candidate=>{let along=0;for(let j=1;j<points.length;j++){const length=Math.hypot(points[j].x-points[j-1].x,points[j].y-points[j-1].y);if(candidate===points[j]){along+=length;break;}along+=length;}return along>previousDistance&&along<distance;}),point];
-  roadMapSegments.push({a:prev,b:id,road,points:segmentPoints.map((p,index)=>index===0?{x:spaces[prev].x,y:spaces[prev].y}:index===segmentPoints.length-1?{x:point.x,y:point.y}:p)});prev=id;previousDistance=distance;}
+const radians=(degrees:number)=>degrees*Math.PI/180;
+function kilometers([lonA,latA]:LonLat,[lonB,latB]:LonLat){
+ const h=Math.sin(radians(latB-latA)/2)**2+Math.cos(radians(latA))*Math.cos(radians(latB))*Math.sin(radians(lonB-lonA)/2)**2;
+ return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));
 }
-for(const [a,b,road] of routeDefinitions){const projected=projectPath(routeCoords(a,b));addRoute(a,b,road,projected);}
+const reviewedDurations:Readonly<Record<string,number>>=verifiedRoadLinks.routeMinutes;
+export function roadDotCount(minutes:number){
+ // Balance whole moves around 17.5 min and avoid long intervals where possible.
+ // A short connection to an actual junction or destination still gets one move.
+ return Math.max(1,Math.round(minutes/17.5));
+}
+export const routeShapes=routeDefinitions.filter(([a,b])=>!(a==='cisco'&&b==='moab')&&!(a==='salt-lake-city'&&b==='antelope-island')).map(([a,b,road])=>({a,b,road,points:projectPath(routeCoords(a,b))}));
+export type RoadMapSegment={a:string;b:string;road:Road;points:MapPoint[];estimatedMinutes?:number};
+export const roadMapSegments:RoadMapSegment[]=[];
+function addRoute(a:string,b:string,road:Road,coords:LonLat[],duration?:number){
+ const points=projectPath(coords),cumulative=[0];
+ for(let i=1;i<coords.length;i++)cumulative.push(cumulative[i-1]+kilometers(coords[i-1],coords[i]));
+ const length=cumulative.at(-1)!;
+ if(!length)throw Error(`Empty road geometry for ${a} → ${b}`);
+ const minutes=duration??reviewedDurations[`${a}|${b}`]??reviewedDurations[`${b}|${a}`]??length/averageRoadSpeedKmh[road]*60;
+ // Keep every existing named/numbered dot; add intervals rather than deleting save positions.
+ const oldCount=Math.round(length/averageRoadSpeedKmh[road]*60/20);
+ const steps=Math.max(roadDotCount(minutes),oldCount,a==='price'&&b==='nine-mile-canyon'?2:1);
+ const timePoint=(distance:number)=>{
+  const j=cumulative.findIndex((d,i)=>i>0&&d>=distance);if(j<1)return points.at(-1)!;
+  const t=(distance-cumulative[j-1])/(cumulative[j]-cumulative[j-1]||1),p=points[j-1],q=points[j];
+  return {x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t};
+ };
+ let previous=a;
+ for(let i=1;i<=steps;i++){
+  const id=i===steps?b:`${a}-${b}-${i}`,start=length*(i-1)/steps,end=length*i/steps,endPoint=timePoint(end);
+  if(id!==b)spaces[id]={id,name:`${spaces[a].name}–${spaces[b].name} · ${i}/${steps}`,...endPoint,hub:false};
+  edges.push({a:previous,b:id,road,barrel:false});
+  roadMapSegments.push({a:previous,b:id,road,estimatedMinutes:minutes/steps,points:[timePoint(start),...points.filter((_,i)=>cumulative[i]>start&&cumulative[i]<end),endPoint]});
+  previous=id;
+ }
+}
+const retargetedRoadDots=new Map<string,string>();
+for(const [a,b,road] of routeDefinitions){
+ if((a==='cisco'&&b==='moab')||(a==='salt-lake-city'&&b==='antelope-island'))continue; // Replaced by routes from their actual exits.
+ addRoute(a,b,road,routeCoords(a,b));
+}
+// A real junction is a shared game node at a known interchange, not a
+// visual crossing (which can be a bridge or nonconnecting carriageways).
+export const verifiedJunctionIds=new Set<string>();
+function insertJunction(id:string,name:string,coords:LonLat,routeA:string,routeB:string){
+ const projected=projectRoadPoint(coords),prefix=`${routeA}-${routeB}-`;
+ let best:{index:number;pointIndex:number;point:MapPoint;t:number;distance:number}|undefined;
+ for(const [index,segment] of roadMapSegments.entries()){
+  if(!(segment.a===routeA||segment.a.startsWith(prefix))||!(segment.b===routeB||segment.b.startsWith(prefix)))continue;
+  for(let pointIndex=1;pointIndex<segment.points.length;pointIndex++){
+   const [a,b]=[segment.points[pointIndex-1],segment.points[pointIndex]];
+   const [dx,dy]=[b.x-a.x,b.y-a.y],t=Math.min(1,Math.max(0,((projected.x-a.x)*dx+(projected.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+   const point={x:a.x+t*dx,y:a.y+t*dy},distance=Math.hypot(projected.x-point.x,projected.y-point.y);
+   if(!best||distance<best.distance)best={index,pointIndex,point,t,distance};
+  }
+ }
+ if(!best||best.distance>2)throw Error(`Could not match interchange ${name} to its mapped road`);
+ const {index,pointIndex,point}=best,old=roadMapSegments[index];
+ const edgeIndex=edges.findIndex(edge=>edge.a===old.a&&edge.b===old.b);
+ if(edgeIndex<0)throw Error(`Could not join interchange ${name} to the game network`);
+ const under=old.points.slice(0,pointIndex),over=old.points.slice(pointIndex);
+ const span=(leg:MapPoint[])=>leg.slice(1).reduce((n,q,i)=>n+Math.hypot(q.x-leg[i].x,q.y-leg[i].y),0);
+ const left=[...under,point],right=[point,...over],total=span(left)+span(right)||1;
+ const firstMinutes=old.estimatedMinutes===undefined?undefined:old.estimatedMinutes*span(left)/total;
+ const lastMinutes=firstMinutes===undefined?undefined:old.estimatedMinutes!-firstMinutes;
+ if(Math.min(span(left),span(right))<.4){
+  // Keep the playable number when an existing dot already sits at the ramp.
+  const existing=span(left)<span(right)?old.a:old.b;
+  verifiedJunctionIds.add(existing);
+  spaces[existing]={...spaces[existing],name};
+  return existing;
+ }
+ spaces[id]={id,name,...point,hub:false};
+ verifiedJunctionIds.add(id);knownBlackDotLocations.add(id);
+ roadMapSegments.splice(index,1,{...old,b:id,points:left,estimatedMinutes:firstMinutes},{...old,a:id,points:right,estimatedMinutes:lastMinutes});
+ const edge=edges[edgeIndex];edges.splice(edgeIndex,1,{...edge,b:id},{...edge,a:id});
+ return id;
+}
+const coveFort15=insertJunction('junction-i15-i70','I‑15 / I‑70 · Cove Fort interchange',verifiedRoadLinks.coveFort.i15 as LonLat,'beaver','fillmore');
+const coveFort70=insertJunction('junction-i70-cove-fort','I‑70 · Cove Fort access',verifiedRoadLinks.coveFort.i70 as LonLat,'cove-fort','salina');
+addRoute(coveFort15,coveFort70,'Freeway',verifiedRoadLinks.coveFort.ramp as LonLat[],2);
+const crescent=insertJunction('junction-crescent','I‑70 / US‑191 · Crescent Junction',verifiedRoadLinks.crescentJunction.turnoff as LonLat,'green-river','cisco');
+addRoute(crescent,'moab','Highway',verifiedRoadLinks.crescentJunction.toMoab as LonLat[],verifiedRoadLinks.crescentJunction.minutes);
+const antelopeExit=insertJunction('junction-i15-sr108','I‑15 / SR‑108 · Antelope Drive interchange',verifiedRoadLinks.antelopeIsland.exit as LonLat,'layton','ogden');
+const causeway='antelope-causeway-entrance';
+spaces[causeway]={id:causeway,name:'Antelope Island Causeway entrance',...projectRoadPoint(verifiedRoadLinks.antelopeIsland.causewayStart as LonLat),hub:false};
+knownBlackDotLocations.add(causeway);
+addRoute(antelopeExit,causeway,'State road',verifiedRoadLinks.antelopeIsland.stateRoad as LonLat[],verifiedRoadLinks.antelopeIsland.stateMinutes);
+addRoute(causeway,'antelope-island','County road',verifiedRoadLinks.antelopeIsland.causeway as LonLat[],verifiedRoadLinks.antelopeIsland.countyMinutes);
+// Map saved positions onto the closest remaining game dot when a route is replaced.
+function remapLegacyRoute(a:string,b:string,coords:LonLat[],speed:number,candidateIds:string[]){
+ const path=projectPath(coords),distance=[0];
+ for(let i=1;i<path.length;i++)distance.push(distance[i-1]+Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y));
+ const projectedLength=distance.at(-1)!,oldLength=coords.slice(1).reduce((n,p,i)=>n+kilometers(coords[i],p),0);
+ const steps=Math.max(1,Math.round(oldLength/speed*60/20));
+ for(let i=1;i<steps;i++){
+  const target=projectedLength*i/steps,j=distance.findIndex(d=>d>=target),t=(target-distance[j-1])/(distance[j]-distance[j-1]||1);
+  const x=path[j-1].x+(path[j].x-path[j-1].x)*t,y=path[j-1].y+(path[j].y-path[j-1].y)*t;
+  const nearest=candidateIds.reduce((best,id)=>Math.hypot(spaces[id].x-x,spaces[id].y-y)<Math.hypot(spaces[best].x-x,spaces[best].y-y)?id:best);
+  retargetedRoadDots.set(`${a}-${b}-${i}`,nearest);
+ }
+}
+remapLegacyRoute('cisco','moab',routeCoords('cisco','moab'),80,['cisco','moab',crescent,...Object.keys(spaces).filter(id=>id.startsWith('green-river-cisco-')||id.startsWith(`${crescent}-moab-`))]);
+// The original generated Antelope route had a hand-drawn cut across the lake.
+const oldAntelope=[...routeCoords('salt-lake-city','antelope-island').slice(0,75),[-112.003,41.06],[-112.006,41.085],[-112.018,41.112],[-112.045,41.137],[-112.078,41.15],[-112.11,41.15],[-112.14,41.13],[-112.17,41.11],[-112.195,41.07],[-112.207,41.03],[-112.211,40.972]] as LonLat[];
+remapLegacyRoute('salt-lake-city','antelope-island',oldAntelope,50,['salt-lake-city','farmington','kaysville','layton','antelope-island',antelopeExit,causeway,...Object.keys(spaces).filter(id=>id.startsWith(`${causeway}-antelope-island-`))]);
 // Remove the road span marked by black dots #298 and #299, including both spaces.
 const removedRoadDotIds = new Set(['tooele-spiral-jetty-9','tooele-spiral-jetty-10']);
 for (const id of removedRoadDotIds) delete spaces[id];
 for (let i=edges.length-1;i>=0;i--) if(removedRoadDotIds.has(edges[i].a)||removedRoadDotIds.has(edges[i].b)) edges.splice(i,1);
 for (let i=roadMapSegments.length-1;i>=0;i--) if(removedRoadDotIds.has(roadMapSegments[i].a)||removedRoadDotIds.has(roadMapSegments[i].b)) roadMapSegments.splice(i,1);
+// Keep the removed span closed, but connect the remaining Spiral Jetty road
+// at Golden Spike, where the existing road geometry passes the visitor center.
+const jettyApproach='tooele-spiral-jetty-11',jettyDeparture='tooele-spiral-jetty-12',jettyJunction='golden-spike';
+const jettySegmentIndex=roadMapSegments.findIndex(segment=>segment.a===jettyApproach&&segment.b===jettyDeparture);
+const jettyEdgeIndex=edges.findIndex(edge=>edge.a===jettyApproach&&edge.b===jettyDeparture);
+if(jettySegmentIndex>=0&&jettyEdgeIndex>=0){
+ const segment=roadMapSegments[jettySegmentIndex],junction=spaces[jettyJunction];
+ const distance=(point:{x:number;y:number})=>Math.hypot(point.x-junction.x,point.y-junction.y);
+ let split=1;
+ for(let i=2;i<segment.points.length-1;i++)if(distance(segment.points[i])<distance(segment.points[split]))split=i;
+ roadMapSegments.splice(jettySegmentIndex,1,
+  {...segment,b:jettyJunction,points:[...segment.points.slice(0,split),junction]},
+  {...segment,a:jettyJunction,points:[junction,...segment.points.slice(split+1)]});
+ const edge=edges[jettyEdgeIndex];
+ edges.splice(jettyEdgeIndex,1,{...edge,b:jettyJunction},{...edge,a:jettyJunction});
+}
 // Place Dot #245 on the Price–Spanish Fork highway and join its route at that junction.
 const highwayJoinDot='price-scofield-2',highwaySplitA='spanish-fork-price-2',highwaySplitB='spanish-fork-price-3';
 const highwaySegmentIndex=roadMapSegments.findIndex(segment=>edgeKey(segment.a,segment.b)===edgeKey(highwaySplitA,highwaySplitB));
@@ -162,23 +278,20 @@ if(spaces[highwayJoinDot]&&highwaySegmentIndex>=0&&highwayEdgeIndex>=0){
   const highwayEdge=edges[highwayEdgeIndex];edges.splice(highwayEdgeIndex,1,{...highwayEdge,a:segment.a,b:highwayJoinDot,road:'Highway'},{...highwayEdge,a:highwayJoinDot,b:segment.b,road:'Highway'});
  }
 }
-// Move Dot #340 to the route between #339 and #134 and join Newspaper Rock there.
-const newspaperIntersectionId='blanding-newspaper-rock-4',newspaperSouthDot='blanding-newspaper-rock-3',mainRoadDot='moab-monticello-2';
-if(spaces[newspaperIntersectionId]&&spaces[newspaperSouthDot]&&spaces[mainRoadDot]){
- const a=spaces[newspaperSouthDot],b=spaces[mainRoadDot],point={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
- spaces[newspaperIntersectionId]={...spaces[newspaperIntersectionId],...point};
- if(!edges.some(edge=>edgeKey(edge.a,edge.b)===edgeKey(newspaperIntersectionId,mainRoadDot)))edges.push({a:newspaperIntersectionId,b:mainRoadDot,road:'County road',barrel:false});
- if(!roadMapSegments.some(segment=>edgeKey(segment.a,segment.b)===edgeKey(newspaperIntersectionId,mainRoadDot)))roadMapSegments.push({a:newspaperIntersectionId,b:mainRoadDot,road:'County road',points:[point,{x:b.x,y:b.y}]});
+// These connections use routed geometry at signed highway exits, replacing
+// the old straight-line shortcut near Newspaper Rock.
+const newspaperTurn=insertJunction('junction-us191-sr211','US‑191 / SR‑211 · Newspaper Rock turnoff',verifiedRoadLinks.newspaperJunction.turnoff as LonLat,'moab','monticello');
+addRoute(newspaperTurn,'newspaper-rock','State road',verifiedRoadLinks.newspaperJunction.spur as LonLat[]);
+const spanishFork15=insertJunction('junction-i15-us6','I‑15 / US‑6 · Spanish Fork interchange',verifiedRoadLinks.spanishFork.offRamp as LonLat,'spanish-fork','provo');
+const spanishFork6=insertJunction('junction-us6-spanish-fork','US‑6 · Spanish Fork Canyon approach',verifiedRoadLinks.spanishFork.join as LonLat,'spanish-fork','price');
+addRoute(spanishFork15,spanishFork6,'Highway',verifiedRoadLinks.spanishFork.ramp as LonLat[]);
+export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
+const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
+for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
+ const candidates=neighborsBySpace.get(from)??[];
+ candidates.push({...edge,to});neighborsBySpace.set(from,candidates);
 }
-// Merge Dot #191 into Dot #137 so the Four Corners and Bluff roads meet at one shared point.
-const mergedDotId='four-corners-kayenta-2',sharedRoadDotId='bluff-kayenta-2';
-if(spaces[mergedDotId]&&spaces[sharedRoadDotId]){
- spaces[sharedRoadDotId]={...spaces[sharedRoadDotId],x:spaces[mergedDotId].x,y:spaces[mergedDotId].y};
- for(const edge of edges){if(edge.a===mergedDotId)edge.a=sharedRoadDotId;if(edge.b===mergedDotId)edge.b=sharedRoadDotId;}
- for(const segment of roadMapSegments){if(segment.a===mergedDotId)segment.a=sharedRoadDotId;if(segment.b===mergedDotId)segment.b=sharedRoadDotId;}
- delete spaces[mergedDotId];
- knownBlackDotLocations.delete(mergedDotId);
-}
+for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.to)).size>=3)boardJunctionIds.add(id);
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
  {route:'70',legs:[['cove-fort','salina'],['salina','green-river'],['green-river','cisco']]},
@@ -202,20 +315,9 @@ for(const corridor of interstateCorridors){
   usedPositions.push(position);interstateRouteMarkers.push({route:corridor.route,a,b,offsetX:dy/length*12,offsetY:-dx/length*12});
  }
 }
-const addAlwaysBlueRoute=(nodes:string[])=>{for(let i=1;i<nodes.length;i++)interstateSegmentKeys.add(edgeKey(nodes[i-1],nodes[i]));};
-// Keep the requested Meadow Lava Tubes to black dot #378 connecting route blue, except the later red route from Nephi to dot #306.
-const meadowToSalina=routeNodePath('meadow-lava-tubes','salina'),salinaToPark=routeNodePath('salina','yuba-state-park'),parkToExit=routeNodePath('yuba-state-park','yuba-i15-exit'),exitToNephi=routeNodePath('yuba-i15-exit','nephi');
-addAlwaysBlueRoute([...meadowToSalina,...salinaToPark.slice(1),...parkToExit.slice(1),...exitToNephi.slice(1),'fillmore-nephi-2']);
-for(const [a,b] of [['nephi','yuba-i15-exit'],['yuba-i15-exit','yuba-state-park'],['yuba-state-park','yuba-state-park-salina-1']] as const)interstateSegmentKeys.delete(edgeKey(a,b));
-// Keep the requested route between black dots #12 (Bluff) and #9 (Green River) blue.
-const bluffToBlanding=routeNodePath('bluff','blanding'),blandingToMonticello=routeNodePath('blanding','monticello'),monticelloToMoab=routeNodePath('monticello','moab'),moabToCisco=routeNodePath('moab','cisco'),ciscoToGreenRiver=routeNodePath('cisco','green-river');
-addAlwaysBlueRoute([...bluffToBlanding,...blandingToMonticello.slice(1),...monticelloToMoab.slice(1),...moabToCisco.slice(1),...ciscoToGreenRiver.slice(1)]);
-// Keep the requested Green River to black dot #330 route interstate blue.
-addAlwaysBlueRoute(['green-river','green-river-san-rafael-swell-1','green-river-san-rafael-swell-2','green-river-san-rafael-swell-3']);
-// Make every segment from Dot #12 (Bluff) to Dot #131 red Highway, overriding the older blue route there.
-const bluffToDot131=[...bluffToBlanding,...blandingToMonticello.slice(1),...monticelloToMoab.slice(1),...moabToCisco.slice(1,3)];
-for(let i=1;i<bluffToDot131.length;i++)interstateSegmentKeys.delete(edgeKey(bluffToDot131[i-1],bluffToDot131[i]));
-export function isInterstateSegment(a:string,b:string){return interstateSegmentKeys.has(edgeKey(a,b));}
+export function isInterstateSegment(a:string,b:string){
+ return interstateSegmentKeys.has(edgeKey(a,b))&&edges.some(edge=>edgeKey(edge.a,edge.b)===edgeKey(a,b)&&edge.road==='Freeway');
+}
 const coloradoRiver=riverShapes.find(river=>river.name==='Colorado River');
 const riverStart=spaces['hanksville-natural-bridges-5'],riverEnd=spaces['rainbow-bridge'];
 if(coloradoRiver&&riverStart&&riverEnd){
@@ -236,7 +338,7 @@ export const destinationLocations=[
 export const destinations=cards.map(card=>({id:card.id,hub:destinationLocations[card.id-1],alternateHubs:card.id===41?['grand-canyon-south-rim']:[],type:card.id<=32?'easy' as StopType:card.id<=72?'hard' as StopType:'education' as StopType}));
 export function destinationHubs(destination:number|typeof destinations[number]){const selected=typeof destination==='number'?destinations.find(item=>item.id===destination):destination;return selected?[selected.hub,...selected.alternateHubs]:[]}
 export const homeBases=['st-george','richfield','blanding','provo','fillmore','salt-lake-city','ogden','logan'] as const;
-export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
+export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
 export type CardReveal={id:string;ownerSeat:number;recipientSeat:number;cardId:string};
 export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;questionDeadline:number|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number};
 export function edgeKey(a:string,b:string){return [a,b].sort().join('|')}
@@ -262,7 +364,7 @@ export function createGame(humans:number,bots:number,name='You',online=false,sto
 export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(!Array.isArray(game.players)||game.players.length===0)throw new Error('This saved game is incomplete. Start a new game to continue.');
  let recoveredPosition=false;
- game.players.forEach(player=>{if(player.pos==='four-corners-kayenta-2')player.pos='bluff-kayenta-2';if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(id=>id==='four-corners-kayenta-2'?'bluff-kayenta-2':id);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
+ game.players.forEach(player=>{player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(id=>retargetedRoadDots.get(id)??id);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
  if(validBlackDots){const occupied=new Set<string>(),replacements=new Map<string,string>();for(const player of game.players)player.cones=player.cones.map(cone=>{if(!cone.includes('|')){occupied.add(cone);return cone;}const [a,b]=cone.split('|'),replacement=[a,b].find(id=>validBlackDots.has(id)&&!occupied.has(id));if(!replacement)return cone;occupied.add(replacement);replacements.set(cone,replacement);return replacement;});if(game.coneToMove&&replacements.has(game.coneToMove))game.coneToMove=replacements.get(game.coneToMove)!;}
  if(!Number.isInteger(game.turn)||game.turn<0||game.turn>=game.players.length)game.turn=0;
  game.log??=[];if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);
@@ -272,7 +374,7 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  return game;
 }
 export function startGame(g:Game){if(g.phase!=='lobby')throw Error('Game already started.');g.turn=0;g.phase='cones';log(g,'Drivers: place two construction cones each before the first roll.')}
-export function neighbors(id:string){return edges.filter(e=>e.a===id||e.b===id).map(e=>({...e,to:e.a===id?e.b:e.a}));}
+export function neighbors(id:string){return neighborsBySpace.get(id)??[];}
 function log(g:Game,s:string){g.log=[s,...g.log].slice(0,40)}
 function moveCost(g:Game,e:Edge){const p=g.players[g.turn];return (p.doubleTurn||p.electricRoad===e.road)?0.5:1}
 function canPassCone(g:Game,e:Edge){return !isConstruction(g,e)||g.roll===5||(g.roll===6&&g.constructionChoiceMade)||g.players[g.turn].passCount>0}
@@ -283,23 +385,33 @@ function shuffle<T>(items:T[]){for(let j=items.length-1;j>0;j--){const k=Math.fl
 function drawScenarioId(g:Game){if(!g.scenarioDeck.length){g.scenarioDeck=shuffle(g.scenarioDiscard.splice(0));}return g.scenarioDeck.shift()}
 function discardScenario(g:Game,id:string){g.scenarioDiscard.push(id);g.cardReveals=g.cardReveals.filter(reveal=>reveal.cardId!==id)}
 function resumeAfterCard(g:Game){const phase=g.cardDrawReturnPhase??'move';g.cardDrawReturnPhase=null;return phase}
+function revealRoadCard(g:Game,p:Player,id:string,returnPhase:'move'|'roll'){
+ const card=scenarioCards.find(item=>item.id===id)!;
+ if(card.type!=='hold')log(g,`${p.name} drew “${card.title}” for changing road type.`);
+ g.pendingScenario=id;g.pendingRoad=p.road;g.cardDrawReturnPhase=returnPhase;
+ if(card.type==='hold'){
+  if(p.hand.length<3){p.hand.push(id);g.phase='card-reveal';return;}
+  g.phase='hand';return;
+ }
+ g.phase='event';
+}
 function drawDueRoadCard(g:Game,p:Player){
  if(!p.roadCardDue){g.phase='roll';return;}
- p.roadCardDue=false;const id=drawScenarioId(g);if(!id){log(g,`${p.name} has no scenario card to draw.`);g.phase='roll';return;}
- const card=scenarioCards.find(item=>item.id===id)!;if(card.type!=='hold')log(g,`${p.name} drew “${card.title}” for changing road type.`);
- if(card.type==='hold'){
-  if(p.hand.length<3){p.hand.push(id);g.pendingScenario=id;g.pendingRoad=p.road;g.cardDrawReturnPhase='roll';g.phase='card-reveal';return;}
-  g.pendingScenario=id;g.pendingRoad=p.road;g.cardDrawReturnPhase='roll';g.phase='hand';return;
- }
- g.pendingScenario=id;g.pendingRoad=p.road;g.cardDrawReturnPhase='roll';g.phase='event';
+ // Older saved games had no reservation. Draw it before allowing travel.
+ const id=p.reservedRoadCard??drawScenarioId(g);
+ p.roadCardDue=false;delete p.reservedRoadCard;
+ if(!id){log(g,`${p.name} could not complete the road change because no scenario card was available.`);p.road=null;g.phase='roll';return;}
+ revealRoadCard(g,p,id,'roll');
 }
 export function changeRoad(g:Game,road:Road){
  if(g.phase!=='move'||g.left<=0)throw Error('You need to be at an active road junction to change road types.');
  const p=g.players[g.turn];if(road===p.road)throw Error('You are already on that type of road.');
  if(!neighbors(p.pos).some(e=>e.road===road))throw Error('There is no road of that type at this junction.');
  if(!p.road){p.road=road;log(g,`${p.name} chose ${road} for the first road.`);return;}
- p.road=road;p.roadCardDue=true;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;
- log(g,`${p.name} changed to ${road}. The turn ends; draw a scenario card at the beginning of the next turn.`);endTurn(g);
+ const id=drawScenarioId(g);
+ if(!id)throw Error('No scenario cards are available. Stay on this road for now.');
+ p.road=road;p.roadCardDue=true;p.reservedRoadCard=id;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;
+ log(g,`${p.name} drew a scenario card to change to ${road}. Reveal it before rolling next turn.`);endTurn(g);
 }
 export function beginRoadChange(g:Game,to:string,road:Road){
  const p=g.players[g.turn],edge=neighbors(p.pos).find(item=>item.to===to&&item.road===road);
@@ -308,14 +420,19 @@ export function beginRoadChange(g:Game,to:string,road:Road){
 }
 export function confirmRoadChange(g:Game,confirm:boolean){
  if(g.phase!=='move'||!g.roadChoicePending||!g.roadChangeDot||!g.roadChangeType)throw Error('There is no road change waiting for confirmation.');
- const road=g.roadChangeType;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;
- if(confirm)changeRoad(g,road);
+ if(confirm){changeRoad(g,g.roadChangeType);return;}
+ g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;
 }
 export function playChangeRoadCard(g:Game,id:string,road:Road){
  const p=g.players[g.turn],card=scenarioCards.find(c=>c.id===id);
  if(g.phase!=='move'||!card||card.effect!=='switch-road'||!p.hand.includes(id))throw Error('Choose a held Change Road Card.');
  if(!neighbors(p.pos).some(e=>e.road===road)||road===p.road)throw Error('Choose a different road type at this junction.');
- p.hand.splice(p.hand.indexOf(id),1);discardScenario(g,id);p.road=road;g.roadChoicePending=false;if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;log(g,`${p.name} played a Change Road Card and switched to ${road}.`);
+ const drawn=drawScenarioId(g);
+ if(!drawn)throw Error('No scenario cards are available. Stay on this road for now.');
+ p.hand.splice(p.hand.indexOf(id),1);discardScenario(g,id);p.road=road;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;
+ if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;
+ log(g,`${p.name} played a Change Road Card to switch to ${road} without ending the turn.`);
+ revealRoadCard(g,p,drawn,'move');
 }
 export function playConstructionPass(g:Game,id:string){const p=g.players[g.turn],card=scenarioCards.find(c=>c.id===id);if(g.phase!=='move'||!card||card.effect!=='construction-pass'||!p.hand.includes(id))throw Error('Choose a held Construction Pass.');p.hand.splice(p.hand.indexOf(id),1);discardScenario(g,id);p.passCount++;log(g,`${p.name} saved a Construction Pass for the next cone.`)}
 export function discardHeldCard(g:Game,id:string){
@@ -347,8 +464,9 @@ export function chooseDestination(g:Game,play:boolean){
  const id=g.pendingDestination,returnPhase=g.destinationChoiceReturnPhase??'move';
  const p=g.players[g.turn];if(p.visited.includes(id)||!p.cards.includes(id)||!destinationHubs(id).includes(p.pos))throw Error('That destination card is not available here.');
  if(play){startQuestion(g,id);return;}
- g.pendingDestination=null;g.destinationChoiceReturnPhase=null;g.phase=returnPhase;
+ g.pendingDestination=null;g.destinationChoiceReturnPhase=null;
  if(returnPhase==='end'){endTurn(g);return;}
+ g.phase=returnPhase;
  if(returnPhase==='move'){if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length))endTurn(g);}
 }
 export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:ReadonlySet<string>=knownBlackDotLocations){
@@ -360,7 +478,7 @@ export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:Re
   case 'go-to':p.pos=card.target!;checkArrival=true;break;
   case 'all-to':{const target=card.target==='current'?p.pos:card.target!;g.players.forEach(player=>player.pos=target);checkArrival=true;break;}
   case 'home':p.pos=p.homeBase;ends=true;checkArrival=true;break;
-  case 'schools':{const schools=destinations.filter(d=>d.type==='education').map(d=>d.hub);let assigned:string[]=[];try{const parsed=JSON.parse(choice||'') as unknown;if(Array.isArray(parsed)&&parsed.length===g.players.length&&parsed.every((hub):hub is string=>typeof hub==='string'&&schools.includes(hub))&&new Set(parsed).size===parsed.length)assigned=parsed;}catch{}if(!assigned.length)assigned=shuffle([...schools]).slice(0,g.players.length);g.players.forEach((player,i)=>player.pos=assigned[i]);checkArrival=true;break;}
+  case 'schools':{const schools:string[]=destinations.filter(d=>d.type==='education').map(d=>d.hub);let assigned:string[]=[];try{const parsed=JSON.parse(choice||'') as unknown;if(Array.isArray(parsed)&&parsed.length===g.players.length&&parsed.every((hub):hub is string=>typeof hub==='string'&&schools.includes(hub))&&new Set(parsed).size===parsed.length)assigned=parsed;}catch{}if(!assigned.length)assigned=shuffle([...schools]).slice(0,g.players.length);g.players.forEach((player,i)=>player.pos=assigned[i]);checkArrival=true;break;}
   case 'ski':{const resorts=['park-city','snowbird','logan','cedar-city'];p.pos=resorts.includes(choice||'')?choice!:resorts[Math.floor(Math.random()*resorts.length)];checkArrival=true;break;}
   case 'end-turn':ends=true;break;
   case 'skip-two':p.skipTurns+=2;ends=true;break;
@@ -432,7 +550,9 @@ export function endTurn(g:Game){
  g.phase='roll';
 }
 export function roll(g:Game,value=die()){
- if(g.phase!=='roll')throw Error('Finish the current turn first.');if(!Number.isInteger(value)||value<1||value>6)throw Error('Invalid die.');
+ if(g.phase!=='roll')throw Error('Finish the current turn first.');
+ if(g.players[g.turn].roadCardDue){drawDueRoadCard(g,g.players[g.turn]);return;}
+ if(!Number.isInteger(value)||value<1||value>6)throw Error('Invalid die.');
  g.roll=value;const allowance=value+g.nextRollBonus;g.nextRollBonus=0;g.left=g.halveNextRoll?Math.ceil(allowance/2):allowance;g.halveNextRoll=false;g.coneMovedThisTurn=false;g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;g.phase='move';log(g,`${g.players[g.turn].name} rolled ${value}.`);
  if(!allowed(g).length&&!roadChangeOptions(g).length&&!nearbyCones(g).length){log(g,'No open road: wait for another roll or take a different route next turn.');endTurn(g);}
 }
@@ -471,12 +591,26 @@ export function botTurn(g:Game,validBlackDots:ReadonlySet<string>=knownBlackDotL
  if(g.phase==='relocate'){const used=new Set(g.players.flatMap(player=>player.cones));const open=[...validBlackDots].find(id=>!used.has(id));if(open)relocateCone(g,open,validBlackDots);return;}
  if(g.phase==='question'){answer(g,true);return;}
  const turn=g.turn;const p=g.players[turn];const targets=p.cards.filter(id=>!p.visited.includes(id)).map(id=>destinationHubs(id).sort((a,b)=>distance(p.pos,a)-distance(p.pos,b))[0]);if(!targets.length)targets.push(p.homeBase);
- const target=targets.sort((a,b)=>distance(p.pos,a)-distance(p.pos,b))[0];if(g.phase==='roll')roll(g);
- let steps=0;while(g.turn===turn&&g.phase==='move'&&steps++<6){
-  let options=allowed(g).sort((a,b)=>distance(a.to,target)-distance(b.to,target));
-  if(!options.length&&g.roll===6&&!g.coneMovedThisTurn&&nearbyCones(g).length){const dot=nearbyCones(g)[0],used=new Set(g.players.flatMap(player=>player.cones));const open=[...validBlackDots].find(id=>!used.has(id));if(open){beginConeMove(g,dot);relocateCone(g,open,validBlackDots);continue;}}
-  if(!options.length&&nearbyCones(g).length&&(g.roll===5||g.roll===6||p.passCount>0)){if(g.roll===6)g.constructionChoiceMade=true;options=allowed(g).sort((a,b)=>distance(a.to,target)-distance(b.to,target));}
-  if(!options.length&&roadChangeOptions(g).length){const road=roadChangeOptions(g).sort((a,b)=>distance(a.to,target)-distance(b.to,target))[0].road;changeRoad(g,road);if(g.phase!=='move')break;continue;}
-  if(!options.length||distance(options[0].to,target)>=distance(p.pos,target)){endTurn(g);break;}move(g,options[0].to);
+ const target=targets.sort((a,b)=>distance(p.pos,a)-distance(p.pos,b))[0];
+ if(target===p.pos){
+  if(!maybeQuestionAtCurrentSpace(g,g.phase==='move'?'move':'roll')&&p.pos===p.homeBase&&p.visited.length===p.cards.length){
+   g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);
+  }
+  return;
+ }
+ if(g.phase==='roll')roll(g);
+ let steps=0;
+ while(g.turn===turn&&g.phase==='move'&&steps++<6){
+  const here=distance(p.pos,target),rank=(a:{to:string},b:{to:string})=>distance(a.to,target)-distance(b.to,target);
+  const same=allowed(g).sort(rank)[0],other=roadChangeOptions(g).sort(rank)[0];
+  const sameDistance=same?distance(same.to,target):Infinity,otherDistance=other?distance(other.to,target):Infinity;
+  if(other&&otherDistance<Math.min(sameDistance,here)&&(g.scenarioDeck.length||g.scenarioDiscard.length)){
+   changeRoad(g,other.road);break;
+  }
+  if(same&&sameDistance<here){move(g,same.to);continue;}
+  if(g.roll===6&&nearbyCones(g).length&&!g.constructionChoiceMade){
+   g.constructionChoiceMade=true;continue;
+  }
+  endTurn(g);break;
  }
 }

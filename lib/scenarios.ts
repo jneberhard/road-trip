@@ -1,6 +1,6 @@
 export type ScenarioEffect =
   | 'travel-friend' | 'go-to' | 'all-to' | 'home' | 'schools' | 'ski' | 'end-turn'
-  | 'skip-two' | 'add-two' | 'speeding-ticket' | 'move-cone' | 'business-trip'
+  | 'skip-two' | 'add-two' | 'snowstorm' | 'speeding-ticket' | 'move-cone' | 'business-trip'
   | 'slow-driver' | 'stay-put' | 'extra-turn' | 'electric-car' | 'new-car'
   | 'switch-road' | 'construction-pass' | 'cancel-event';
 
@@ -47,8 +47,8 @@ export const scenarioCards: ScenarioCard[] = [
   {id:'good-samaritan-2',title:'Good Samaritan',text:'Take 2 consecutive turns.',type:'immediate',effect:'extra-turn'},
   {id:'electric-vehicle',title:'New Electric Vehicle',text:'Double gas mileage while on your current type of road.',type:'immediate',effect:'electric-car'},
   {id:'new-car',title:'New Car Purchase',text:'Double gas mileage for 1 turn only.',type:'immediate',effect:'new-car'},
-  {id:'change-road-1',title:'Change Road Card',text:'You may pass from one road to another without stopping or drawing a scenario card. Play anytime.',type:'hold',effect:'switch-road'},
-  {id:'change-road-2',title:'Change Road Card',text:'You may pass from one road to another without stopping or drawing a scenario card. Play anytime.',type:'hold',effect:'switch-road'},
+  {id:'change-road-1',title:'Change Road Card',text:'Change road colors at a junction without ending your turn. Draw and resolve a scenario card before moving.',type:'hold',effect:'switch-road'},
+  {id:'change-road-2',title:'Change Road Card',text:'Change road colors at a junction without ending your turn. Draw and resolve a scenario card before moving.',type:'hold',effect:'switch-road'},
   {id:'construction-pass-1',title:'Construction Pass (Day Off)',text:'Hold this card to pass through one construction cone. You may not move the construction.',type:'hold',effect:'construction-pass'},
   {id:'construction-pass-2',title:'Construction Pass (Day Off)',text:'Hold this card to pass through one construction cone. You may not move the construction.',type:'hold',effect:'construction-pass'},
   {id:'construction-pass-3',title:'Construction Pass (Day Off)',text:'Hold this card to pass through one construction cone. You may not move the construction.',type:'hold',effect:'construction-pass'},
