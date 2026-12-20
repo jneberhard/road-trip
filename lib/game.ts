@@ -1,6 +1,7 @@
 import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
 import roadMap from './road-map-data.json';
+import interstateBoardSpans from './interstate-board-spans.json';
 import verifiedRoadLinks from './verified-road-links.json';
 import blackDotNumberIds from './black-dot-number-ids.json';
 export type Road = 'Freeway' | 'Highway' | 'State road' | 'County road';
@@ -285,6 +286,55 @@ addRoute(newspaperTurn,'newspaper-rock','State road',verifiedRoadLinks.newspaper
 const spanishFork15=insertJunction('junction-i15-us6','I‑15 / US‑6 · Spanish Fork interchange',verifiedRoadLinks.spanishFork.offRamp as LonLat,'spanish-fork','provo');
 const spanishFork6=insertJunction('junction-us6-spanish-fork','US‑6 · Spanish Fork Canyon approach',verifiedRoadLinks.spanishFork.join as LonLat,'spanish-fork','price');
 addRoute(spanishFork15,spanishFork6,'Highway',verifiedRoadLinks.spanishFork.ramp as LonLat[]);
+// Destination routes can enter an interstate even when their overall route
+// was originally classified as local. Use audited mainline spans for the
+// board and for movement, without moving or renumbering the original dots.
+type InterstateNumber=15|70|80|84|215;
+type AuditedSpan=[start:number,end:number,routes:InterstateNumber[]];
+const auditedSpans=interstateBoardSpans as unknown as Record<string,AuditedSpan[]>;
+const auditedInterstateEdges=new Map<string,InterstateNumber[]>();
+const splitInterstateEdges=new Map<string,string>();
+for(let index=roadMapSegments.length-1;index>=0;index--){
+ const segment=roadMapSegments[index],{a,b,points}=segment;
+ const spans=auditedSpans[a+'>'+b];
+ if(!spans)continue;
+ const edgeIndex=edges.findIndex(edge=>edge.a===a&&edge.b===b&&edge.road===segment.road);
+ if(edgeIndex<0)throw Error('Missing playable edge for interstate audit: '+a+' → '+b);
+ const edge=edges[edgeIndex];
+ const breaks=[...new Set([0,1,...spans.flatMap(([start,end])=>[start,end])])].sort((x,y)=>x-y);
+ const distance=[0];
+ for(let i=1;i<points.length;i++)distance.push(distance[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y));
+ const length=distance.at(-1)!;
+ const at=(fraction:number)=>{
+  if(fraction===0)return points[0];if(fraction===1)return points.at(-1)!;
+  const d=length*fraction,i=distance.findIndex(value=>value>=d);
+  const t=(d-distance[i-1])/(distance[i]-distance[i-1]),p=points[i-1],q=points[i];
+  return {x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t};
+ };
+ const newEdges:Edge[]=[],newSegments:RoadMapSegment[]=[];
+ let previous=a;
+ for(let i=1;i<breaks.length;i++){
+  const start=breaks[i-1],end=breaks[i],middle=(start+end)/2;
+  const routes=spans.find(([low,high])=>middle>=low&&middle<high)?.[2];
+  const road=routes?'Freeway':segment.road;
+  const next=end===1?b:`interstate-access-${a}--${b}--${i}`;
+  const endpoint=at(end);
+  if(end!==1){
+   const refs=spans.filter(([low,high])=>low===end||high===end).flatMap(([, ,numbers])=>numbers);
+   spaces[next]={id:next,name:`${[...new Set(refs)].map(ref=>'I-'+ref).join(' / ')} access · ${spaces[a].name} to ${spaces[b].name}`,...endpoint,hub:false};
+   verifiedJunctionIds.add(next);knownBlackDotLocations.add(next);
+  }
+  newEdges.push({...edge,a:previous,b:next,road});
+  newSegments.push({...segment,a:previous,b:next,road,points:[at(start),...points.filter((_,n)=>distance[n]>start*length&&distance[n]<end*length),endpoint],estimatedMinutes:segment.estimatedMinutes===undefined?undefined:segment.estimatedMinutes*(end-start)});
+  if(routes)auditedInterstateEdges.set(edgeKey(previous,next),routes);
+  previous=next;
+ }
+ if(newEdges.length>1){
+  const central=newEdges[Math.floor(newEdges.length/2)];
+  splitInterstateEdges.set(edgeKey(a,b),edgeKey(central.a,central.b));
+ }
+ edges.splice(edgeIndex,1,...newEdges);roadMapSegments.splice(index,1,...newSegments);
+}
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -303,8 +353,8 @@ const routeNodePath=(from:string,to:string)=>{
  const [start,end]=definition, prefix=`${start}-${end}-`, middle=Object.keys(spaces).filter(id=>id.startsWith(prefix)).sort((a,b)=>Number(a.slice(prefix.length))-Number(b.slice(prefix.length)));
  const path=[start,...middle,end];return from===start?path:path.reverse();
 };
-export const interstateSegmentKeys=new Set<string>();
-export const interstateRouteMarkers:{route:'15'|'70'|'84';a:string;b:string;offsetX:number;offsetY:number}[]=[];
+export const interstateSegmentKeys=new Set<string>(auditedInterstateEdges.keys());
+export const interstateRouteMarkers:{route:string;a:string;b:string;offsetX:number;offsetY:number}[]=[];
 for(const corridor of interstateCorridors){
  const nodes:string[]=[];
  for(const [from,to] of corridor.legs){const path=routeNodePath(from,to);if(!path.length)continue;nodes.push(...(nodes.length?path.slice(1):path));for(let i=1;i<path.length;i++)interstateSegmentKeys.add(edgeKey(path[i-1],path[i]));}
@@ -314,6 +364,14 @@ for(const corridor of interstateCorridors){
   if(usedPositions.some(previous=>Math.hypot(position.x-previous.x,position.y-previous.y)<58))continue;
   usedPositions.push(position);interstateRouteMarkers.push({route:corridor.route,a,b,offsetX:dy/length*12,offsetY:-dx/length*12});
  }
+}
+// Mark the previously unlabelled eastern corridors and the Salt Lake belt route.
+for(const route of [80,84,215] as const){
+ const center=route===80?projectRoadPoint([-111.69,40.735]):route===84?projectRoadPoint([-111.66,41.03]):projectRoadPoint([-112.01,40.83]);
+ const candidates=roadMapSegments.filter(segment=>auditedInterstateEdges.get(edgeKey(segment.a,segment.b))?.includes(route));
+ const distance=({a,b}:RoadMapSegment)=>Math.hypot((spaces[a].x+spaces[b].x)/2-center.x,(spaces[a].y+spaces[b].y)/2-center.y);
+ const segment=candidates.sort((a,b)=>distance(a)-distance(b))[0];
+ if(segment)interstateRouteMarkers.push({route:String(route),a:segment.a,b:segment.b,offsetX:7,offsetY:-9});
 }
 export function isInterstateSegment(a:string,b:string){
  return interstateSegmentKeys.has(edgeKey(a,b))&&edges.some(edge=>edgeKey(edge.a,edge.b)===edgeKey(a,b)&&edge.road==='Freeway');
@@ -364,12 +422,16 @@ export function createGame(humans:number,bots:number,name='You',online=false,sto
 export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(!Array.isArray(game.players)||game.players.length===0)throw new Error('This saved game is incomplete. Start a new game to continue.');
  let recoveredPosition=false;
- game.players.forEach(player=>{player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(id=>retargetedRoadDots.get(id)??id);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
+ game.players.forEach(player=>{player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(id=>splitInterstateEdges.get(id)??retargetedRoadDots.get(id)??id);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
+ if(game.coneToMove)game.coneToMove=splitInterstateEdges.get(game.coneToMove)??game.coneToMove;
  if(validBlackDots){const occupied=new Set<string>(),replacements=new Map<string,string>();for(const player of game.players)player.cones=player.cones.map(cone=>{if(!cone.includes('|')){occupied.add(cone);return cone;}const [a,b]=cone.split('|'),replacement=[a,b].find(id=>validBlackDots.has(id)&&!occupied.has(id));if(!replacement)return cone;occupied.add(replacement);replacements.set(cone,replacement);return replacement;});if(game.coneToMove&&replacements.has(game.coneToMove))game.coneToMove=replacements.get(game.coneToMove)!;}
  if(!Number.isInteger(game.turn)||game.turn<0||game.turn>=game.players.length)game.turn=0;
  game.log??=[];if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);
  game.pendingQuestion??=game.pending===null?null:cards.find(c=>c.id===game.pending)?.questions[0]??null;
  game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
+ if(game.roadChoicePending&&!neighbors(game.players[game.turn].pos).some(edge=>edge.to===game.roadChangeDot&&edge.road===game.roadChangeType)){
+  game.roadChoicePending=false;game.roadChangeDot=null;game.roadChangeType=null;
+ }
  game.scenarioDeck??=shuffle(scenarioCards.map(c=>c.id));game.scenarioDiscard??=[];game.stopMix??={...defaultStopMix};
  return game;
 }
@@ -588,7 +650,7 @@ export function botTurn(g:Game,validBlackDots:ReadonlySet<string>=knownBlackDotL
  if(g.phase==='card-reveal'){if(g.pendingScenario)keepCardPrivate(g,g.pendingScenario);return;}
  if(g.phase==='cones'){
   while(g.players[g.turn].bot&&g.phase==='cones'){
-   const used=new Set(g.players.flatMap(player=>player.cones));const open=[...validBlackDots].filter(id=>!used.has(id));
+   const used=new Set(g.players.flatMap(player=>player.cones));const open=[...validBlackDots].filter(id=>spaces[id]&&!used.has(id));
    if(!open.length)throw Error('No open black dots remain for cone placement.');
    placeCone(g,open[Math.floor(Math.random()*open.length)],validBlackDots);
   }

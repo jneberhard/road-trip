@@ -31,3 +31,17 @@ The printable rule book is at `/rules`. The board is schematic and intended for 
 ### Board roads and estimated driving time
 
 The board is selective, not a street-by-street map. Imported OpenStreetMap/OSRM road paths and UGRC local-road geometry are used for play; a real road junction or a destination can be closer than the 15–20 minute target. Each colored line uses the same road category as the moves allowed by the game. Some longer legs use a distance and typical-speed estimate rather than live traffic. The audited ramps and causeway paths in `lib/verified-road-links.json` come from OSRM driving routes. Source data and colors are not affected by saved cosmetic label edits.
+
+### Interstate map colors
+
+The board's baseline routes are simplified from OpenStreetMap. The audited
+spans in `lib/interstate-board-spans.json` identify board routes whose existing
+geometry follows an interstate as well as local or US routes. The reference is
+[UDOT's Functional Class layer](https://roads.udot.utah.gov/server/rest/services/Public/Functional_Class/MapServer/0),
+filtered to Interstate mainlines for I-15, I-70, I-80, I-84 and I-215 (route IDs
+ending in NM/PM, excluding ramps). Each `start>end` key names an existing
+board segment; its entries are start/end fractions of projected line length
+and the matching Interstate numbers. Original dots stay put; changes of
+class inside a leg get an access dot. These are board-scale approximations,
+not turn-by-turn navigation. Freeways are painted last so parallel destination
+routes and their outlines cannot cover them.
