@@ -83,3 +83,32 @@ function gameAtJunction(humans=1){
  assert.equal(g.scenarioDeck.length,2,'Picking a first road color does not draw');
 }
 console.log('Passed: junction geometry, road colors, drive-time spacing, old position recovery, and mandatory card draws.');
+
+for (const [a, b] of [
+  ['ogden-park-city-1', 'ogden-park-city-2'], // I-84 in Weber Canyon
+  ['park-city-salt-lake-city-1', 'park-city-salt-lake-city-2'], // I-80 in Parleys Canyon
+  ['richfield-cove-fort-1', 'richfield-cove-fort-2'], // I-70 west of Richfield
+  ['salt-lake-city-spanish-fork-1', 'salt-lake-city-spanish-fork-2'], // I-15
+  ['tooele-spiral-jetty-4', 'tooele-spiral-jetty-5'], // I-215/I-15
+]) {
+  assert.equal(neighbors(a).find(edge => edge.to===b)?.road,'Freeway');
+  assert.equal(roadMapSegments.find(segment=>segment.a===a&&segment.b===b)?.road,'Freeway');
+}
+const oldA='park-city',oldB='park-city-salt-lake-city-1';
+const access=neighbors(oldA).find(edge=>edge.to.startsWith('interstate-access-'+oldA+'--'+oldB))!.to;
+assert.ok(boardJunctionIds.has(access));
+assert.deepEqual(new Set(neighbors(access).map(edge=>edge.road)),new Set(['State road','Freeway']));
+const oldSave=createGame(1,0),oldDriver=oldSave.players[0];
+oldDriver.pos=oldA;oldDriver.road='State road';oldDriver.cones=[oldA+'|'+oldB];
+oldSave.phase='move';oldSave.left=3;oldSave.roadChoicePending=true;oldSave.roadChangeDot=oldB;oldSave.roadChangeType='State road';
+hydrateGame(oldSave);
+assert.equal(oldDriver.pos,oldA);
+assert.equal(oldSave.roadChoicePending,false);
+assert.ok(edges.some(edge=>[edge.a,edge.b].sort().join('|')===oldDriver.cones[0]));
+oldDriver.pos=access;oldDriver.cones=[];
+const interstate=neighbors(access).find(edge=>edge.road==='Freeway')!;
+assert.ok(!allowed(oldSave).some(edge=>edge.to===interstate.to));
+beginRoadChange(oldSave,interstate.to,'Freeway');
+const cardsBefore=oldSave.scenarioDeck.length;
+confirmRoadChange(oldSave,true);
+assert.equal(oldSave.scenarioDeck.length,cardsBefore-1);

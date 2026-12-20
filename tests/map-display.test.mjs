@@ -44,3 +44,9 @@ const jettySegment = map.roadMapSegments.find(segment => segment.a === 'golden-s
 assert.ok(jettySegment, 'Draw the same connection used for travel to Spiral Jetty');
 assert.equal(jettySegment.road, 'County road');
 console.log(`Passed: all ${reachable.size} road spaces reachable, including Spiral Jetty via Golden Spike.`);
+
+const firstFreeway = map.paintedRoadSegments.findIndex(segment => segment.road === 'Freeway');
+assert.ok(firstFreeway > 0);
+assert.equal(map.paintedRoadSegments.length, map.roadMapSegments.length);
+assert.ok(map.paintedRoadSegments.slice(firstFreeway).every(segment => segment.road === 'Freeway'));
+assert.equal(map.roadColors.Freeway, '#1769aa');
