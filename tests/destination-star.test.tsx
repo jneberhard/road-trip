@@ -46,3 +46,8 @@ for(const id of nationalParkDestinationIds){
 }
 assert.match(renderToStaticMarkup(<DestinationLegendIcon type="national-site"/>),/<polygon[^>]*fill="#27834d"/);
 console.log('Passed: all 16 national park and monument cards stay green, including each Grand Canyon location; state parks and education retain their colors.');
+
+const reachableStar=renderToStaticMarkup(<DestinationStar x={0} y={0} destinationId={13} moveAvailable/>);
+assert.match(reachableStar,/data-star-move-dot="true"[^>]*fill="#ffda27"/);
+assert.ok(reachableStar.indexOf("data-destination-star")<reachableStar.indexOf("data-star-move-dot"));
+assert.ok(!renderToStaticMarkup(<DestinationStar x={0} y={0} destinationId={13}/>).includes("data-star-move-dot"));

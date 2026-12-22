@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { rooms } from "../../../db/schema";
-import { answer, beginConeMove, beginRoadChange, botTurn, cancelScenario, changeRoad, chooseDestination, confirmRoadChange, createGame, dismissCardReveal, discardHeldCard, dismissConstructionChoice, endTurn, hydrateGame, keepCardPrivate, move, passConstruction, placeCone, playChangeRoadCard, playConstructionPass, relocateCone, resolveScenario, roll, showCardToPlayer, startGame, stayOnRoad, submitTriviaAnswer, type Game, type Road, type StopMix } from "../../../lib/game";
+import { answer, beginConeMove, beginRoadChange, botTurn, cancelScenario, changeRoad, chooseDestination, confirmRoadChange, createGame, dismissCardReveal, discardHeldCard, dismissConstructionChoice, endTurn, hydrateGame, keepCardPrivate, moveTo, passConstruction, placeCone, playChangeRoadCard, playConstructionPass, relocateCone, resolveScenario, roll, showCardToPlayer, startGame, stayOnRoad, submitTriviaAnswer, type Game, type Road, type StopMix } from "../../../lib/game";
 import { blackDotLocationIds } from "../../../lib/map-display";
 
 export const dynamic = "force-dynamic";
@@ -160,7 +160,7 @@ async function roomAction(body: Action, joinRetries = 7): Promise<Response> {
         } else if (body.action === "roll") roll(game);
         else if (body.action === "move") {
           if (!body.to) throw new Error("Choose a road space.");
-          move(game, body.to);
+          moveTo(game, body.to);
         } else if (body.action === "end") {
           if (game.phase !== "move") throw new Error("Roll before ending your turn.");
           endTurn(game);

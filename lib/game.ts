@@ -2128,6 +2128,47 @@ function log(g:Game,s:string){g.log=[s,...g.log].slice(0,40)}
 function moveCost(g:Game,e:Edge){const p=g.players[g.turn];return (p.doubleTurn||p.electricRoad===e.road)?0.5:1}
 function canPassCone(g:Game,e:Edge){return !isConstruction(g,e)||g.roll===5||(g.roll===6&&g.constructionChoiceMade)||g.players[g.turn].passCount>0}
 export function allowed(g:Game){const p=g.players[g.turn];return g.phase==='move'&&g.left>0?neighbors(p.pos).filter(e=>(!p.road||p.road===e.road)&&g.left>=moveCost(g,e)&&canPassCone(g,e)&&!(p.slowRoad===e.road&&!isConstruction(g,e)&&g.players.some((other,i)=>i!==g.turn&&other.pos!==p.pos&&distanceOnRoad(p.pos,other.pos,e.road)<distanceOnRoad(p.pos,e.to,e.road)))):[];}
+export type ReachableRoadMove=Edge&{to:string;path:string[];cost:number};
+/** Find every destination within the remaining dice allowance while staying
+ * on one road color. The first road choice is free, but a path never mixes
+ * colors. Simulate the same step costs and cone rules without mutating play. */
+export function reachableRoadMoves(g:Game):ReachableRoadMove[]{
+ if(g.phase!=='move'||g.left<=0)return [];
+ const original=g.players[g.turn],results=new Map<string,ReachableRoadMove>();
+ type RouteState={player:Player;left:number;constructionChoiceMade:boolean;path:string[]};
+ const queue:RouteState[]=[{player:{...original},left:g.left,constructionChoiceMade:g.constructionChoiceMade,path:[]}];
+ const best=new Map<string,number>();
+ for(let i=0;i<queue.length;i++){
+  const state=queue[i],players=g.players.slice();players[g.turn]=state.player;
+  const simulation={...g,players,left:state.left,constructionChoiceMade:state.constructionChoiceMade};
+  for(const edge of allowed(simulation)){
+   const step=moveCost(simulation,edge),left=state.left-step,path=[...state.path,edge.to];
+   const spentPass=isConstruction(simulation,edge)&&g.roll!==5&&state.player.passCount>0;
+   const player={...state.player,pos:edge.to,road:edge.road,passCount:state.player.passCount-Number(spentPass)};
+   const cost=g.left-left;
+   if(edge.to!==original.pos){
+    const previous=results.get(edge.to);
+    if(!previous||cost<previous.cost||(cost===previous.cost&&path.length<previous.path.length))results.set(edge.to,{...edge,path,cost});
+   }
+   // Preserve a construction pass if a different route to the same location
+   // leaves it available, and don't re-explore more expensive loops.
+   const key=player.pos+'|'+player.road+'|'+player.passCount;
+   if(left>0&&left>(best.get(key)??-1)){best.set(key,left);queue.push({player,left,constructionChoiceMade:false,path});}
+  }
+ }
+ return [...results.values()].sort((a,b)=>a.cost-b.cost||a.to.localeCompare(b.to));
+}
+/** Click any reachable road space. Move through the actual graph, spending
+ * each step and starting trivia only at the selected destination or ending at home. */
+export function moveTo(g:Game,to:string){
+ const route=reachableRoadMoves(g).find(candidate=>candidate.to===to);
+ if(!route)throw Error('Choose a yellow dot within your remaining roll on the same road.');
+ const turn=g.turn,round=g.round;
+ for(let i=0;i<route.path.length;i++){
+  if(g.phase!=='move'||g.turn!==turn||g.round!==round)break;
+  move(g,route.path[i],true,i===route.path.length-1);
+ }
+}
 export function roadChangeOptions(g:Game){const p=g.players[g.turn];return g.phase==='move'&&p.road&&g.left>0?neighbors(p.pos).filter(e=>e.road!==p.road&&g.left>=moveCost(g,e)&&canPassCone(g,e)):[];}
 export function switchableRoads(g:Game){const p=g.players[g.turn];return g.phase==='move'&&g.left>0&&p.road?Array.from(new Set(neighbors(p.pos).map(e=>e.road).filter(r=>r!==p.road))):[];}
 function shuffle<T>(items:T[]){for(let j=items.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[items[j],items[k]]=[items[k],items[j]];}return items}
@@ -2305,11 +2346,11 @@ export function roll(g:Game,value=die()){
  g.roll=value;const allowance=value+g.nextRollBonus;g.nextRollBonus=0;g.left=g.halveNextRoll?Math.ceil(allowance/2):allowance;g.halveNextRoll=false;g.coneMovedThisTurn=false;g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;g.phase='move';log(g,`${g.players[g.turn].name} rolled ${value}.`);
  if(!allowed(g).length&&!roadChangeOptions(g).length&&!nearbyCones(g).length){log(g,'No open road: wait for another roll or take a different route next turn.');endTurn(g);}
 }
-export function move(g:Game,to:string,consumeSavedPass=true){
+export function move(g:Game,to:string,consumeSavedPass=true,stopAtDestination=true){
  const e=allowed(g).find(e=>e.to===to);if(!e)throw Error('That space is not available on this roll.');
  const p=g.players[g.turn],cost=moveCost(g,e);if(consumeSavedPass&&isConstruction(g,e)&&g.roll!==5&&p.passCount>0)p.passCount--;p.pos=to;p.road=e.road;g.left=Math.max(0,g.left-cost);g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;
  const destination=p.cards.find(id=>!p.visited.includes(id)&&destinationHubs(id).includes(to));
- if(destination){askToPlayDestination(g,destination,'move');return;}
+ if(destination&&stopAtDestination){askToPlayDestination(g,destination,'move');return;}
  if(to===p.homeBase&&p.visited.length===p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
  if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length))endTurn(g);
 }
