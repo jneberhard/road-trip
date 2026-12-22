@@ -4,6 +4,7 @@ import roadMap from './road-map-data.json';
 import mesquiteLasVegas from './mesquite-las-vegas.json';
 import i70Colorado from './i70-colorado.json';
 import bonnevilleAccess from './bonneville-access.json';
+import hallsCrossingAccess from './halls-crossing-access.json';
 import bearLakeShoreline from './bear-lake-shoreline.json';
 import lakePowellShoreline from './lake-powell-shoreline.json';
 import sanJuanRiver from './san-juan-river.json';
@@ -81,7 +82,7 @@ export function projectRoadPoint([longitude,latitude]:[number,number]){
  const mercatorY=Math.log(Math.tan(Math.PI/4+latitude*Math.PI/360));
  return {x:18+(longitude-longitudeMin)/(longitudeMax-longitudeMin)*884,y:18+(mercatorMax-mercatorY)/(mercatorMax-mercatorMin)*1010};
 }
-export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
+export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
 const boundaryData=(roadMap as unknown as {stateBoundaries:{name:string;rings:[number,number][][]}[]}).stateBoundaries;
 export const stateBoundaryShapes=boundaryData.map(state=>({name:state.name,rings:state.rings.map(ring=>ring.map(point=>projectRoadPoint(point)))}));
 export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.74,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
@@ -141,7 +142,7 @@ const routeDefinitions:[string,string,Road][]=[
  ['ogden','park-city','State road'],['park-city','salt-lake-city','State road'],['nephi','delta','State road'],['delta','milford','State road'],['milford','baker','State road'],['richfield','cove-fort','State road'],
  ['richfield','loa','State road'],['loa','torrey','State road'],['torrey','hanksville','State road'],['hanksville','green-river','State road'],['torrey','boulder','State road'],['boulder','escalante','State road'],['escalante','cannonville','State road'],['cannonville','bryce-canyon','State road'],['bryce-canyon','panguitch','State road'],['panguitch','circleville','Highway'],['panguitch','parowan','State road'],['parowan','cedar-city','State road'],
  ['hanksville','natural-bridges','State road'],['natural-bridges','blanding','State road'],['bluff','monument-valley','State road'],['monument-valley','kayenta','State road'],['moab','arches','State road'],['moab','canyonlands','State road'],['green-river','goblin-valley','State road'],['price','scofield','State road'],['price','duchesne','State road'],['vernal','flaming-gorge','State road'],['flaming-gorge','manila','State road'],['manila','dutch-john','State road'],['dutch-john','mountain-view','County road'],
- ['logan','bear-lake','County road'],['park-city','utah-olympic-park','County road'],['heber-city','heber-valley-railroad','County road'],['heber-city','mirror-lake','County road'],['mirror-lake','evanston','State road'],['salt-lake-city','utah-fairgrounds','County road'],['spanish-fork','camp-floyd','County road'],['natural-bridges','halls-crossing','State road'],
+ ['logan','bear-lake','County road'],['park-city','utah-olympic-park','County road'],['heber-city','heber-valley-railroad','County road'],['heber-city','mirror-lake','County road'],['mirror-lake','evanston','State road'],['salt-lake-city','utah-fairgrounds','County road'],['spanish-fork','camp-floyd','County road'],
  ['salt-lake-city','antelope-island','County road'],['salt-lake-city','slc-airport','County road'],['tooele','dugway','State road'],['vernon','simpson-springs','County road'],['goshen','vernon','County road'],['camp-floyd','vernon','State road'],['delta','topaz-mountain','County road'],['nephi','jericho','County road'],['nephi','goshen','County road'],['spanish-fork','fairfield','County road'],['park-city','soldier-hollow','County road'],['heber-city','soldier-hollow','County road'],
  ['salt-lake-city','snowbird','County road'],['sandy','living-planet-aquarium','County road'],['farmington','lagoon','County road'],['ogden','hill-aerospace-museum','County road'],['salt-lake-city','hogle-zoo','County road'],['salt-lake-city','temple-square','County road'],['salt-lake-city','this-is-the-place','County road'],['ogden','weber-state','County road'],['salt-lake-city','uofu','County road'],['provo','byu','County road'],['orem','uvu','County road'],['logan','usu','County road'],['ephraim','snow-college','County road'],['cedar-city','suu','County road'],['st-george','utah-tech','County road'],['spanish-fork','timpanogos-cave','County road'],['spanish-fork','mount-timpanogos','County road'],['salt-lake-city','bingham-canyon-mine','County road'],['tooele','spiral-jetty','County road'],['roosevelt','starvation-reservoir','County road'],['preston','lava-hot-springs','County road'],['nephi','yuba-i15-exit','Freeway'],['yuba-i15-exit','yuba-state-park','County road'],['yuba-state-park','salina','State road'],['fillmore','meadow','County road'],['salina','meadow-lava-tubes','County road'],['richfield','fremont-indian','County road'],['torrey','capitol-reef','County road'],['cortez','mesa-verde','County road'],['monticello','bears-ears','County road'],['escalante','grand-staircase','County road'],['kanab','fort-kanab','County road'],['natural-bridges','rainbow-bridge','County road'],['blanding','hovenweep','County road'],['green-river','san-rafael-swell','County road'],['ephraim','wilberg-mine','County road'],['price','wilberg-mine','State road'],['moab','dead-horse-point','County road'],['blanding','edge-of-cedars','County road'],['blanding','newspaper-rock','County road'],['page','glen-canyon-dam','County road'],['cedar-city','enterprise','State road'],['enterprise','mountain-meadows','State road'],['st-george','hurricane','State road'],['salina','ephraim','Highway'],['price','scofield-reservoir','County road'],['goshen','goshen-movie-set','County road'],['farmington','cherry-hill','County road'],['tremonton','golden-spike','County road'],['nephi','little-sahara','County road'],['parowan','cedar-breaks','County road'],['coyote-gulch','hole-in-rock','County road'],['kanab','the-wave','County road'],['hurricane','zion','State road'],['st-george','snow-canyon','County road'],['escalante','coyote-gulch','County road'],['blanding','dark-canyon','County road'],['bluff','valley-of-the-gods','County road'],['bluff','navajo-mountain','County road'],['bluff','goosenecks','County road'],['kanab','coral-pink-sand-dunes','County road'],['vernal','dinosaur-nm','County road'],['myton','duchesne','County road'],['ephraim','manti','Highway'],['hurricane','enterprise','State road'],['page','monument-valley','Highway'],
  ['mesquite','las-vegas','Freeway']
@@ -170,7 +171,7 @@ export function roadDotCount(minutes:number){
 export const routeShapes=routeDefinitions.filter(([a,b])=>!(a==='cisco'&&b==='moab')&&!(a==='salt-lake-city'&&b==='antelope-island')).map(([a,b,road])=>({a,b,road,points:projectPath(routeCoords(a,b))}));
 export type RoadMapSegment={a:string;b:string;road:Road;points:MapPoint[];estimatedMinutes?:number};
 export const roadMapSegments:RoadMapSegment[]=[];
-function addRoute(a:string,b:string,road:Road,coords:LonLat[],duration?:number){
+function addRoute(a:string,b:string,road:Road,coords:LonLat[],duration?:number,dotPrefix=`${a}-${b}`){
  const points=projectPath(coords),cumulative=[0];
  for(let i=1;i<coords.length;i++)cumulative.push(cumulative[i-1]+kilometers(coords[i-1],coords[i]));
  const length=cumulative.at(-1)!;
@@ -186,7 +187,7 @@ function addRoute(a:string,b:string,road:Road,coords:LonLat[],duration?:number){
  };
  let previous=a;
  for(let i=1;i<=steps;i++){
-  const id=i===steps?b:`${a}-${b}-${i}`,start=length*(i-1)/steps,end=length*i/steps,endPoint=timePoint(end);
+  const id=i===steps?b:`${dotPrefix}-${i}`,start=length*(i-1)/steps,end=length*i/steps,endPoint=timePoint(end);
   if(id!==b)spaces[id]={id,name:`${spaces[a].name}–${spaces[b].name} · ${i}/${steps}`,...endPoint,hub:false};
   edges.push({a:previous,b:id,road,barrel:false});
   roadMapSegments.push({a:previous,b:id,road,estimatedMinutes:minutes/steps,points:[timePoint(start),...points.filter((_,i)=>cumulative[i]>start&&cumulative[i]<end),endPoint]});
@@ -237,6 +238,14 @@ function insertJunction(id:string,name:string,coords:LonLat,routeA:string,routeB
  const edge=edges[edgeIndex];edges.splice(edgeIndex,1,{...edge,b:id},{...edge,a:id});
  return id;
 }
+// Halls Crossing is the SR-276 marina/launch-ramp on Lake Powell, not the
+// inland point east of the reservoir. Branch off the actual SR-95 junction.
+// Preserve the previously numbered route-dot ids for saved games.
+const hallsTurnoff=insertJunction('junction-sr95-sr276-halls-crossing','SR-95 / SR-276 · Halls Crossing turnoff',hallsCrossingAccess.junction as LonLat,'hanksville','natural-bridges');
+addRoute(hallsTurnoff,'halls-crossing','State road',hallsCrossingAccess.coordinates as LonLat[],hallsCrossingAccess.durationMinutes,'natural-bridges-halls-crossing');
+const hallsEntry=roadMapSegments.find(segment=>segment.a===hallsTurnoff&&segment.road==='State road'&&segment.b.startsWith('natural-bridges-halls-crossing-'))!;
+hallsEntry.points[0]={x:spaces[hallsTurnoff].x,y:spaces[hallsTurnoff].y};
+for(const id of Object.keys(spaces))if(id.startsWith('natural-bridges-halls-crossing-'))knownBlackDotLocations.add(id);
 // The old destination pin was on US-6 in Wellington. Keep that road's
 // through connection, reuse its old duplicate-route dot ID at the actual
 // junction for saved games, and follow the county road into the canyon.

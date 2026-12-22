@@ -59,9 +59,19 @@ follow generalized, connected USGS NLDI/NHDPlus hydrography, including the
 Colorado through Moab, Canyonlands and Glen Canyon; the Green through Flaming
 Gorge and Green River; the San Juan; the Sevier; and the Price River.
 Flaming Gorge Reservoir uses the UGRC/USGS NHD shoreline; Sevier Lake uses
-OpenStreetMap way 99982063 (intermittent terminal playa, not permanent water).
+[OpenStreetMap way 99982063](https://www.openstreetmap.org/way/99982063) (intermittent terminal playa, not permanent water; [© OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright)).
 Colorado/Green/San Juan and Price/Green junctions preserve the actual hydrologic
 connections. River lines are drawn beneath lake/reservoir polygons and never
 snapped to road spaces or destination icons. The source data and citations
 are in the corresponding JSON files. These graphic layers do not create,
 block or modify road spaces.
+
+At Bonneville Salt Flats, the real parking access is so short relative to
+the destination marker that it is visually enlarged on the board. The
+schematic spur is still one county-road move from the real I-80 Exit 4
+junction and retains the original geographic route and drive time.
+
+Halls Crossing branches off the actual SR-95/SR-276 junction before
+Natural Bridges and follows SR-276 to the Halls Crossing launch-ramp
+access at Lake Powell (six approximately 18.6-minute moves); it no longer
+uses an inland destination pin or duplicates the connecting SR-95 road.

@@ -125,7 +125,7 @@ export type MapLabel = { id: string; text: string; x: number; y: number; anchorX
 type LabelBox = { left: number; right: number; top: number; bottom: number };
 const labelRoadSegments = paintedRoadSegments.flatMap(route => route.points.slice(1).map((point,i) => ({ a: route.points[i], b: point })));
 const fixedMapLabels: LabelBox[] = [...stateLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...riverLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...[{ x: bookCliffsShape.label.x, y: bookCliffsShape.label.y, text: bookCliffsShape.name }, ...mountainShapes.filter(shape => !hiddenTerrainLabels.has(shape.name)).map(shape => ({ x: shape.label.x, y: shape.label.y + 28, text: shape.name }))], ...lakeLabelPositions.map(lake=>({x:lake.x,y:lake.y,text:lake.name}))].map(label => ({ left: label.x - label.text.length * 3.5 - 3, right: label.x + label.text.length * 3.5 + 3, top: label.y - 10, bottom: label.y + 4 }));
-for (const [text,point] of [['BONNEVILLE SALT FLATS',[-113.88,40.765]]] as const) {
+for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
   const p = projectRoadPoint([point[0], point[1]]), width = text.length * 3.5 + 3;
   fixedMapLabels.push({ left: p.x - width, right: p.x + width, top: p.y - 10, bottom: p.y + 4 });
 }
