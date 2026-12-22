@@ -238,6 +238,98 @@ function insertJunction(id:string,name:string,coords:LonLat,routeA:string,routeB
  const edge=edges[edgeIndex];edges.splice(edgeIndex,1,{...edge,b:id},{...edge,a:id});
  return id;
 }
+// These five audited local/state branches previously duplicated parts of US-89
+// in another color. Join at the actual signed highway exits instead: every
+// through move remains red, while entering a real side road still changes class.
+function shareHighwayTurnoff(
+ id:string,name:string,point:LonLat,mainA:string,mainB:string,
+ branchA:string,branchB:string,sharedEnd:'start'|'end'
+){
+ const mainDot=insertJunction(id,name,point,mainA,mainB);
+ const branchDot=insertJunction(id+'-duplicate',name,point,branchA,branchB);
+ const prefix=branchA+'-'+branchB+'-';
+ const belongs=(dot:string)=>dot===branchA||dot===branchB||dot===branchDot||dot.startsWith(prefix);
+ const branchSegments=roadMapSegments.filter(s=>belongs(s.a)&&belongs(s.b));
+ // Route segments are directional from branchA to branchB. Walk the common
+ // section to remove duplicate nodes, not genuine county/state access.
+ const remove=new Set<RoadMapSegment>(),obsolete=new Set<string>();
+ let at=sharedEnd==='start'?branchA:branchDot;
+ const stop=sharedEnd==='start'?branchDot:branchB;
+ while(at!==stop){
+  const next=branchSegments.find(s=>s.a===at);
+  if(!next||remove.has(next))throw Error('Cannot trace shared US-89 span: '+name);
+  remove.add(next);
+  if(next.a.startsWith(prefix))obsolete.add(next.a);
+  if(next.b.startsWith(prefix))obsolete.add(next.b);
+  at=next.b;
+ }
+ obsolete.add(branchDot);
+ const validMain=[mainA,mainB,mainDot,...Object.keys(spaces).filter(dot=>dot.startsWith(mainA+'-'+mainB+'-'))];
+ for(const dot of obsolete){
+  const old=spaces[dot];if(!old)continue;
+  const closest=dot===branchDot?mainDot:validMain.reduce((best,other)=>Math.hypot(spaces[other].x-old.x,spaces[other].y-old.y)<Math.hypot(spaces[best].x-old.x,spaces[best].y-old.y)?other:best);
+  retargetedRoadDots.set(dot,closest);
+ }
+ for(const segment of remove){
+  const edgeIndex=edges.findIndex(edge=>edge.a===segment.a&&edge.b===segment.b&&edge.road===segment.road);
+  if(edgeIndex<0)throw Error('Missing shared US-89 edge: '+name);
+  edges.splice(edgeIndex,1);
+  roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+ }
+ const anchor={x:spaces[mainDot].x,y:spaces[mainDot].y};
+ for(const segment of roadMapSegments){
+  if(segment.a===branchDot){segment.a=mainDot;segment.points[0]=anchor;}
+  if(segment.b===branchDot){segment.b=mainDot;segment.points[segment.points.length-1]=anchor;}
+ }
+ for(const edge of edges){if(edge.a===branchDot)edge.a=mainDot;if(edge.b===branchDot)edge.b=mainDot;}
+ for(const dot of obsolete){delete spaces[dot];verifiedJunctionIds.delete(dot);knownBlackDotLocations.delete(dot);}
+ // A legacy branch dot immediately beyond the true exit can otherwise leave
+ // two nearly coincident spaces. Merge a sub-five-minute residual onto the
+ // next local interval, migrating that obsolete position to the real exit.
+ if(sharedEnd==='start'){
+  const short=roadMapSegments.find(seg=>seg.a===mainDot&&seg.b.startsWith(prefix)&&(seg.estimatedMinutes??99)<5);
+  if(short){
+   const dot=short.b,next=roadMapSegments.find(seg=>seg.a===dot&&seg.road===short.road);
+   if(next&&edges.filter(e=>e.a===dot||e.b===dot).length===2){
+    const shortEdge=edges.findIndex(e=>e.a===short.a&&e.b===short.b&&e.road===short.road);
+    const nextEdge=edges.find(e=>e.a===next.a&&e.b===next.b&&e.road===next.road);
+    if(shortEdge>=0&&nextEdge){
+     edges.splice(shortEdge,1);nextEdge.a=mainDot;
+     next.a=mainDot;next.points=[...short.points,...next.points.slice(1)];
+     next.estimatedMinutes=(short.estimatedMinutes??0)+(next.estimatedMinutes??0);
+     roadMapSegments.splice(roadMapSegments.indexOf(short),1);
+     retargetedRoadDots.set(dot,mainDot);delete spaces[dot];knownBlackDotLocations.delete(dot);
+    }
+   }
+  }
+ }
+ // Some old common-section dots mapped to a retained mainline node, not
+ // another moved branch dot; every migrated position is still a real space.
+ return mainDot;
+}
+shareHighwayTurnoff('junction-us89-sr12','US-89 / SR-12 · Bryce Canyon turnoff',[-112.376927,37.751101],
+ 'panguitch','kanab','bryce-canyon','panguitch','end');
+shareHighwayTurnoff('junction-us89-sr20','US-89 / SR-20 · Parowan turnoff',[-112.412306,37.965202],
+ 'panguitch','circleville','panguitch','parowan','start');
+shareHighwayTurnoff('junction-us89-hancock','US-89 / Hancock Road · Coral Pink Sand Dunes',[-112.568316,37.14525],
+ 'panguitch','kanab','kanab','coral-pink-sand-dunes','start');
+shareHighwayTurnoff('junction-us89-house-rock','US-89 / House Rock Valley Road · The Wave',[-111.976752,37.126364],
+ 'kanab','page','kanab','the-wave','start');
+// Glen Canyon Dam is a real US-89 crossing, so make the destination itself
+// a highway space instead of a parallel county road between Page and the dam.
+const damHighwayDot=insertJunction('junction-us89-glen-canyon-dam','US-89 · Glen Canyon Dam',[-111.48328,36.935566],'kanab','page');
+const oldDamEdge=edges.findIndex(e=>e.a==='page'&&e.b==='glen-canyon-dam');
+const oldDamSegment=roadMapSegments.findIndex(seg=>seg.a==='page'&&seg.b==='glen-canyon-dam');
+if(oldDamEdge<0||oldDamSegment<0)throw Error('Missing old Glen Canyon Dam access road');
+edges.splice(oldDamEdge,1);roadMapSegments.splice(oldDamSegment,1);
+const damNode=spaces[damHighwayDot];
+spaces['glen-canyon-dam']={...spaces['glen-canyon-dam'],x:damNode.x,y:damNode.y};
+for(const edge of edges){if(edge.a===damHighwayDot)edge.a='glen-canyon-dam';if(edge.b===damHighwayDot)edge.b='glen-canyon-dam';}
+for(const segment of roadMapSegments){if(segment.a===damHighwayDot)segment.a='glen-canyon-dam';if(segment.b===damHighwayDot)segment.b='glen-canyon-dam';}
+if(damHighwayDot!=='glen-canyon-dam'){
+ retargetedRoadDots.set(damHighwayDot,'glen-canyon-dam');delete spaces[damHighwayDot];
+ verifiedJunctionIds.delete(damHighwayDot);knownBlackDotLocations.delete(damHighwayDot);
+}
 // Halls Crossing is the SR-276 marina/launch-ramp on Lake Powell, not the
 // inland point east of the reservoir. Branch off the actual SR-95 junction.
 // Preserve the previously numbered route-dot ids for saved games.

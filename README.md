@@ -75,3 +75,10 @@ Halls Crossing branches off the actual SR-95/SR-276 junction before
 Natural Bridges and follows SR-276 to the Halls Crossing launch-ramp
 access at Lake Powell (six approximately 18.6-minute moves); it no longer
 uses an inland destination pin or duplicates the connecting SR-95 road.
+
+US-89 is a continuous red highway from Page through Kanab and Panguitch
+to Circleville. The SR-12, SR-20, Hancock Road and House Rock Valley Road
+turnoffs use shared mapped junctions, rather than duplicating highway
+geometry in another road color. Glen Canyon Dam is on the US-89 crossing.
+Signed route references and coordinates were checked with OpenStreetMap
+road geometry and OSRM driving directions.
