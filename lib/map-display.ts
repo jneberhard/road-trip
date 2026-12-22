@@ -115,10 +115,14 @@ function registerBlackDot(id: string, x: number, y: number, r: number, name: str
 }
 for (const marker of displayMarkerSeeds) { blackDotPositions.push({ x: marker.x, y: marker.y, r: destinationStarRadius }); }
 // Register new extension dots after the original dots so existing dot numbers remain stable.
-const isExtensionDot=(id:string)=>id==='las-vegas'||id==='grand-junction'||id==='junction-i70-cisco'||id==='junction-i80-bonneville'||id==='junction-us89-bear-lake-marina'||id.startsWith('evanston-garden-city-')||id.startsWith('junction-i70-cisco-grand-junction-')||id.startsWith('mesquite-las-vegas-')||id.startsWith('price-nine-mile-canyon-1-nine-mile-canyon-');
+const isNewIdahoExtensionDot=(id:string)=>id==='i84-idaho-map-edge'||id.startsWith('i84-idaho-extension-');
+const isExtensionDot=(id:string)=>isNewIdahoExtensionDot(id)||id==='las-vegas'||id==='grand-junction'||id==='junction-i70-cisco'||id==='junction-i80-bonneville'||id==='junction-us89-bear-lake-marina'||id.startsWith('evanston-garden-city-')||id.startsWith('junction-i70-cisco-grand-junction-')||id.startsWith('mesquite-las-vegas-')||id.startsWith('price-nine-mile-canyon-1-nine-mile-canyon-');
 for (const [id,name,x,y] of [...hubs].sort((a,b) => Number(cityLabels.has(b[0])) - Number(cityLabels.has(a[0])))) if (!isExtensionDot(id) && !destinationHubIds.has(id) && !homeBases.includes(id as typeof homeBases[number]) && !hiddenHubDots.has(id)) { registerBlackDot(`hub:${id}`, x, y, 2.4, name); }
 for (const space of Object.values(spaces).filter(space => !space.hub && !isExtensionDot(space.id))) { registerBlackDot(`space:${space.id}`, space.x, space.y, 2.05, space.name); }
-for(const space of Object.values(spaces).filter(space=>isExtensionDot(space.id))) registerBlackDot((space.hub?'hub:':'space:')+space.id,space.x,space.y,space.hub?2.4:2.05,space.name);
+for(const space of Object.values(spaces).filter(space=>isExtensionDot(space.id)&&!isNewIdahoExtensionDot(space.id))) registerBlackDot((space.hub?'hub:':'space:')+space.id,space.x,space.y,space.hub?2.4:2.05,space.name);
+// Register the new Idaho dots last so existing extension-dot numbers stay stable.
+const idahoDotOrder=(id:string)=>id==='i84-idaho-map-edge'?Infinity:Number(id.split('-').at(-1));
+for(const space of Object.values(spaces).filter(space=>isNewIdahoExtensionDot(space.id)).sort((a,b)=>idahoDotOrder(a.id)-idahoDotOrder(b.id))) registerBlackDot('space:'+space.id,space.x,space.y,2.05,space.name);
 export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id => id.slice(id.indexOf(':') + 1)));
 
 export type MapLabel = { id: string; text: string; x: number; y: number; anchorX: number; anchorY: number; location: string; priority: number; home?: boolean; color?: string; detail?: boolean };

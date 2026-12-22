@@ -5,6 +5,7 @@ import roadMap from './road-map-data.json';
 import goldenSpikeAccess from './golden-spike-access.json';
 import mesquiteLasVegas from './mesquite-las-vegas.json';
 import i70Colorado from './i70-colorado.json';
+import i84IdahoExtension from './i84-idaho-extension.json';
 import bonnevilleAccess from './bonneville-access.json';
 import hallsCrossingAccess from './halls-crossing-access.json';
 import bearLakeShoreline from './bear-lake-shoreline.json';
@@ -87,7 +88,7 @@ export function projectRoadPoint([longitude,latitude]:[number,number]){
  const mercatorY=Math.log(Math.tan(Math.PI/4+latitude*Math.PI/360));
  return {x:18+(longitude-longitudeMin)/(longitudeMax-longitudeMin)*884,y:18+(mercatorMax-mercatorY)/(mercatorMax-mercatorMin)*1010};
 }
-export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='duchesne'?[-110.403085,40.163424]:id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
+export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='i84-idaho-border'?i84IdahoExtension.idahoLine:id==='duchesne'?[-110.403085,40.163424]:id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
 const boundaryData=(roadMap as unknown as {stateBoundaries:{name:string;rings:[number,number][][]}[]}).stateBoundaries;
 export const stateBoundaryShapes=boundaryData.map(state=>({name:state.name,rings:state.rings.map(ring=>ring.map(point=>projectRoadPoint(point)))}));
 export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.74,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
@@ -203,6 +204,36 @@ const retargetedRoadDots=new Map<string,string>();
 for(const [a,b,road] of routeDefinitions){
  if((a==='cisco'&&b==='moab')||(a==='salt-lake-city'&&b==='antelope-island'))continue; // Replaced by routes from their actual exits.
  addRoute(a,b,road,routeCoords(a,b));
+}
+// The former Boise branch stays retired. Extend the actual I-84 mainline
+// only as far as the current western map edge. The previous Tremonton
+// approach overshot the Idaho border and returned south; remove that loop.
+const idahoEnd='i84-idaho-map-edge',idahoPrefix='i84-idaho-extension';
+const idahoLegacyPoints=new Map<string,MapPoint>();
+const idahoApproachPrefix='tremonton-i84-idaho-border-';
+const oldIdahoApproachDots=Object.keys(spaces).filter(id=>id.startsWith(idahoApproachPrefix));
+const oldIdahoApproachSegments=roadMapSegments.filter(seg=>
+ (seg.a==='tremonton'||seg.a.startsWith(idahoApproachPrefix))&&
+ (seg.b==='i84-idaho-border'||seg.b.startsWith(idahoApproachPrefix)));
+for(const seg of oldIdahoApproachSegments){
+ idahoLegacyPoints.set(edgeKey(seg.a,seg.b),seg.points[Math.floor(seg.points.length/2)]);
+ edges.splice(edges.findIndex(e=>e.a===seg.a&&e.b===seg.b&&e.road===seg.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(seg),1);
+}
+for(const id of oldIdahoApproachDots){idahoLegacyPoints.set(id,spaces[id]);delete spaces[id];knownBlackDotLocations.delete(id);}
+addRoute('tremonton','i84-idaho-border','Freeway',i84IdahoExtension.tremontonApproach as LonLat[]);
+for(const id of oldIdahoApproachDots)if(spaces[id]){knownBlackDotLocations.add(id);idahoLegacyPoints.delete(id);}
+const idahoBorder=spaces['i84-idaho-border'];
+// Align the retained southbound approach to the new, lane-matched border.
+for(const segment of roadMapSegments)if(segment.a==='i84-idaho-border')segment.points[0]={x:idahoBorder.x,y:idahoBorder.y};
+spaces[idahoEnd]={id:idahoEnd,name:'I-84 · Map edge',...projectRoadPoint(i84IdahoExtension.mapEdge as LonLat),hub:false};
+addRoute('i84-idaho-border',idahoEnd,'Freeway',i84IdahoExtension.coordinates as LonLat[],i84IdahoExtension.durationMinutes,idahoPrefix);
+const idahoExtensionDots=Object.keys(spaces).filter(id=>id===idahoEnd||id.startsWith(idahoPrefix+'-'));
+for(const id of idahoExtensionDots)knownBlackDotLocations.add(id);
+const idahoReplacementDots=['i84-idaho-border',...idahoExtensionDots,...Object.keys(spaces).filter(id=>id.startsWith(idahoApproachPrefix))];
+for(const id of oldIdahoApproachDots)if(!spaces[id]){
+ const old=idahoLegacyPoints.get(id)!;
+ retargetedRoadDots.set(id,idahoReplacementDots.reduce((best,other)=>Math.hypot(spaces[other].x-old.x,spaces[other].y-old.y)<Math.hypot(spaces[best].x-old.x,spaces[best].y-old.y)?other:best));
 }
 // The extended freeway remains eligible for normal construction-cone play.
 for(const id of Object.keys(spaces))if(id==='las-vegas'||id.startsWith('mesquite-las-vegas-'))knownBlackDotLocations.add(id);
@@ -570,7 +601,7 @@ for(const id of Object.keys(spaces))if(id.startsWith('tremonton-golden-spike-')|
 // Obsolete points (including the deleted #298/#299 pair and old audited
 // interstate access point) recover to real nearby travel dots, not home.
 const spikeRecoveryCandidates=Object.keys(spaces).filter(id=>knownBlackDotLocations.has(id));
-const spikeLegacyPoints=new Map<string,MapPoint>(uintahLegacyPoints);
+const spikeLegacyPoints=new Map<string,MapPoint>([...uintahLegacyPoints,...idahoLegacyPoints]);
 function closestSpikeDot(point:MapPoint){
  return spikeRecoveryCandidates.reduce((best,id)=>Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?id:best);
 }
@@ -748,6 +779,11 @@ for(const corridor of interstateCorridors){
   usedPositions.push(position);interstateRouteMarkers.push({route:corridor.route,a,b,offsetX:dy/length*12,offsetY:-dx/length*12});
  }
 }
+// The Idaho continuation has nine normal freeway moves and no new destination.
+const idahoFreeway=roadMapSegments.filter(s=>s.road==='Freeway'&&idahoExtensionDots.includes(s.b));
+for(const segment of idahoFreeway)interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
+const idahoShield=idahoFreeway[Math.floor(idahoFreeway.length/2)];
+if(idahoShield)interstateRouteMarkers.push({route:'84',a:idahoShield.a,b:idahoShield.b,offsetX:7,offsetY:-10});
 // The short Las Vegas extension does not reach the regular 10-space shield interval.
 const vegasSegments=roadMapSegments.filter(segment=>segment.a.startsWith('mesquite-las-vegas-')||segment.b.startsWith('mesquite-las-vegas-'));
 const vegasShield=vegasSegments[Math.floor(vegasSegments.length/2)];

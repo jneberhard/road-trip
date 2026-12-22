@@ -124,3 +124,10 @@ Grand Canyon into Lake Mead. Lake Mead uses [OpenStreetMap relation
 1275469](https://www.openstreetmap.org/relation/1275469) generalized
 shoreline, not a live lake-level report. The line terminates within the
 reservoir; the original map bounds and playable road graph are unchanged.
+
+I-84 continues north and west from the Idaho state line on its actual
+freeway centerline, ending at the existing western board edge after nine
+blue moves of about 17.3 minutes each. The previous border overshoot is
+removed; Boise remains retired, with no new city/destination cards.
+Previously published visible dot numbers are reserved before assigning
+the new freeway dots.
