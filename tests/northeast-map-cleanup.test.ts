@@ -4,7 +4,8 @@ import {blackDotLocationIds,destinationHubIds,numberedBlackDots,paintedRoadSegme
 const old='dutch-john',gorge='flaming-gorge',fork='vernal-dinosaur-nm-1',myton='myton';
 assert.ok(!spaces[old]&&destinationHubIds.has(gorge));
 assert.ok(![...numberedBlackDots.values()].some(x=>x.number===444));
-assert.deepEqual(neighbors(gorge).map(e=>[e.to,e.road]).sort(),[['flaming-gorge-manila-1','State road'],['vernal-flaming-gorge-2','State road']]);
+assert.deepEqual(neighbors(gorge).map(e=>[e.to,e.road]).sort(),[['us191-junction-flaming-gorge--flaming-gorge-manila-1--1','Highway'],['vernal-flaming-gorge-2','Highway']]);
+assert.ok(neighbors('us191-junction-flaming-gorge--flaming-gorge-manila-1--1').some(e=>e.to==='flaming-gorge-manila-1'&&e.road==='State road'));
 assert.ok(neighbors('manila').some(e=>e.to==='dutch-john-mountain-view-5'));
 assert.ok(neighbors('dutch-john-mountain-view-5').some(e=>e.to==='manila'));
 for(const id of ['dutch-john-mountain-view-1','dutch-john-mountain-view-2','dutch-john-mountain-view-3','dutch-john-mountain-view-4','manila-dutch-john-1','manila-dutch-john-2']) assert.ok(!spaces[id]);

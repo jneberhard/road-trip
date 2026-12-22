@@ -1,3 +1,4 @@
+import us191Audit from './us191-board-spans.json';
 import azShortcut from './az-us160-shortcut.json';
 import maladThrough from './malad-i15-through.json';
 import sr30Actual from './sr30-real-junction.json';
@@ -1509,6 +1510,48 @@ for(const duplicate of ['monument-valley-kayenta-1','page-monument-valley-8','na
  slcAddSegment(navajoTurn,after.b,'Highway',right,minutes-beforeMinutes);
  delete spaces[duplicate];knownBlackDotLocations.delete(duplicate);verifiedJunctionIds.delete(duplicate);
 }
+// US-191 is a US highway even when a destination approach shares it.
+// Use audited UDOT 0191PM centerline spans, retaining blue precedence
+// on interstate concurrencies and leaving actual state/local branches
+// their own colors. Match neighboring identical turnoffs to a single
+// node; partial spans create authentic road-change decision points.
+const us191Spans=us191Audit.spans as Record<string,number[][]>;
+const us191NewJunctions:string[]=[];
+for(const segment of [...roadMapSegments]){
+ if(segment.road==='Freeway'||segment.road==='Highway')continue;
+ const spans=us191Spans[segment.a+'>'+segment.b];
+ if(!spans)continue;
+ const edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+ if(spans.length===1&&spans[0][0]===0&&spans[0][1]===1){segment.road='Highway';edge.road='Highway';continue;}
+ const breaks=[...new Set([0,1,...spans.flat()])].sort((a,b)=>a-b);
+ const cum=[0];for(let i=1;i<segment.points.length;i++)cum.push(cum[i-1]+Math.hypot(segment.points[i].x-segment.points[i-1].x,segment.points[i].y-segment.points[i-1].y));
+ const length=cum.at(-1)!;
+ const at=(fraction:number)=>{
+  if(fraction===0)return {x:spaces[segment.a].x,y:spaces[segment.a].y};
+  if(fraction===1)return {x:spaces[segment.b].x,y:spaces[segment.b].y};
+  const d=fraction*length,i=cum.findIndex(x=>x>=d);
+  const t=(d-cum[i-1])/(cum[i]-cum[i-1]||1),a=segment.points[i-1],b=segment.points[i];
+  return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+ };
+ const path:{a:string;b:string;road:Road;points:MapPoint[];minutes:number}[]=[];
+ let a=segment.a;
+ for(let i=1;i<breaks.length;i++){
+  const start=breaks[i-1],end=breaks[i],point=at(end),middle=(start+end)/2;
+  const is191=spans.some(([lo,hi])=>middle>=lo&&middle<=hi);
+  let b=segment.b;
+  if(end!==1){
+   b=us191NewJunctions.find(id=>id!==a&&Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<.65)??`us191-junction-${segment.a}--${segment.b}--${i}`;
+   if(!spaces[b]){spaces[b]={id:b,name:'US-191 · road junction',...point,hub:false};us191NewJunctions.push(b);}
+   verifiedJunctionIds.add(b);knownBlackDotLocations.add(b);
+  }
+  const points=[at(start),...segment.points.filter((_,n)=>cum[n]>start*length&&cum[n]<end*length),point];
+  if(a!==b)path.push({a,b,road:is191?'Highway':segment.road,points,minutes:(segment.estimatedMinutes??0)*(end-start)});
+  a=b;
+ }
+ slcRemoveSegment(segment);
+ for(const item of path)slcAddSegment(item.a,item.b,item.road,item.points,item.minutes);
+ if(path.length)retargetedRoadDots.set(edgeKey(segment.a,segment.b),edgeKey(path[0].a,path[0].b));
+}
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1516,17 +1559,9 @@ for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]
  candidates.push({...edge,to});neighborsBySpace.set(from,candidates);
 }
 for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.to)).size>=3)boardJunctionIds.add(id);
-// Diamonds indicate playable road choices, not merely a two-edge change of
-// road color. Keep boardJunctionIds unchanged for visibility and cone rules.
-// Spanish Fork's two ramp/approach junctions and the city center are less
-// than four map units apart; retain both real access spaces as small dots
-// so the three overlapping diamond shapes don't obscure the road choices.
-// Myton's highway junction is just 1.5 map units from numbered town dot 56.
-// A full diamond there obscures that requested ordinary dot.
-// Also respect requested ordinary-dot displays at #245 and #347; the
-// real turnoffs remain fully connected and road-change cards still apply.
-const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff','kayenta',hallsJunction,'grantsville','tooele','heber-city','vernon','preston','tremonton',maladDot,navajoTurn]);
-export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
+// All road junctions are ordinary round dots. Their graph connectivity
+// and cone eligibility are independent of marker shape.
+export const displayJunctionIds=new Set<string>();
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
  {route:'15',legs:[['mesquite','las-vegas']]},

@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {boardJunctionIds,displayJunctionIds,neighbors,roadMapSegments,spaces,createGame,hydrateGame} from '../lib/game';
+import {blackDotLocationIds,paintedRoadSegments,roadColors} from '../lib/map-display';
+import audit from '../lib/us191-board-spans.json';
+assert.equal(displayJunctionIds.size,0);
+assert.ok(boardJunctionIds.size>50);
+assert.equal(roadColors.Highway,'#d44444');
+for(const [key,spans] of Object.entries(audit.spans)){
+ const [a,b]=key.split('>');
+ const direct=roadMapSegments.find(s=>s.a===a&&s.b===b);
+ if(spans.length===1&&spans[0][0]===0&&spans[0][1]===1){
+  assert.ok(direct&&direct.road==='Highway',key);
+  assert.ok(neighbors(a).some(e=>e.to===b&&e.road==='Highway'),key);
+ }else{
+  assert.ok(!direct,key+' split');
+  // Every actual US-191 run is represented as red, linked through new or
+  // co-located turnoff nodes, and the local approaches remain connected.
+  const visited=new Set([a]);let frontier=[a],found=false;
+  for(let depth=0;depth<4&&!found;depth++){
+   const next:string[]=[];
+   for(const id of frontier)for(const e of neighbors(id)){
+    if(e.to===b){found=true;break;}
+    if(e.to.startsWith('us191-junction-')&&!visited.has(e.to)){visited.add(e.to);next.push(e.to);}
+   }
+   frontier=next;
+  }
+  assert.ok(found,key+' connected through audited turnoff');
+  assert.ok([...visited].some(id=>neighbors(id).some(e=>e.road==='Highway')),key+' red road');
+ }
+}
+for(const [a,b] of [['vernal','vernal-flaming-gorge-1'],['vernal-flaming-gorge-1','vernal-flaming-gorge-2'],['vernal-flaming-gorge-2','flaming-gorge']]){
+ assert.ok(paintedRoadSegments.some(s=>s.a===a&&s.b===b&&s.road==='Highway'));
+}
+const game=createGame(1,0);game.players[0].pos='blanding';game.players[0].cones=['blanding-newspaper-rock-3|blanding-newspaper-rock-4'];hydrateGame(game,blackDotLocationIds);assert.ok(blackDotLocationIds.has(game.players[0].cones[0]));
+console.log('US-191 red audit: '+Object.keys(audit.spans).length+' prior non-red spans corrected; actual state/local branches separate; all junction markers round.');

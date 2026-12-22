@@ -29,4 +29,4 @@ assert.ok(boardJunctionIds.has(dot531));
 assert.ok(!displayJunctionIds.has(dot531));
 assert.deepEqual(neighbors(dot531).map(e=>e.road).sort(),['County road','Freeway']);
 for(const id of displayJunctionIds)assert.ok(new Set(neighbors(id).map(e=>e.to)).size>=3);
-console.log('Passed: #343 Gunnison intersection, continuous SR‑28 green route to Nephi #6, preserved numbered dots and Yuba destination, #531 circular and Nephi only diamond nearby.');
+console.log('Passed: #343 Gunnison intersection, continuous SR‑28 green route to Nephi #6, preserved numbered dots and Yuba destination, #531 circular and Nephi also round.');

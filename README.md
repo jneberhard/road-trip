@@ -220,3 +220,5 @@ A playable US-160 shortcut connects the real AZ-98 junction (#325) via Tuba City
 Dot 362 marks the actual US-163/Navajo Mountain Road turnoff, consolidating nearby shared-highway duplicate dots.
 
 Home-base cities use ordinary black dots rather than permanent yellow markers; clicking their names still highlights them.
+
+All junction markers are ordinary round dots. Audited UDOT US-191 mainline and destination-route overlaps use red highway edges; actual side roads keep their colors and interstate overlaps remain blue.
