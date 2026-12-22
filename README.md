@@ -174,3 +174,7 @@ star, retaining all four road approaches and saved-game recovery.
 Educational destination cards (73–80) use yellow stars in both maps;
 other destinations stay purple. Star colors change appearance only,
 not the normal one-space movement or destination trivia rules.
+
+Dot 334 marks the shared SR-29/SR-57 Wilberg Mine turnoff; the mine
+is a single green-road spur rather than two overlapping approaches.
+San Rafael Swell replaces dot 499; dot 512 remains a round road junction.

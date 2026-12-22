@@ -1058,6 +1058,52 @@ for(const segment of roadMapSegments.filter(s=>s.a===oldEphraim||s.b===oldEphrai
 delete spaces[oldEphraim];knownBlackDotLocations.delete(oldEphraim);verifiedJunctionIds.delete(oldEphraim);
 const ephraimHub=hubs.findIndex(([id])=>id===oldEphraim);
 if(ephraimHub>=0)hubs.splice(ephraimHub,1);
+// Move existing dot #334 to the real SR-29/SR-57 Wilberg Mine fork.
+// Both original OSRM routes share this exact coordinate and the northbound
+// mine approach. Represent that shared approach once, as a green state road.
+// SR-57 runs to the mine: Utah Code 72-4-111(7).
+const wilbergTurnoff='ephraim-wilberg-mine-4',wilbergWest='ephraim-wilberg-mine-3';
+const wilbergEast='price-wilberg-mine-2',wilbergStar='wilberg-mine';
+const wilbergJunction=projectRoadPoint([-111.097294,39.254367]);
+const wilbergOldWest=roadMapSegments.find(s=>s.a===wilbergWest&&s.b===wilbergTurnoff)!;
+const wilbergOldSpur=roadMapSegments.find(s=>s.a===wilbergTurnoff&&s.b===wilbergStar)!;
+const wilbergOldEast=roadMapSegments.find(s=>s.a===wilbergEast&&s.b===wilbergStar)!;
+if(!wilbergOldWest||!wilbergOldSpur||!wilbergOldEast)throw Error('Missing Wilberg Mine approach');
+const [wilbergWestPath]=splitAtPoint([...wilbergOldWest.points,...wilbergOldSpur.points.slice(1)],wilbergJunction);
+const [wilbergEastPath,wilbergSpurPath]=splitAtPoint(wilbergOldEast.points,wilbergJunction);
+const wilbergWestMinutes=((wilbergOldWest.estimatedMinutes??0)+(wilbergOldSpur.estimatedMinutes??0))*segmentLength(wilbergWestPath)/(segmentLength(wilbergOldWest.points)+segmentLength(wilbergOldSpur.points));
+const wilbergEastMinutes=(wilbergOldEast.estimatedMinutes??0)*segmentLength(wilbergEastPath)/segmentLength(wilbergOldEast.points);
+const wilbergSpurMinutes=(wilbergOldEast.estimatedMinutes??0)-wilbergEastMinutes;
+for(const segment of [wilbergOldWest,wilbergOldSpur,wilbergOldEast]){
+ const oldKey=edgeKey(segment.a,segment.b);
+ spikeLegacyPoints.set(oldKey,segment.points[Math.floor(segment.points.length/2)]);
+ edges.splice(edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+spaces[wilbergTurnoff]={...spaces[wilbergTurnoff],...wilbergJunction,name:'SR-29 / SR-57 · Wilberg Mine turnoff'};
+verifiedJunctionIds.add(wilbergTurnoff);
+knownBlackDotLocations.add(wilbergTurnoff);
+addGunnisonSegment(wilbergWest,wilbergTurnoff,'County road',wilbergWestPath,wilbergWestMinutes);
+addGunnisonSegment(wilbergEast,wilbergTurnoff,'State road',wilbergEastPath,wilbergEastMinutes);
+addGunnisonSegment(wilbergTurnoff,wilbergStar,'State road',wilbergSpurPath,wilbergSpurMinutes);
+// #499 is redundant with the San Rafael Swell destination. Keep the actual
+// road path, but travelling from the freeway turnoff now reaches the star
+// in a single move; existing saves and cones are recovered.
+const oldSwellDot='green-river-san-rafael-swell-4',swellStar='san-rafael-swell';
+const swellApproach=roadMapSegments.find(s=>s.b===oldSwellDot&&s.road==='County road')!;
+const swellAccess=roadMapSegments.find(s=>s.a===oldSwellDot&&s.b===swellStar)!;
+if(!swellApproach||!swellAccess)throw Error('Missing San Rafael Swell approach');
+spikeLegacyPoints.set(oldSwellDot,{x:spaces[oldSwellDot].x,y:spaces[oldSwellDot].y});
+retargetedRoadDots.set(oldSwellDot,swellStar);
+for(const segment of [swellApproach,swellAccess]){
+ const key=edgeKey(segment.a,segment.b);
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ retargetedRoadDots.set(key,edgeKey(swellApproach.a,swellStar));
+ edges.splice(edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+addGunnisonSegment(swellApproach.a,swellStar,'County road',[...swellApproach.points,...swellAccess.points.slice(1)],(swellApproach.estimatedMinutes??0)+(swellAccess.estimatedMinutes??0));
+delete spaces[oldSwellDot];knownBlackDotLocations.delete(oldSwellDot);verifiedJunctionIds.delete(oldSwellDot);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1074,7 +1120,7 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // A full diamond there obscures that requested ordinary dot.
 // Also respect requested ordinary-dot displays at #245 and #347; the
 // real turnoffs remain fully connected and road-change cards still apply.
-const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park']);
+const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211']);
 export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
