@@ -19,7 +19,7 @@ export const detailedTownIds = new Set([
 export const overviewMapLabelIds = new Set<string>([
   ...homeBases, 'pocatello', 'logan', 'ogden', 'salt-lake-city', 'provo',
   'park-city', 'price', 'vernal', 'moab', 'richfield', 'cedar-city', 'st-george',
-  'kanab', 'cortez', 'page', 'ely', 'evanston', 'mesquite', 'las-vegas', 'grand-junction', 'garden-city',
+  'kanab', 'suu', 'fort-kanab', 'grand-staircase', 'cortez', 'page', 'ely', 'evanston', 'mesquite', 'las-vegas', 'grand-junction', 'garden-city',
 ]);
 export const destinationHubIds = new Set(destinations.flatMap(destination => destinationHubs(destination)));
 type DestinationMarker = { hub: string; x: number; y: number; anchorX: number; anchorY: number };
@@ -156,6 +156,12 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
   fixedMapLabels.push({ left: p.x - width, right: p.x + width, top: p.y - 10, bottom: p.y + 4 });
 }
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
+// Retain useful town names even though their adjacent destination star
+// is now the single playable marker.
+for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante']]){
+ const point=spaces[location];
+ seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:2});
+}
 for (const destination of destinations) for (const hub of destinationHubs(destination)) {
   const point = destinationMarkerPositions.get(hub) ?? spaces[hub];
   const name = destination.id === 30 ? 'Yuba Lake · Yuba - SP' : destination.id === 41 ? `Grand Canyon · ${hub === 'grand-canyon' ? 'North Rim' : 'South Rim'}` : cards.find(card => card.id === destination.id)?.name ?? `Destination ${destination.id}`;

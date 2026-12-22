@@ -22,5 +22,5 @@ assert.ok(!allowed(g).some(e=>e.to==='panguitch-parowan-2'));beginRoadChange(g,'
 for(const [old,next] of [['cedar-city-beaver-2',exit],['cedar-city-beaver-1',parowan],['interstate-access-parowan--parowan-cedar-city-1--1',parowan]]){
  assert.ok(!spaces[old]);const legacy=createGame(1,0);legacy.players[0].pos=old;legacy.players[0].cones=[old];hydrateGame(legacy,blackDotLocationIds);assert.equal(legacy.players[0].pos,next);assert.ok(blackDotLocationIds.has(legacy.players[0].cones[0]));
 }
-const seen=new Set(['cedar-city']);for(const from of seen)for(const e of neighbors(from))seen.add(e.to);assert.equal(seen.size,Object.keys(spaces).length);
+const seen=new Set(['suu']);for(const from of seen)for(const e of neighbors(from))seen.add(e.to);assert.equal(seen.size,Object.keys(spaces).length);
 console.log('Dot 537 single round real Exit 95, Dot 28 single round Parowan Exit78, redundant 66/65/536 removed, blue I15 shared, green SR20, old save recovery.');

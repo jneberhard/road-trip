@@ -1203,6 +1203,35 @@ for(const segment of [nearHallsWest,nearHallsEast]){
 }
 addGunnisonSegment(nearHallsWest.a,hallsJunction,'State road',[...nearHallsWest.points,...nearHallsEast.points.slice(1)],(nearHallsWest.estimatedMinutes??0)+(nearHallsEast.estimatedMinutes??0));
 delete spaces[nearHalls];knownBlackDotLocations.delete(nearHalls);verifiedJunctionIds.delete(nearHalls);
+// In Cedar City, Kanab and Escalante a destination is virtually at
+// the town center. Stars replace #437, #438 and #439 as the playable
+// through spaces. Retain each real approach and its original road color.
+const consolidatedTownStars=new Map([['cedar-city','suu'],['kanab','fort-kanab'],['escalante','grand-staircase']]);
+for(const [town,star] of consolidatedTownStars){
+ const access=roadMapSegments.find(s=>s.a===town&&s.b===star)!;
+ if(!access)throw Error('Missing town destination access '+town);
+ const starPoint={x:spaces[star].x,y:spaces[star].y};
+ const route=[...access.points.slice(0,-1),starPoint];
+ spikeLegacyPoints.set(town,{x:spaces[town].x,y:spaces[town].y});
+ spikeLegacyPoints.set(edgeKey(town,star),starPoint);
+ retargetedRoadDots.set(town,star);
+ for(const [old,target] of retargetedRoadDots)if(target===town)retargetedRoadDots.set(old,star);
+ edges.splice(edges.findIndex(e=>e.a===town&&e.b===star),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(access),1);
+ for(const segment of roadMapSegments.filter(s=>s.a===town||s.b===town)){
+  const key=edgeKey(segment.a,segment.b),edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+  spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+  if(segment.a===town){segment.a=star;edge.a=star;segment.points=[...route.slice().reverse(),...segment.points.slice(1)];}
+  else{segment.b=star;edge.b=star;segment.points=[...segment.points,...route.slice(1)];}
+  segment.estimatedMinutes=(segment.estimatedMinutes??0)+(access.estimatedMinutes??0);
+  const newKey=edgeKey(segment.a,segment.b);
+  retargetedRoadDots.set(key,newKey);
+  const interstate=auditedInterstateEdges.get(key);
+  if(interstate){auditedInterstateEdges.delete(key);auditedInterstateEdges.set(newKey,interstate);}
+ }
+ delete spaces[town];knownBlackDotLocations.delete(town);verifiedJunctionIds.delete(town);
+ const townIndex=hubs.findIndex(([id])=>id===town);if(townIndex>=0)hubs.splice(townIndex,1);
+}
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1231,7 +1260,7 @@ const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
 const routeNodePath=(from:string,to:string)=>{
  const definition=routeDefinitions.find(([a,b])=>(a===from&&b===to)||(a===to&&b===from));if(!definition)return [];
  const [start,end]=definition, prefix=`${start}-${end}-`, middle=Object.keys(spaces).filter(id=>id.startsWith(prefix)).sort((a,b)=>Number(a.slice(prefix.length))-Number(b.slice(prefix.length)));
- const path=[start,...middle,end];return from===start?path:path.reverse();
+ const path=[consolidatedTownStars.get(start)??start,...middle,consolidatedTownStars.get(end)??end];return from===start?path:path.reverse();
 };
 export const interstateSegmentKeys=new Set<string>(auditedInterstateEdges.keys());
 export const interstateRouteMarkers:{route:string;a:string;b:string;offsetX:number;offsetY:number}[]=[];
@@ -1467,7 +1496,7 @@ export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:Re
   case 'all-to':{const target=card.target==='current'?p.pos:card.target!;g.players.forEach(player=>player.pos=target);checkArrival=true;break;}
   case 'home':p.pos=p.homeBase;ends=true;checkArrival=true;break;
   case 'schools':{const schools:string[]=destinations.filter(d=>d.type==='education').map(d=>d.hub);let assigned:string[]=[];try{const parsed=JSON.parse(choice||'') as unknown;if(Array.isArray(parsed)&&parsed.length===g.players.length&&parsed.every((hub):hub is string=>typeof hub==='string'&&schools.includes(hub))&&new Set(parsed).size===parsed.length)assigned=parsed;}catch{}if(!assigned.length)assigned=shuffle([...schools]).slice(0,g.players.length);g.players.forEach((player,i)=>player.pos=assigned[i]);checkArrival=true;break;}
-  case 'ski':{const resorts=['park-city','snowbird','logan','cedar-city'];p.pos=resorts.includes(choice||'')?choice!:resorts[Math.floor(Math.random()*resorts.length)];checkArrival=true;break;}
+  case 'ski':{const resorts=['park-city','snowbird','logan','suu'];const resort=choice==='cedar-city'?'suu':choice;p.pos=resorts.includes(resort||'')?resort!:resorts[Math.floor(Math.random()*resorts.length)];checkArrival=true;break;}
   case 'end-turn':ends=true;break;
   case 'skip-two':p.skipTurns+=2;ends=true;break;
   case 'add-two':if(returnPhase==='roll')g.nextRollBonus+=2;else g.left+=2;break;

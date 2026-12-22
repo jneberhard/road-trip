@@ -192,3 +192,7 @@ Natural Bridges and the neighboring southeastern destination stars are
 visually separated from individual road dots while keeping real road
 anchors. The redundant SR-95 dot 474 merges into the actual SR-95/SR-276
 junction 564. Kayenta #60 and junction #564 are round.
+
+Southern Utah University, Fort Kanab and Grand Staircase replace the
+overlapping town dots 437, 438 and 439, retaining city names, road
+approaches and normal destination behavior.
