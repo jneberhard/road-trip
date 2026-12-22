@@ -1232,6 +1232,50 @@ for(const [town,star] of consolidatedTownStars){
  delete spaces[town];knownBlackDotLocations.delete(town);verifiedJunctionIds.delete(town);
  const townIndex=hubs.findIndex(([id])=>id===town);if(townIndex>=0)hubs.splice(townIndex,1);
 }
+// Heber Valley Railroad's passenger depot is in Heber City (450 S
+// 600 W, https://hebervalleyrr.org/contact-us/). Use the existing city
+// center as the single board destination instead of the mistaken rural
+// railway geocode. Fold the adjacent two-minute highway junction into
+// this star, and keep Soldier Hollow one ordinary road move west.
+const heberRailStar='heber-valley-railroad',heberOldCity='heber-city',heberOldFork='junction-us40-us189',heberOldRailDot='heber-city-heber-valley-railroad-1';
+const heberCenter={x:spaces[heberOldCity].x,y:spaces[heberOldCity].y};
+const heberCityLink=roadMapSegments.find(s=>s.a===heberOldCity&&s.b===heberOldFork)!;
+if(!heberCityLink)throw Error('Missing Heber city link');
+const heberCityLinkPath=[heberCenter,...heberCityLink.points.slice(1)];
+const oldHeberDots=new Set([heberOldCity,heberOldFork,heberOldRailDot]);
+for(const id of oldHeberDots){
+ spikeLegacyPoints.set(id,{x:spaces[id].x,y:spaces[id].y});
+ retargetedRoadDots.set(id,heberRailStar);
+ for(const [old,target] of retargetedRoadDots)if(target===id)retargetedRoadDots.set(old,heberRailStar);
+}
+const oldHeberBranch=roadMapSegments.filter(s=>s===heberCityLink||s.a===heberOldRailDot||s.b===heberOldRailDot);
+for(const segment of oldHeberBranch){
+ const key=edgeKey(segment.a,segment.b);
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ edges.splice(edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+spaces[heberRailStar]={...spaces[heberRailStar],...heberCenter};
+const heberRailHub=hubs.findIndex(([id])=>id===heberRailStar);
+if(heberRailHub>=0)hubs[heberRailHub]=[heberRailStar,'Heber Valley Railroad',heberCenter.x,heberCenter.y];
+for(const segment of roadMapSegments.filter(s=>oldHeberDots.has(s.a)||oldHeberDots.has(s.b))){
+ const key=edgeKey(segment.a,segment.b),edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ const atFork=segment.a===heberOldFork||segment.b===heberOldFork;
+ if(oldHeberDots.has(segment.a)){
+  segment.a=heberRailStar;edge.a=heberRailStar;
+  segment.points=atFork?[...heberCityLinkPath,...segment.points.slice(1)]:[heberCenter,...segment.points.slice(1)];
+ }else{
+  segment.b=heberRailStar;edge.b=heberRailStar;
+  segment.points=atFork?[...segment.points,...heberCityLinkPath.slice().reverse().slice(1)]:[...segment.points.slice(0,-1),heberCenter];
+ }
+ if(atFork)segment.estimatedMinutes=(segment.estimatedMinutes??0)+(heberCityLink.estimatedMinutes??0);
+ retargetedRoadDots.set(key,edgeKey(segment.a,segment.b));
+}
+for(const id of oldHeberDots){
+ delete spaces[id];knownBlackDotLocations.delete(id);verifiedJunctionIds.delete(id);
+ const index=hubs.findIndex(([hub])=>hub===id);if(index>=0)hubs.splice(index,1);
+}
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){

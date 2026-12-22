@@ -94,9 +94,9 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       {countyDestinations.map(({id,card,type})=>{
         const a=spaces[id],p=saltLakeRegionalPoint(id),{reachable,other,active}=markerState(id),name=cards.find(c=>c.id===card)?.name??a.name;
         return <g key={`${id}-${card}`} data-map-location={id} data-regional-location={id} role="button" tabIndex={0} aria-label={reachable?`Drive to ${name}`:other?`Switch road toward ${name}`:name} onClick={()=>markerAction(id,card)} onKeyDown={event=>keyAction(event,()=>markerAction(id,card))} style={{cursor:'pointer'}}>
-          {Math.hypot(p.x-a.x,p.y-a.y)>.4&&<line x1={a.x} y1={a.y} x2={p.x} y2={p.y} stroke={destinationStarColorForType(type)} strokeWidth=".45" opacity=".8" pointerEvents="none"/>}
+          {Math.hypot(p.x-a.x,p.y-a.y)>.4&&<line x1={a.x} y1={a.y} x2={p.x} y2={p.y} stroke={destinationStarColorForType(type,card)} strokeWidth=".45" opacity=".8" pointerEvents="none"/>}
           <circle cx={p.x} cy={p.y} r={active?3.6:3.25} fill="transparent" pointerEvents="all"/>
-          <g transform={`translate(${p.x},${p.y}) scale(.39)`} pointerEvents="none"><DestinationStar x={0} y={0} type={type} highlight={reachable?'#d85f3c':other?roadColors[other]:undefined}/></g>
+          <g transform={`translate(${p.x},${p.y}) scale(.39)`} pointerEvents="none"><DestinationStar x={0} y={0} type={type} destinationId={card} highlight={reachable?'#d85f3c':other?roadColors[other]:undefined}/></g>
           <title>{name}</title>
         </g>;
       })}

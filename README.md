@@ -172,7 +172,7 @@ Requested individual diamonds render as ordinary round travel dots.
 The nearby Ephraim stop is consolidated into Snow College's destination
 star, retaining all four road approaches and saved-game recovery.
 Educational destination cards (73–80) use yellow stars in both maps;
-other destinations stay purple. Star colors change appearance only,
+state park destinations use red stars, and other destinations stay purple. Star colors change appearance only,
 not the normal one-space movement or destination trivia rules.
 
 Dot 334 marks the shared SR-29/SR-57 Wilberg Mine turnoff; the mine
@@ -197,6 +197,8 @@ Southern Utah University, Fort Kanab and Grand Staircase replace the
 overlapping town dots 437, 438 and 439, retaining city names, road
 approaches and normal destination behavior.
 
-Heber City #4, Grantsville #42, Tooele #23 and Vernon #37 use ordinary round dots.
+Grantsville #42, Tooele #23 and Vernon #37 use ordinary round dots.
 
 Lagoon replaces the neighboring Farmington dot 440, retaining the town label and all approaches.
+
+Heber Valley Railroad is the Heber City through destination, replacing the nearby redundant town and highway junction; Soldier Hollow is one road move west.
