@@ -13,7 +13,11 @@ assert.ok(!spaces[removed]);assert.ok(![...numberedBlackDots.values()].some(x=>x
 const swellNeighbors=neighbors(swell);assert.equal(swellNeighbors.length,1);assert.equal(swellNeighbors[0].road,'County road');
 assert.equal(numberedBlackDots.get('space:'+canyonlands)?.number,512);
 assert.ok(boardJunctionIds.has(canyonlands)&&!displayJunctionIds.has(canyonlands)&&blackDotLocationIds.has(canyonlands));
-for(const id of [fork,mine,swell,canyonlands])for(const e of neighbors(id)){
+for(const [id,number] of [['duchesne',38],['echo',41]] as const){
+ assert.equal(numberedBlackDots.get('hub:'+id)?.number,number);
+ assert.ok(boardJunctionIds.has(id)&&!displayJunctionIds.has(id)&&blackDotLocationIds.has(id));
+}
+for(const id of [fork,mine,swell,canyonlands,'duchesne','echo'])for(const e of neighbors(id)){
  const segment=roadMapSegments.find(s=>s.a===e.a&&s.b===e.b&&s.road===e.road)!;
  assert.ok(segment&&segment.estimatedMinutes!>0);
  const end=segment.a===id?segment.points[0]:segment.points.at(-1)!;
