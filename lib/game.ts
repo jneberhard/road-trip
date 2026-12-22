@@ -7,6 +7,12 @@ import bonnevilleAccess from './bonneville-access.json';
 import bearLakeShoreline from './bear-lake-shoreline.json';
 import lakePowellShoreline from './lake-powell-shoreline.json';
 import sanJuanRiver from './san-juan-river.json';
+import coloradoRiver from './colorado-river.json';
+import greenRiver from './green-river.json';
+import flamingGorgeShoreline from './flaming-gorge-shoreline.json';
+import priceRiver from './price-river.json';
+import sevierRiver from './sevier-river.json';
+import sevierLake from './sevier-lake.json';
 import interstateBoardSpans from './interstate-board-spans.json';
 import verifiedRoadLinks from './verified-road-links.json';
 import blackDotNumberIds from './black-dot-number-ids.json';
@@ -83,6 +89,7 @@ const geoLine=(points:[number,number][])=>points.map(point=>projectRoadPoint(poi
 // Generalized landform outlines in lon/lat, positioned against the same projection as roads.
 export const lakeShapes=[
  {name:'Bear Lake',rings:bearLakeShoreline.rings},
+ {name:flamingGorgeShoreline.name,rings:flamingGorgeShoreline.rings},
  {name:'Great Salt Lake',rings:[[[-112.0895,41.335],[-112.105,41.38],[-112.12,41.43],[-112.12,41.49],[-112.105,41.53],[-112.095,41.57],[-112.10,41.60],[-112.14,41.63],[-112.20,41.65],[-112.30,41.66],[-112.40,41.65],[-112.49,41.62],[-112.59,41.58],[-112.66,41.50],[-112.68,41.40],[-112.71,41.36],[-112.76,41.40],[-112.82,41.47],[-112.89,41.56],[-112.97,41.64],[-113.06,41.71],[-113.15,41.75],[-113.21,41.72],[-113.22,41.64],[-113.20,41.55],[-113.17,41.46],[-113.145,41.335],[-113.16,41.27],[-113.18,41.14],[-113.17,41.02],[-113.10,40.92],[-112.96,40.86],[-112.78,40.81],[-112.59,40.79],[-112.40,40.80],[-112.27,40.84],[-112.19,40.90],[-112.15,41.00],[-112.12,41.11],[-112.10,41.22],[-112.09,41.33],[-112.0895,41.335]]] },
  {name:'Lake Powell',rings:lakePowellShoreline.rings},
  {name:'Utah Lake',rings:[[[-111.91,40.28],[-111.84,40.34],[-111.75,40.34],[-111.69,40.31],[-111.66,40.23],[-111.68,40.15],[-111.73,40.08],[-111.82,40.07],[-111.89,40.12],[-111.92,40.20],[-111.91,40.28]]]}
@@ -101,12 +108,13 @@ export const mountainShapes=[
 export const saltFlatsShape=geoLine([[-113.88,40.765],[-113.85,40.79],[-113.80,40.83],[-113.76,40.86],[-113.72,40.88],[-113.70,40.89],[-113.68,40.88],[-113.71,40.86],[-113.73,40.81],[-113.75,40.81],[-113.75,40.775],[-113.78,40.775],[-113.78,40.758],[-113.94,40.755],[-113.92,40.77],[-113.88,40.765]]);
 export const riverShapes=[
  {name:sanJuanRiver.name,points:geoLine(sanJuanRiver.coordinates as LonLat[])},
- {name:'Green River',points:geoLine([[-109.43,40.91],[-109.57,40.76],[-109.64,40.58],[-109.59,40.39],[-109.68,40.19],[-109.80,40.02],[-109.76,39.80],[-109.84,39.61],[-109.93,39.41],[-110.02,39.20],[-110.16,38.995],[-110.18,38.79],[-110.15,38.57],[-110.05,38.38],[-109.96,38.22],[-110.00,38.18]])},
- {name:'Colorado River',points:geoLine([[-109.04,39.45],[-109.17,39.30],[-109.33,39.13],[-109.52,38.97],[-109.60,38.78],[-109.57,38.59],[-109.56,38.48],[-109.63,38.35],[-109.76,38.27],[-109.90,38.22],[-110.00,38.18],[-110.04,38.02],[-110.10,37.82],[-110.16,37.61],[-110.58,37.56],[-110.76,37.50],[-110.84,37.44],[-110.84,37.36],[-110.75,37.28],[-110.70,37.10],[-110.87,37.00],[-111.04,36.94],[-111.19,36.93],[-111.31,36.98],[-111.40,36.98],[-111.483,36.936]])},
- {name:'Sevier River',points:geoLine([[-112.50,37.51],[-112.43,37.72],[-112.30,37.95],[-112.25,38.18],[-112.16,38.40],[-112.12,38.64],[-112.08,38.77],[-111.96,38.91],[-111.86,39.02],[-111.78,39.17],[-111.86,39.31],[-112.04,39.38],[-112.28,39.36],[-112.52,39.32],[-112.75,39.27],[-112.96,39.15],[-113.03,39.10]])},
+ {name:priceRiver.name,points:geoLine(priceRiver.coordinates as LonLat[])},
+ {name:greenRiver.name,points:geoLine(greenRiver.coordinates as LonLat[])},
+ {name:coloradoRiver.name,points:geoLine(coloradoRiver.coordinates as LonLat[])},
+ {name:sevierRiver.name,points:geoLine(sevierRiver.coordinates as LonLat[])},
 ];
-export const riverLabels=[['Green River',[-110.38,39.12]],[sanJuanRiver.name,sanJuanRiver.label]].map(([name,point])=>({name:name as string,...projectRoadPoint(point as [number,number])}));
-export const sevierLakeShape=geoLine([[-113.17,39.16],[-113.04,39.22],[-112.89,39.20],[-112.78,39.14],[-112.78,39.06],[-112.88,39.01],[-113.04,39.00],[-113.17,39.06],[-113.17,39.16]]);
+export const riverLabels=[greenRiver,coloradoRiver,priceRiver,sanJuanRiver,sevierRiver].map(river=>({name:river.name,...projectRoadPoint(river.label as LonLat)}));
+export const sevierLakeShape=geoLine(sevierLake.rings[0] as LonLat[]);
 export const bookCliffsShape=landform('Book Cliffs',[[-110.30,39.28],[-110.28,39.35],[-110.21,39.34],[-110.06,39.35],[-109.82,39.32],[-109.56,39.28],[-109.38,39.22],[-109.48,39.15],[-109.75,39.18],[-110.00,39.20],[-110.25,39.18],[-110.32,39.19],[-110.31,39.22],[-110.30,39.28]],[-109.88,39.265],0);
 export type Space={id:string;name:string;x:number;y:number;hub:boolean};
 export type Edge={a:string;b:string;road:Road;barrel:boolean};
@@ -453,13 +461,6 @@ for(const route of [80,84,215] as const){
 }
 export function isInterstateSegment(a:string,b:string){
  return interstateSegmentKeys.has(edgeKey(a,b))&&edges.some(edge=>edgeKey(edge.a,edge.b)===edgeKey(a,b)&&edge.road==='Freeway');
-}
-const coloradoRiver=riverShapes.find(river=>river.name==='Colorado River');
-const riverStart=spaces['hanksville-natural-bridges-5'],riverEnd=spaces['rainbow-bridge'];
-if(coloradoRiver&&riverStart&&riverEnd){
- let startIndex=0,endIndex=0,startDistance=Infinity,endDistance=Infinity;
- coloradoRiver.points.forEach((point,index)=>{const fromStart=Math.hypot(point.x-riverStart.x,point.y-riverStart.y),fromEnd=Math.hypot(point.x-riverEnd.x,point.y-riverEnd.y);if(fromStart<startDistance){startDistance=fromStart;startIndex=index;}if(fromEnd<endDistance){endDistance=fromEnd;endIndex=index;}});
- if(startIndex<endIndex)coloradoRiver.points=[...coloradoRiver.points.slice(0,startIndex),riverStart,riverEnd,...coloradoRiver.points.slice(endIndex+1)];
 }
 export const destinationLocations=[
  'evanston','simpson-springs','bonneville-salt-flats','hill-aerospace-museum','lagoon','hogle-zoo','heber-valley-railroad','timpanogos-cave','utah-olympic-park','bear-lake',

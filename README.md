@@ -54,7 +54,14 @@ Canyon symbols use documented NPS/BLM/USGS locations in `lib/canyon-features.jso
 their artwork and dimensions are schematic, not measured canyon boundaries.
 Bear Lake's shoreline is generalized from OpenStreetMap waterbody relation
 19626553. Lake Powell uses a generalized USGS National Hydrography Dataset
-mapped shoreline, not a live reservoir-level boundary. The San Juan River
-centerline derives from USGS NLDI/NHDPlus mainstem flowlines. The source data
-and citations are in the corresponding JSON files. These graphic layers do
-not create, block or modify road spaces.
+mapped shoreline, not a live reservoir-level boundary. River centerlines
+follow generalized, connected USGS NLDI/NHDPlus hydrography, including the
+Colorado through Moab, Canyonlands and Glen Canyon; the Green through Flaming
+Gorge and Green River; the San Juan; the Sevier; and the Price River.
+Flaming Gorge Reservoir uses the UGRC/USGS NHD shoreline; Sevier Lake uses
+OpenStreetMap way 99982063 (intermittent terminal playa, not permanent water).
+Colorado/Green/San Juan and Price/Green junctions preserve the actual hydrologic
+connections. River lines are drawn beneath lake/reservoir polygons and never
+snapped to road spaces or destination icons. The source data and citations
+are in the corresponding JSON files. These graphic layers do not create,
+block or modify road spaces.

@@ -3,15 +3,9 @@ import {destinationStarRadius} from './destination-marker';
 import {boardBounds} from './map-bounds';
 import {lakeLabelPositions} from './map-water';
 import blackDotNumberIds from './black-dot-number-ids.json';
-import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds } from './game';
+import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds, type RoadMapSegment } from './game';
 
 export const hiddenTerrainLabels = new Set(['Tushar Mountains', 'Pavant Range', 'Wasatch Plateau', 'Wasatch Range']);
-// SVG paints later paths on top. Pin freeways above overlapping local
-// alignments and their pale casings in both map views.
-export const paintedRoadSegments = [
-  ...roadMapSegments.filter(segment => segment.road !== 'Freeway'),
-  ...roadMapSegments.filter(segment => segment.road === 'Freeway'),
-];
 export const roadColors = { Freeway: '#1769aa', Highway: '#d44444', 'State road': '#27834d', 'County road': '#565b53' } as const;
 export const destinationColor = (type: string) => type === 'easy' ? '#2478cc' : type === 'hard' ? '#d54b3f' : '#318b57';
 export const cityLabels = new Set(['salt-lake-city','ogden','logan','brigham-city','tremonton','i84-idaho-border','i84-sr30-junction','malad-city','pocatello','preston','garden-city','park-valley','oasis','provo','orem','spanish-fork','nephi','fillmore','delta','salina','richfield','price','green-river','moab','blanding','bluff','monticello','vernal','roosevelt','duchesne','heber-city','park-city','tooele','cedar-city','parowan','panguitch','circleville','bryce-canyon','kanab','st-george','mesquite','las-vegas','grand-junction','evanston','rock-springs','cortez','page','grand-canyon','grand-canyon-south-rim','jacob-lake','ely','coalville','milford','hanksville','torrey','escalante','cisco','vernon','simpson-springs','thistle']);
@@ -48,6 +42,19 @@ for (let pass = 0; pass < 100; pass++) {
 // Keep original marker clearance for the existing cone/black-dot locations.
 // Spread only the enlarged visual stars; their road anchors and game IDs do not move.
 const displayMarkerSeeds = destinationMarkerSeeds.map(marker => ({...marker}));
+// At Bonneville the real Access Road is very close to I-80 at board scale,
+// and the radius-8 destination star would completely conceal the turnoff.
+// Enlarge only the cartographic north/south separation of this one-move
+// spur. The game's actual junction, destination, route geometry and travel
+// time stay fixed. This is a local schematic expansion, not a new road.
+const bonnevilleDestination = 'bonneville-salt-flats';
+const bonnevilleSpur = roadMapSegments.find(segment => segment.a === 'junction-i80-bonneville' && segment.b === bonnevilleDestination);
+const bonnevilleJunction = bonnevilleSpur ? spaces[bonnevilleSpur.a] : undefined;
+const bonnevilleMarker = displayMarkerSeeds.find(marker => marker.hub === bonnevilleDestination);
+if (bonnevilleJunction && bonnevilleMarker) {
+  bonnevilleMarker.y = bonnevilleJunction.y - (destinationStarRadius * 2 + 7);
+}
+
 for (let pass = 0; pass < 150; pass++) {
   let moved = false;
   for (let i = 0; i < displayMarkerSeeds.length; i++) for (let j = i + 1; j < displayMarkerSeeds.length; j++) {
@@ -62,6 +69,30 @@ for (let pass = 0; pass < 150; pass++) {
   if (!moved) break;
 }
 export const destinationMarkerPositions = new Map(displayMarkerSeeds.map(marker => [marker.hub, marker]));
+// Paint the actual road course with cartographic spacing enlarged locally at
+// Bonneville only; the branch visibly ends at the same purple destination
+// marker rendered by both player and admin maps. Freeways still stack above
+// overlapping local road casings, so I-80 remains blue through the junction.
+type PaintedRoadSegment = RoadMapSegment & { visuallyExaggerated?: boolean };
+function legibleRoadSegment(segment: RoadMapSegment): PaintedRoadSegment {
+  if (segment !== bonnevilleSpur || !bonnevilleJunction) return segment;
+  const marker = destinationMarkerPositions.get(bonnevilleDestination);
+  const anchor = spaces[bonnevilleDestination];
+  if (!marker || !anchor || bonnevilleJunction.y === anchor.y) return segment;
+  const scaleY = (marker.y - bonnevilleJunction.y) / (anchor.y - bonnevilleJunction.y);
+  const points = segment.points.map(point => ({
+    x: point.x + (marker.x - anchor.x) * Math.max(0, Math.min(1, (point.y - bonnevilleJunction.y) / (anchor.y - bonnevilleJunction.y))),
+    y: bonnevilleJunction.y + (point.y - bonnevilleJunction.y) * scaleY,
+  }));
+  points[0] = {x: bonnevilleJunction.x, y: bonnevilleJunction.y};
+  points[points.length - 1] = {x: marker.x, y: marker.y};
+  return {...segment, points, visuallyExaggerated: true};
+}
+export const paintedRoadSegments: PaintedRoadSegment[] = [
+  ...roadMapSegments.filter(segment => segment.road !== 'Freeway').map(legibleRoadSegment),
+  ...roadMapSegments.filter(segment => segment.road === 'Freeway'),
+];
+
 const overlapsDestination = (x: number, y: number, dotRadius: number) => destinationMarkerSeeds.some(marker => { const position = marker; return Math.hypot(x - position.x, y - position.y) < dotRadius + 2 + .4; });
 export const hiddenHubDots = new Set(hubs.filter(([id,,x,y]) => { return !boardJunctionIds.has(id) && !destinationHubIds.has(id) && overlapsDestination(x, y, 1.2); }).map(([id]) => id));
 const blackDotPositions: { x: number; y: number; r: number }[] = [];
@@ -92,7 +123,7 @@ export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id 
 
 export type MapLabel = { id: string; text: string; x: number; y: number; anchorX: number; anchorY: number; location: string; priority: number; home?: boolean; color?: string; detail?: boolean };
 type LabelBox = { left: number; right: number; top: number; bottom: number };
-const labelRoadSegments = roadMapSegments.flatMap(route => route.points.slice(1).map((point,i) => ({ a: route.points[i], b: point })));
+const labelRoadSegments = paintedRoadSegments.flatMap(route => route.points.slice(1).map((point,i) => ({ a: route.points[i], b: point })));
 const fixedMapLabels: LabelBox[] = [...stateLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...riverLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...[{ x: bookCliffsShape.label.x, y: bookCliffsShape.label.y, text: bookCliffsShape.name }, ...mountainShapes.filter(shape => !hiddenTerrainLabels.has(shape.name)).map(shape => ({ x: shape.label.x, y: shape.label.y + 28, text: shape.name }))], ...lakeLabelPositions.map(lake=>({x:lake.x,y:lake.y,text:lake.name}))].map(label => ({ left: label.x - label.text.length * 3.5 - 3, right: label.x + label.text.length * 3.5 + 3, top: label.y - 10, bottom: label.y + 4 }));
 for (const [text,point] of [['BONNEVILLE SALT FLATS',[-113.88,40.765]]] as const) {
   const p = projectRoadPoint([point[0], point[1]]), width = text.length * 3.5 + 3;
