@@ -118,3 +118,9 @@ US-40 is continuous red from Heber City through Duchesne and Roosevelt
 to Vernal. Duchesne is anchored at the actual downtown US-40/US-191
 junction; shared highway portions of the previous local/state paths
 are joined at their real turnoffs rather than painted a second color.
+
+The Colorado River follows USGS mapped mainstem through Arizona and the
+Grand Canyon into Lake Mead. Lake Mead uses [OpenStreetMap relation
+1275469](https://www.openstreetmap.org/relation/1275469) generalized
+shoreline, not a live lake-level report. The line terminates within the
+reservoir; the original map bounds and playable road graph are unchanged.

@@ -29,7 +29,7 @@ export const MapRiverLines=memo(function MapRiverLines(){
   return <g aria-label="Rivers" pointerEvents="none">
     {riverShapes.map(river=><polyline data-river={river.name} key={river.name}
       points={river.points.map(point=>`${point.x},${point.y}`).join(' ')}
-      fill="none" stroke="#4f9baa" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" opacity=".88">
+      fill="none" stroke="#4f9baa" strokeWidth={river.name==='Colorado River'?1.65:1.15} strokeLinecap="round" strokeLinejoin="round" opacity=".88">
       <title>{`${river.name} · generalized mapped river course`}</title>
     </polyline>)}
   </g>;

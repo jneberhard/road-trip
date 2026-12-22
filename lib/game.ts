@@ -10,6 +10,7 @@ import hallsCrossingAccess from './halls-crossing-access.json';
 import bearLakeShoreline from './bear-lake-shoreline.json';
 import greatSaltLakeShoreline from './great-salt-lake-shoreline.json';
 import lakePowellShoreline from './lake-powell-shoreline.json';
+import lakeMeadShoreline from './lake-mead-shoreline.json';
 import sanJuanRiver from './san-juan-river.json';
 import coloradoRiver from './colorado-river.json';
 import greenRiver from './green-river.json';
@@ -97,6 +98,7 @@ export const lakeShapes=[
  {name:flamingGorgeShoreline.name,rings:flamingGorgeShoreline.rings},
  {name:greatSaltLakeShoreline.name,rings:greatSaltLakeShoreline.rings},
  {name:'Lake Powell',rings:lakePowellShoreline.rings},
+ {name:lakeMeadShoreline.name,rings:lakeMeadShoreline.rings},
  {name:'Utah Lake',rings:[[[-111.91,40.28],[-111.84,40.34],[-111.75,40.34],[-111.69,40.31],[-111.66,40.23],[-111.68,40.15],[-111.73,40.08],[-111.82,40.07],[-111.89,40.12],[-111.92,40.20],[-111.91,40.28]]]}
 ];
 export const mappedLakes=lakeShapes.map(lake=>({...lake,rings:lake.rings.map(ring=>geoLine(ring.map(([lon,lat])=>[lon,lat])))}));
@@ -117,7 +119,7 @@ export const riverShapes=[
  {name:coloradoRiver.name,points:geoLine(coloradoRiver.coordinates as LonLat[])},
  {name:sevierRiver.name,points:geoLine(sevierRiver.coordinates as LonLat[])},
 ];
-export const riverLabels=[greenRiver,coloradoRiver,priceRiver,sanJuanRiver,sevierRiver].map(river=>({name:river.name,...projectRoadPoint(river.label as LonLat)}));
+export const riverLabels=[greenRiver,coloradoRiver,priceRiver,sanJuanRiver,sevierRiver,{name:'Colorado River · Grand Canyon',label:[-113.15,36.25]}].map(river=>({name:river.name,...projectRoadPoint(river.label as LonLat)}));
 export const sevierLakeShape=geoLine(sevierLake.rings[0] as LonLat[]);
 export const bookCliffsShape=landform('Book Cliffs',[[-110.30,39.28],[-110.28,39.35],[-110.21,39.34],[-110.06,39.35],[-109.82,39.32],[-109.56,39.28],[-109.38,39.22],[-109.48,39.15],[-109.75,39.18],[-110.00,39.20],[-110.25,39.18],[-110.32,39.19],[-110.31,39.22],[-110.30,39.28]],[-109.88,39.265],0);
 export type Space={id:string;name:string;x:number;y:number;hub:boolean};
