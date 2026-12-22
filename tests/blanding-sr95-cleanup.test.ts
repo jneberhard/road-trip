@@ -15,11 +15,11 @@ road('monticello-bears-ears-1','blanding','Highway');
 road(sr95,'natural-bridges-blanding-2','State road');
 road('natural-bridges-blanding-2','natural-bridges-blanding-1','State road');
 road('natural-bridges-blanding-1',south,'State road');
-road(south,junction,'State road');
-road(junction,'junction-sr95-sr276-halls-crossing','State road');
-road(junction,'natural-bridges','State road');
-road(junction,'dark-canyon','County road');
-road(junction,'monticello-bears-ears-7','County road');
+assert.ok(!spaces[junction]);
+road(south,'junction-sr95-sr276-halls-crossing','State road');
+road(south,'natural-bridges','State road');
+road(south,'dark-canyon','County road');
+road(south,'monticello-bears-ears-7','County road');
 road('bluff','us191-junction-bluff--bluff-monument-valley-1--2','Highway');
 for(const id of ['edge-of-cedars','monticello-bears-ears-2','monticello-bears-ears-3','monticello-bears-ears-4','monticello-bears-ears-5','monticello-bears-ears-6','blanding-dark-canyon-1','blanding-dark-canyon-2','blanding-dark-canyon-3','blanding-dark-canyon-4','us191-junction-bluff--bluff-monument-valley-1--1']){
  assert.ok(!spaces[id],id);

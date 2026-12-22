@@ -41,7 +41,7 @@ const shieldOverlap=(a:ShieldBox,b:ShieldBox)=>Math.max(0,Math.min(a.right,b.rig
 const reservedShieldBoxes:ShieldBox[]=[
  ...[...saltLakeRegionalLabels.values()].map(label=>shieldBox(label.x,label.y,Math.max(8,label.text.length*label.fontSize*.56+2),label.fontSize+1.7)),
  ...countyDestinations.map(({id})=>{const p=saltLakeRegionalPoint(id);return shieldBox(p.x,p.y,7.2,7.2)}),
- ...regionDots.map(s=>shieldBox(s.x,s.y,3.5,3.5)),
+ ...regionDots.map(s=>{const p=saltLakeRegionalPoint(s.id);return shieldBox(p.x,p.y,3.5,3.5)}),
  shieldBox(us89Label.x,us89Label.y,7,4),
 ];
 const regionalHighwayShields=([
@@ -80,7 +80,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
     return {selectable,reachable,other,active:selectable||reachable||!!other};
   }
   function renderDot(space:typeof regionDots[number]){
-        const {id,x,y}=space,{selectable,reachable,other,active}=markerState(id),base=homeBases.includes(id as typeof homeBases[number]),number=numberedBlackDots.get(`${space.hub?'hub':'space'}:${id}`)?.number;
+        const {id}=space,{x,y}=saltLakeRegionalPoint(id),{selectable,reachable,other,active}=markerState(id),base=homeBases.includes(id as typeof homeBases[number]),number=numberedBlackDots.get(`${space.hub?'hub':'space'}:${id}`)?.number;
         const fill=reachable?'#d85f3c':other?roadColors[other]:selectable?'#fff5d4':roadDotColor;
         const label=selectable?`Place cone at ${space.name}`:reachable?`Drive to ${space.name}`:other?`Switch to ${other} toward ${space.name}`:`${number?'Dot '+number+': ':''}${space.name}`;
         return <g key={id} data-map-location={id} data-regional-location={id} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={label} onKeyDown={event=>{if(active)keyAction(event,()=>markerAction(id));}} onClick={()=>markerAction(id)} style={{cursor:active?'pointer':'default'}}>

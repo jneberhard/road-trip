@@ -17,7 +17,7 @@ route(['junction-i15-i70','cove-fort-salina-1','interstate-access-richfield--ric
 route(['interstate-access-richfield--richfield-cove-fort-1--1','richfield'],'State road');
 route(['ely-baker-3','milford-baker-6','baker-delta-1'],'Highway');
 route(['milford-baker-5','baker','milford-baker-6'],'State road');
-route(['sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--1','sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--2','natural-bridges-blanding-1','natural-bridges-blanding-2','us191-junction-natural-bridges-blanding-2--blanding--1'],'State road');
+route(['sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--2','natural-bridges-blanding-1','natural-bridges-blanding-2','us191-junction-natural-bridges-blanding-2--blanding--1'],'State road');
 route(['us191-junction-bluff--bluff-monument-valley-1--2','bluff-monument-valley-1','bluff-monument-valley-2','bluff-navajo-mountain-4','bluff-navajo-mountain-5','bluff-navajo-mountain-6','monument-valley'],'Highway');
 route(['bluff-monument-valley-2','goosenecks'],'State road');
 assert.ok(blackDotLocationIds.has('bluff-monument-valley-2'));

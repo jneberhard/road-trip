@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {spaces,roadMapSegments} from '../lib/game';
-import {paintedRoadSegments,destinationMarkerPositions,roadColors} from '../lib/map-display';
+import {paintedRoadSegments,destinationMarkerPositions,roadColors,roadDotPosition} from '../lib/map-display';
 import {saltLakeRegionalIds,saltLakeRegionalPoint} from '../lib/slc-detail';
 import {regionalRoads,SaltLakeRegionalMap} from '../components/salt-lake-regional-map';
 for(const segment of paintedRoadSegments){
  for(const [id,p] of [[segment.a,segment.points[0]],[segment.b,segment.points.at(-1)!]] as const){
-  const marker=destinationMarkerPositions.get(id)??spaces[id];
+  const marker=destinationMarkerPositions.get(id)??roadDotPosition(id);
   assert.ok(Math.hypot(marker.x-p.x,marker.y-p.y)<.001,id+' statewide endpoint');
  }
  assert.ok(segment.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
