@@ -143,3 +143,19 @@ Bryce Canyon is a real park-access spur at the SR-12/SR-63 junction;
 the green SR-12 through route no longer detours via the visitor center.
 Hovering over a destination star on either map shows its location name
 and matching bundled card picture, without blocking route selection.
+
+Numbered dot 218 is at the real SR-24 / Temple Mountain Road turnoff
+toward Goblin Valley. The approach follows the charcoal county road
+and the final green SR-303 park access to the overlook, without
+duplicating the main state highway.
+
+Road-number markers are shown at detail zoom (US and state routes, sourced
+from UDOT Functional Class mainlines and verified neighboring OSRM route
+references). They are reference graphics, not extra movement spaces.
+Selecting an itinerary stop highlights all corresponding destination stars
+and centers the nearest playable hub, including opening the Salt Lake
+regional map when appropriate; the adjacent card control still opens details.
+Starvation Reservoir now has a single green SR-311 movement from Duchesne
+to the actual boat ramp. Fairfield's name stays near Fairfield, and the
+requested Myton/Price/Scofield/Nine Mile and Nephi–Spanish Fork marker
+shapes are round dots without changing legal road connections.

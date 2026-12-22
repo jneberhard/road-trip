@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spaces,neighbors,displayJunctionIds,boardJunctionIds} from '../lib/game';
-import {placedMapLabels,resolveMapLabelPosition,blackDotLocationIds} from '../lib/map-display';
+import {placedMapLabels,resolveMapLabelPosition,blackDotLocationIds,numberedBlackDots} from '../lib/map-display';
 const lehi=placedMapLabels.find(l=>l.id==='lehi')!;
 assert.equal(lehi.anchorX,spaces.lehi.x);assert.equal(lehi.anchorY,spaces.lehi.y);
 assert.ok(Math.hypot(lehi.x-lehi.anchorX,lehi.y-lehi.anchorY)<=21);
@@ -13,3 +13,25 @@ for(const id of ['junction-i15-us6','junction-us6-spanish-fork']){
  assert.ok(!displayJunctionIds.has(id));
 }
 console.log('Passed: Lehi label nearby; Spanish Fork shows one diamond while both real access nodes stay playable.');
+
+assert.equal(numberedBlackDots.get('hub:myton')?.number,56);
+assert.equal(neighbors('myton').length,1);
+assert.ok(!displayJunctionIds.has('myton'));
+assert.ok(!displayJunctionIds.has('junction-us40-myton'),'Adjacent highway split should not obscure dot 56 with a diamond');
+assert.equal(neighbors('junction-us40-myton').length,3);
+
+for(const [id,number] of [['price-scofield-2',245],['price-nine-mile-canyon-1',347]] as const){
+ assert.equal(numberedBlackDots.get('space:'+id)?.number,number);
+ assert.ok(neighbors(id).length>=3,'Real branching gameplay stays intact');
+ assert.ok(boardJunctionIds.has(id)&&!displayJunctionIds.has(id),'Requested circle display only');
+}
+
+const fairfield=placedMapLabels.find(l=>l.id==='fairfield')!;
+assert.equal(fairfield.anchorX,spaces.fairfield.x);assert.equal(fairfield.anchorY,spaces.fairfield.y);
+assert.ok(Math.hypot(fairfield.x-fairfield.anchorX,fairfield.y-fairfield.anchorY)<=21);
+assert.deepEqual(resolveMapLabelPosition(fairfield,{x:fairfield.anchorX+48,y:fairfield.anchorY+48}),{x:fairfield.x,y:fairfield.y});
+
+assert.equal(numberedBlackDots.get('space:spanish-fork-nephi-1')?.number,116);
+assert.ok(!displayJunctionIds.has('spanish-fork-nephi-1'));
+assert.ok(boardJunctionIds.has('spanish-fork-nephi-1'));
+assert.ok(displayJunctionIds.has('nephi')&&displayJunctionIds.has('spanish-fork'));

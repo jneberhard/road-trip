@@ -8,7 +8,7 @@ import data from '../lib/santaquin-goshen-us6.json';
 
 const a='spanish-fork-nephi-1',b='goshen';
 assert.ok(boardJunctionIds.has(a));
-assert.ok(displayJunctionIds.has(a));
+assert.ok(!displayJunctionIds.has(a),'User requested round marker for intermediate I-15 dot 116');
 assert.ok(numberedBlackDots.get('space:'+a)?.number===116,'Preserve old Dot 116, now at the real interchange');
 assert.ok(numberedBlackDots.get('hub:'+b)?.number===443,'Preserve Dot 443 at Goshen');
 const exit=projectRoadPoint(data.freewayExit as [number,number]);

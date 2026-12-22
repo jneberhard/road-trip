@@ -3,6 +3,8 @@ import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
 import roadMap from './road-map-data.json';
 import goldenSpikeAccess from './golden-spike-access.json';
+import goblinValleyAccess from './goblin-valley-access.json';
+import starvationAccess from './starvation-reservoir-access.json';
 import mesquiteLasVegas from './mesquite-las-vegas.json';
 import i70Colorado from './i70-colorado.json';
 import i84IdahoExtension from './i84-idaho-extension.json';
@@ -88,7 +90,7 @@ export function projectRoadPoint([longitude,latitude]:[number,number]){
  const mercatorY=Math.log(Math.tan(Math.PI/4+latitude*Math.PI/360));
  return {x:18+(longitude-longitudeMin)/(longitudeMax-longitudeMin)*884,y:18+(mercatorMax-mercatorY)/(mercatorMax-mercatorMin)*1010};
 }
-export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='i84-idaho-border'?i84IdahoExtension.idahoLine:id==='duchesne'?[-110.403085,40.163424]:id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
+export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='goblin-valley'?goblinValleyAccess.parkOverlook:id==='i84-idaho-border'?i84IdahoExtension.idahoLine:id==='duchesne'?starvationAccess.turnoff:id==='starvation-reservoir'?starvationAccess.boatRamp:id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
 const boundaryData=(roadMap as unknown as {stateBoundaries:{name:string;rings:[number,number][][]}[]}).stateBoundaries;
 export const stateBoundaryShapes=boundaryData.map(state=>({name:state.name,rings:state.rings.map(ring=>ring.map(point=>projectRoadPoint(point)))}));
 export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.74,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
@@ -424,27 +426,35 @@ for(const [a,b] of uintahLegs){
 const heberDuchesne=routeCoords('heber-city','duchesne');
 const duchesneRoosevelt=routeCoords('duchesne','roosevelt');
 const priceDuchesne=routeCoords('price','duchesne');
-const heberJunction='junction-us40-us189',starvationJunction='junction-us40-starvation',
+const heberJunction='junction-us40-us189',starvationJunction='duchesne',
  mytonJunction='junction-us40-myton';
 function createUintahJunction(id:string,name:string,point:LonLat){
  spaces[id]={id,name,...projectRoadPoint(point),hub:false};verifiedJunctionIds.add(id);knownBlackDotLocations.add(id);
 }
 const heberTurn:LonLat=[-111.413646,40.492909];
-const starvationTurn:LonLat=[-110.412715,40.163469];
+const starvationTurn=starvationAccess.turnoff as LonLat;
 const duchesneCenter:LonLat=[-110.403085,40.163424];
 const mytonTurn:LonLat=[-110.075083,40.193353];
 createUintahJunction(heberJunction,'US-40 / US-189 · Heber City',heberTurn);
-createUintahJunction(starvationJunction,'US-40 · Starvation Reservoir turnoff',starvationTurn);
+// At board scale the nearby US-40/SR-311 turnoff represents the city of
+// Duchesne, so visiting Starvation is exactly one side-trip move.
+verifiedJunctionIds.add('duchesne');
+retargetedRoadDots.set('junction-us40-starvation','duchesne');
+uintahLegacyPoints.set('junction-us40-starvation',projectRoadPoint(starvationTurn));
+uintahLegacyPoints.set(edgeKey('heber-city-duchesne-3','junction-us40-starvation'),projectRoadPoint(starvationTurn));
+uintahLegacyPoints.set(edgeKey('junction-us40-starvation','duchesne'),projectRoadPoint(duchesneCenter));
+uintahLegacyPoints.set(edgeKey('junction-us40-starvation','starvation-reservoir'),projectRoadPoint(starvationTurn));
 createUintahJunction(mytonJunction,'US-40 · Myton town access',mytonTurn);
 addRoute('heber-city',heberJunction,'Highway',[...heberDuchesne.slice(0,3),heberTurn],2);
 addRoute(heberJunction,starvationJunction,'Highway',[heberTurn,...heberDuchesne.slice(3,203),starvationTurn],78,'heber-city-duchesne');
-addRoute(starvationJunction,'duchesne','Highway',[starvationTurn,duchesneCenter],1);
 const mytonIndex=duchesneRoosevelt.findIndex(p=>p[0]===-110.095369);
-addRoute('duchesne',mytonJunction,'Highway',[duchesneCenter,...duchesneRoosevelt.slice(28,mytonIndex+1),mytonTurn],20.76,'duchesne-roosevelt');
+addRoute('duchesne',mytonJunction,'Highway',[starvationTurn,duchesneCenter,...duchesneRoosevelt.slice(28,mytonIndex+1),mytonTurn],21.76,'duchesne-roosevelt');
 addRoute(mytonJunction,'roosevelt','Highway',[mytonTurn,...duchesneRoosevelt.slice(mytonIndex+1)],11.14);
-addRoute('price','duchesne','Highway',priceDuchesne.slice(0,275),75.9);
+addRoute('price','duchesne','Highway',[...priceDuchesne.slice(0,275),starvationTurn],76.9);
 addRoute(mytonJunction,'myton','County road',routeCoords('myton','duchesne').slice(0,5).reverse(),2);
-addRoute(starvationJunction,'starvation-reservoir','County road',routeCoords('roosevelt','starvation-reservoir').slice(37),10);
+// Utah Code 72-4-137 and UDOT designate the entire paved access as
+// SR-311, from US-40 to the actual boat ramp (3.90 mi / ~10 min).
+addRoute('duchesne','starvation-reservoir','State road',starvationAccess.coordinates as LonLat[],starvationAccess.durationMinutes);
 for(const destination of ['soldier-hollow','heber-valley-railroad']){
  const route=routeCoords('heber-city',destination);
  addRoute(heberJunction,destination,'County road',route.slice(2),undefined,'heber-city-'+destination);
@@ -474,6 +484,45 @@ function splitAtPoint(points:MapPoint[],target:MapPoint):[MapPoint[],MapPoint[]]
  if(best.distance>1)throw Error('Could not match a Gunnison corridor road dot to actual road geometry');
  const {index,point}=best;
  return [[...points.slice(0,index),point],[point,...points.slice(index)]];
+}
+// Move existing dot 218 to the actual SR-24 / Temple Mountain Road
+// turnoff. The old destination leg duplicated the northern SR-24 and
+// I-70 path, so remove that duplicate and use one true side-trip spur.
+// Utah State Parks identifies this access off SR-24; UDOT's Functional
+// Class layer and Utah Code 72-4-136 place the SR-303 start at the park
+// boundary, not at the Temple Mountain Road turnoff.
+const goblinTurnoff='hanksville-green-river-2',goblinBoundary='junction-goblin-valley-sr303';
+const goblinTurnPoint=projectRoadPoint(goblinValleyAccess.turnoff as LonLat);
+const goblinSouth=roadMapSegments.find(s=>s.b===goblinTurnoff&&s.road==='State road')!;
+const goblinNorth=roadMapSegments.find(s=>s.a===goblinTurnoff&&s.road==='State road')!;
+if(!goblinSouth||!goblinNorth)throw Error('Missing SR-24 Goblin Valley approach');
+const [goblinSouthPoints,goblinNorthPoints]=splitAtPoint([...goblinSouth.points,...goblinNorth.points.slice(1)],goblinTurnPoint);
+goblinSouthPoints[goblinSouthPoints.length-1]=goblinTurnPoint;goblinNorthPoints[0]=goblinTurnPoint;
+const goblinSpan=(path:MapPoint[])=>path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.y-path[i].y),0);
+const goblinTotalMinutes=(goblinSouth.estimatedMinutes??0)+(goblinNorth.estimatedMinutes??0);
+goblinSouth.estimatedMinutes=goblinTotalMinutes*goblinSpan(goblinSouthPoints)/(goblinSpan(goblinSouthPoints)+goblinSpan(goblinNorthPoints));
+goblinNorth.estimatedMinutes=goblinTotalMinutes-goblinSouth.estimatedMinutes;
+goblinSouth.points=goblinSouthPoints;goblinNorth.points=goblinNorthPoints;
+spaces[goblinTurnoff]={...spaces[goblinTurnoff],...goblinTurnPoint,name:'SR-24 / Temple Mountain Road · Goblin Valley turnoff'};
+verifiedJunctionIds.add(goblinTurnoff);
+const goblinLegacyPoints=new Map<string,MapPoint>();
+const oldGoblinPrefix='green-river-goblin-valley-';
+const formerGoblinDots=Object.keys(spaces).filter(id=>id.startsWith(oldGoblinPrefix));
+for(const segment of roadMapSegments.filter(s=>(s.a==='green-river'||s.a.startsWith(oldGoblinPrefix))&&(s.b==='goblin-valley'||s.b.startsWith(oldGoblinPrefix)))){
+ goblinLegacyPoints.set(edgeKey(segment.a,segment.b),segment.points[Math.floor(segment.points.length/2)]);
+ const edgeIndex=edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road);
+ if(edgeIndex<0)throw Error('Missing old Goblin Valley duplicate edge');
+ edges.splice(edgeIndex,1);roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+for(const id of formerGoblinDots){goblinLegacyPoints.set(id,spaces[id]);delete spaces[id];knownBlackDotLocations.delete(id);}
+spaces[goblinBoundary]={id:goblinBoundary,name:'Goblin Valley State Park · SR-303 boundary',...projectRoadPoint(goblinValleyAccess.parkBoundary as LonLat),hub:false};
+verifiedJunctionIds.add(goblinBoundary);knownBlackDotLocations.add(goblinBoundary);
+addRoute(goblinTurnoff,goblinBoundary,'County road',goblinValleyAccess.countyRoad as LonLat[],goblinValleyAccess.countyMinutes);
+addRoute(goblinBoundary,'goblin-valley','State road',[goblinValleyAccess.parkBoundary,...goblinValleyAccess.stateRoad.slice(1)] as LonLat[],goblinValleyAccess.stateMinutes);
+const goblinCandidates=['green-river',goblinTurnoff,goblinBoundary,'goblin-valley',...Object.keys(spaces).filter(id=>id.startsWith('hanksville-green-river-'))];
+for(const id of formerGoblinDots){
+ const old=goblinLegacyPoints.get(id)!;
+ retargetedRoadDots.set(id,goblinCandidates.reduce((best,other)=>Math.hypot(spaces[other].x-old.x,spaces[other].y-old.y)<Math.hypot(spaces[best].x-old.x,spaces[best].y-old.y)?other:best));
 }
 const removeGunnisonEdges=new Set([
  edgeKey('salina',gunnison),edgeKey(gunnison,'ephraim'),
@@ -632,7 +681,7 @@ for(const id of Object.keys(spaces))if(id.startsWith('tremonton-golden-spike-')|
 // Obsolete points (including the deleted #298/#299 pair and old audited
 // interstate access point) recover to real nearby travel dots, not home.
 const spikeRecoveryCandidates=Object.keys(spaces).filter(id=>knownBlackDotLocations.has(id));
-const spikeLegacyPoints=new Map<string,MapPoint>([...uintahLegacyPoints,...idahoLegacyPoints,...bryceLegacyPoints]);
+const spikeLegacyPoints=new Map<string,MapPoint>([...uintahLegacyPoints,...idahoLegacyPoints,...bryceLegacyPoints,...goblinLegacyPoints]);
 function closestSpikeDot(point:MapPoint){
  return spikeRecoveryCandidates.reduce((best,id)=>Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?id:best);
 }
@@ -784,8 +833,12 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // Spanish Fork's two ramp/approach junctions and the city center are less
 // than four map units apart; retain both real access spaces as small dots
 // so the three overlapping diamond shapes don't obscure the road choices.
-const clusteredSpanishForkAccessIds=new Set(['junction-i15-us6','junction-us6-spanish-fork']);
-export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!clusteredSpanishForkAccessIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
+// Myton's highway junction is just 1.5 map units from numbered town dot 56.
+// A full diamond there obscures that requested ordinary dot.
+// Also respect requested ordinary-dot displays at #245 and #347; the
+// real turnoffs remain fully connected and road-change cards still apply.
+const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1']);
+export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
  {route:'15',legs:[['mesquite','las-vegas']]},

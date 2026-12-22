@@ -5,6 +5,8 @@ import {colors,displayJunctionIds,destinations,destinationHubs,homeBases,interst
 import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors} from '../lib/map-display';
 import {saltLakeDetailArea,saltLakeRegionalBounds,saltLakeRegionalIds,saltLakeRegionalLabels,saltLakeRegionalPoint,saltLakeRegionalViewBox,saltLakePortalContainsLocation} from '../lib/slc-detail';
 import {DestinationStar,destinationStarColor} from './destination-star';
+import {RoadRouteMarkerLayer} from './road-route-marker-layer';
+import {ItineraryTargetRing} from './itinerary-target-ring';
 
 type Props={
   game:Game|null;
@@ -16,6 +18,7 @@ type Props={
   clickMapDot:(id:string)=>void;
   onDestination:(id:number)=>void;
   onCone:(id:string)=>void;
+  highlightedLocations?:ReadonlySet<string>;
 };
 const region=saltLakeRegionalBounds;
 const nearbyRoads=roadMapSegments.filter(segment=>{
@@ -32,7 +35,7 @@ const keyAction=(event:React.KeyboardEvent,action:()=>void)=>{if(event.key==='En
 
 /** A dedicated regional illustration, using the exact same game-space IDs and
  * audited road centerlines as the statewide map. Never a zoomed DOM/SVG copy. */
-export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,clickMapDot,onDestination,onCone}:Props){
+export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,clickMapDot,onDestination,onCone,highlightedLocations}:Props){
   const occupied=useMemo(()=>new Set(game?.players.flatMap(p=>p.cones)),[game]);
   const available=new Set(moves.map(edge=>edge.to));
   const alternate=new Map(alternateMoves.map(edge=>[edge.to,edge.road]));
@@ -83,6 +86,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
         return <g key={i} transform={`translate(${x},${y})`} pointerEvents="none"><rect x="-3.3" y="-1.9" width="6.6" height="3.8" rx=".7" fill="#1769aa" stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.9" fill="#fff">I-{m.route}</text></g>;
       })}
     </g>
+    <RoadRouteMarkerLayer visible regional/>
     <g aria-label="Playable travel spaces">
       {regionDots.filter(space=>!markerState(space.id).active).map(renderDot)}
     </g>
@@ -109,6 +113,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       {game?.players.flatMap((p,i)=>p.cones.filter(id=>id.includes('|')).map(id=>{const [a,b]=id.split('|');if(!spaces[a]||!spaces[b]||!saltLakeRegionalIds.has(a)&&!saltLakeRegionalIds.has(b))return null;const x=(spaces[a].x+spaces[b].x)/2,y=(spaces[a].y+spaces[b].y)/2;return <g key={`${i}-${id}`} transform={`translate(${x},${y})`}><circle r="1.65" fill="#d96132" stroke="#fffdf6" strokeWidth=".3"/><path d="M0-1.1 L.9 .9 H-.9Z" fill="#fff9ec"/></g>}))}
       {game?.players.map((p,i)=>{if(!saltLakeRegionalIds.has(p.pos))return null;const point=saltLakeRegionalPoint(p.pos),current=game.turn===i,offset=(i-(game.players.length-1)/2)*.8;return <g key={i} data-regional-driver={i} transform={`translate(${point.x+offset},${point.y})`}><title>{p.name}: {spaces[p.pos].name}</title>{current&&<circle r="2.65" fill="#fffdf8" stroke={colors[i%colors.length]} strokeWidth=".38" opacity=".95"/>}<rect x="-1.1" y="-1.7" width="2.2" height="3.4" rx=".55" fill={colors[i%colors.length]} stroke="#fffdf8" strokeWidth=".35"/><rect x="-.65" y="-.75" width="1.3" height="1.2" rx=".2" fill="#fffdf8"/><path d="M-1.2-1V1 M1.2-1V1" stroke="#182823" strokeWidth=".35"/></g>})}
     </g>
+    {highlightedLocations&&[...highlightedLocations].filter(id=>saltLakeRegionalIds.has(id)).map(id=>{const p=saltLakeRegionalPoint(id);return <ItineraryTargetRing key={id} id={id} x={p.x} y={p.y} regional/>})}
     <g pointerEvents="none">
       <text x={region.x+region.width-1.2} y={region.y+region.height-1.2} textAnchor="end" fontSize="1.25" fill="#597064">Real road geometry · OSM/OSRM, UGRC · not for navigation</text>
     </g>
