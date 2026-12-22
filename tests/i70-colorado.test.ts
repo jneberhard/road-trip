@@ -22,7 +22,9 @@ for(let i=1;i<route.length;i++){
 }
 assert.ok(spaces['grand-junction'].x>projectRoadPoint([-109.05,39.1]).x,'Endpoint east of Utah-Colorado line');
 assert.ok(interstateRouteMarkers.some(m=>m.route==='70'&&route.includes(m.a)&&route.includes(m.b)));
-assert.ok(placedMapLabels.some(l=>l.location==='grand-junction'&&l.id==='grand-junction'));
+const cityLabel=placedMapLabels.find(l=>l.location==='grand-junction'&&l.id==='grand-junction');
+assert.ok(cityLabel);
+assert.ok(cityLabel.x+70<=920,'Grand Junction name stays inside the original east edge at overview scale');
 assert.ok(!destinations.some(d=>destinationHubs(d).includes('grand-junction')),'Endpoint is a normal city space, not new destination card');
 const game=createGame(1,0),driver=game.players[0];
 game.phase='roll';driver.pos=west.to;driver.road='Freeway';roll(game,6);
