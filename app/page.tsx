@@ -1,9 +1,9 @@
 'use client';
-import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent as ReactMouseEvent,type PointerEvent as ReactPointerEvent} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type MouseEvent as ReactMouseEvent,type PointerEvent as ReactPointerEvent} from 'react';
 import {Car,Map as MapIcon,BookOpen,Flag,Users,ArrowRight,Mountain,Check,Copy,RotateCcw,X,Navigation,ChevronRight,Maximize2,Minimize2,LocateFixed} from 'lucide-react';
 import cards from '../lib/cards.json';
 import {scenarioCards} from '../lib/scenarios';
-import {allowed,answer,beginConeMove,beginRoadChange,bookCliffsShape,botTurn,cancelScenario,changeRoad,chooseDestination,colors,confirmRoadChange,createGame,defaultStopMix,destinations,destinationHubs,discardHeldCard,dismissCardReveal,dismissConstructionChoice,edgeKey,edges,endTurn,homeBases,hydrateGame,hubs,isConstruction,interstateRouteMarkers,keepCardPrivate,move,nearbyCones,passConstruction,placeCone,playChangeRoadCard,playConstructionPass,projectRoadPoint,relocateCone,resolveScenario,riverLabels,roadChangeOptions,roll,saltFlatsShape,showCardToPlayer,spaces,stateBoundaryShapes,stateLabels,stayOnRoad,switchableRoads,displayJunctionIds,type Game,type Road,type StopMix} from '../lib/game';
+import {allowed,answer,beginConeMove,beginRoadChange,bookCliffsShape,botTurn,cancelScenario,changeRoad,chooseDestination,colors,confirmRoadChange,createGame,defaultStopMix,destinations,destinationHubs,discardHeldCard,dismissCardReveal,dismissConstructionChoice,edges,endTurn,homeBases,hydrateGame,hubs,isConstruction,interstateRouteMarkers,keepCardPrivate,move,nearbyCones,passConstruction,placeCone,playChangeRoadCard,playConstructionPass,projectRoadPoint,relocateCone,resolveScenario,riverLabels,roadChangeOptions,roll,saltFlatsShape,showCardToPlayer,spaces,stateBoundaryShapes,stateLabels,stayOnRoad,switchableRoads,displayJunctionIds,type Game,type Road,type StopMix} from '../lib/game';
 import { paintedRoadSegments,blackDotLocationIds,overviewMapLabelIds,destinationHubIds,destinationMarkerPositions,hiddenBlackDots,hiddenHubDots,numberedBlackDots,placedMapLabels,resolveMapLabelPosition,roadColors} from '../lib/map-display';
 import {defaultMapSettings} from '../lib/map-settings';
 import {DestinationLegendIcon,DestinationStar,destinationStarColorForType} from '../components/destination-star';
@@ -20,7 +20,6 @@ type Session={code:string;token:string;seat:number};
 const getCard=(id:number)=>cards.find(card=>card.id===id)!;
 const destinationCardByLocation=new Map(destinations.flatMap(destination=>destinationHubs(destination).map(location=>[location,destination.id] as const)));
 const stopTypeLabel=(id:number)=>id<=32?'Easy':id<=72?'Hard':'Education';
-const edgeLabel=(key:string)=>{const [a,b]=key.split('|');return `${spaces[a]?.name??a} ↔ ${spaces[b]?.name??b}`};
 export default function Home(){
  const [game,setGame]=useState<Game|null>(null),[session,setSession]=useState<Session|null>(null),[ready,setReady]=useState(false);
  const [humans,setHumans]=useState(1),[bots,setBots]=useState(2),[stopMix,setStopMix]=useState<StopMix>({...defaultStopMix}),[name,setName]=useState(''),[code,setCode]=useState('');
@@ -84,17 +83,17 @@ export default function Home(){
   const matrix=mapScrollRef.current?.querySelector('svg')?.getScreenCTM();
   return matrix?new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse()):null;
  }
- function centerOnPoint(point:{x:number;y:number}) {
+ const centerOnPoint=useCallback((point:{x:number;y:number})=>{
   const viewport=mapScrollRef.current, board=viewport?.querySelector('svg');
   if(!viewport||!board)return;
   viewport.scrollLeft=(point.x-activeMapBounds.x)/activeMapBounds.width*board.clientWidth-viewport.clientWidth/2;
   viewport.scrollTop=(point.y-activeMapBounds.y)/activeMapBounds.height*board.clientHeight-viewport.clientHeight/2;
- }
- function preserveMapCenter() {
+ },[activeMapBounds]);
+ const preserveMapCenter=useCallback(()=>{
   const viewport=mapScrollRef.current, board=viewport?.querySelector('svg');
   if(!viewport||!board)return;
   mapCenterRef.current={x:activeMapBounds.x+activeMapBounds.width*(viewport.scrollLeft+viewport.clientWidth/2)/board.clientWidth,y:activeMapBounds.y+activeMapBounds.height*(viewport.scrollTop+Math.min(viewport.clientHeight,board.clientHeight)/2)/board.clientHeight};
- }
+ },[activeMapBounds]);
  function changeZoom(next:number) {
   preserveMapCenter();
   wheelAnchorRef.current=null;
@@ -160,7 +159,7 @@ export default function Home(){
   const viewport=mapScrollRef.current,board=viewport?.querySelector('svg');
   if(wheelAnchorRef.current&&viewport&&board){restoreWheelAnchor(viewport,board,wheelAnchorRef.current);wheelAnchorRef.current=null;}
   else if(mapCenterRef.current){centerOnPoint(mapCenterRef.current);mapCenterRef.current=null;}
- },[zoom,mapFullscreen,slcPinned]);
+ },[zoom,mapFullscreen,slcPinned,centerOnPoint]);
  useEffect(()=>{
   const viewport=mapScrollRef.current;
   if(!viewport)return;
@@ -190,7 +189,7 @@ export default function Home(){
   }
   window.addEventListener('keydown',escape);
   return()=>{window.removeEventListener('keydown',escape);document.body.style.setProperty('overflow',overflow);};
- },[mapFullscreen]);
+ },[mapFullscreen,preserveMapCenter]);
  function mapPosition(id:string){return spaces[id]??{x:0,y:0}}
  function startMapPan(event:ReactPointerEvent<HTMLDivElement>){if(event.button!==0||!event.isPrimary||(event.pointerType==='touch'&&zoom<=1))return;const element=event.currentTarget;if(element.scrollWidth<=element.clientWidth&&element.scrollHeight<=element.clientHeight)return;mapPanRef.current={pointerId:event.pointerId,x:event.clientX,y:event.clientY,left:element.scrollLeft,top:element.scrollTop,moved:false};}
  function moveMapPan(event:ReactPointerEvent<HTMLDivElement>){const pan=mapPanRef.current;if(!pan||pan.pointerId!==event.pointerId)return;const dx=event.clientX-pan.x,dy=event.clientY-pan.y;if(Math.abs(dx)+Math.abs(dy)>4&&!pan.moved){pan.moved=true;setMapDragging(true);event.currentTarget.setPointerCapture(event.pointerId)}if(pan.moved){event.currentTarget.scrollLeft=pan.left-dx;event.currentTarget.scrollTop=pan.top-dy;}}
