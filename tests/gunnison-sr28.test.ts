@@ -6,8 +6,10 @@ const expected=projectRoadPoint([-111.818204,39.159994]);
 assert.ok(Math.hypot(spaces[gunnison].x-expected.x,spaces[gunnison].y-expected.y)<.01);
 assert.equal(numberedBlackDots.get('space:'+gunnison)?.number,343);
 assert.equal(numberedBlackDots.get('hub:nephi')?.number,6);
+assert.equal(numberedBlackDots.get('hub:yuba-state-park')?.number,62);
+assert.ok(!displayJunctionIds.has('yuba-state-park'));
 assert.deepEqual(neighbors(gunnison).map(e=>e.road).sort(),['Highway','Highway','State road']);
-assert.ok(boardJunctionIds.has(gunnison)&&displayJunctionIds.has(gunnison));
+assert.ok(boardJunctionIds.has(gunnison)&&!displayJunctionIds.has(gunnison));
 const queue=[gunnison],visited=new Set(queue);
 for(const a of queue) for(const e of neighbors(a)) if(e.road==='State road'&&!visited.has(e.to)){visited.add(e.to);queue.push(e.to)}
 assert.ok(visited.has('nephi'),'green SR‑28 route reaches Nephi');

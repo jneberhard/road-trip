@@ -115,10 +115,14 @@ function registerBlackDot(id: string, x: number, y: number, r: number, name: str
 }
 for (const marker of displayMarkerSeeds) { blackDotPositions.push({ x: marker.x, y: marker.y, r: destinationStarRadius }); }
 // Register new extension dots after the original dots so existing dot numbers remain stable.
-const isExtensionDot=(id:string)=>id==='las-vegas'||id==='grand-junction'||id==='junction-i70-cisco'||id==='junction-i80-bonneville'||id==='junction-us89-bear-lake-marina'||id.startsWith('evanston-garden-city-')||id.startsWith('junction-i70-cisco-grand-junction-')||id.startsWith('mesquite-las-vegas-')||id.startsWith('price-nine-mile-canyon-1-nine-mile-canyon-');
+const isNewIdahoExtensionDot=(id:string)=>id==='i84-idaho-map-edge'||id.startsWith('i84-idaho-extension-');
+const isExtensionDot=(id:string)=>isNewIdahoExtensionDot(id)||id==='las-vegas'||id==='grand-junction'||id==='junction-i70-cisco'||id==='junction-i80-bonneville'||id==='junction-us89-bear-lake-marina'||id.startsWith('evanston-garden-city-')||id.startsWith('junction-i70-cisco-grand-junction-')||id.startsWith('mesquite-las-vegas-')||id.startsWith('price-nine-mile-canyon-1-nine-mile-canyon-');
 for (const [id,name,x,y] of [...hubs].sort((a,b) => Number(cityLabels.has(b[0])) - Number(cityLabels.has(a[0])))) if (!isExtensionDot(id) && !destinationHubIds.has(id) && !homeBases.includes(id as typeof homeBases[number]) && !hiddenHubDots.has(id)) { registerBlackDot(`hub:${id}`, x, y, 2.4, name); }
 for (const space of Object.values(spaces).filter(space => !space.hub && !isExtensionDot(space.id))) { registerBlackDot(`space:${space.id}`, space.x, space.y, 2.05, space.name); }
-for(const space of Object.values(spaces).filter(space=>isExtensionDot(space.id))) registerBlackDot((space.hub?'hub:':'space:')+space.id,space.x,space.y,space.hub?2.4:2.05,space.name);
+for(const space of Object.values(spaces).filter(space=>isExtensionDot(space.id)&&!isNewIdahoExtensionDot(space.id))) registerBlackDot((space.hub?'hub:':'space:')+space.id,space.x,space.y,space.hub?2.4:2.05,space.name);
+// Register the new Idaho dots last so existing extension-dot numbers stay stable.
+const idahoDotOrder=(id:string)=>id==='i84-idaho-map-edge'?Infinity:Number(id.split('-').at(-1));
+for(const space of Object.values(spaces).filter(space=>isNewIdahoExtensionDot(space.id)).sort((a,b)=>idahoDotOrder(a.id)-idahoDotOrder(b.id))) registerBlackDot('space:'+space.id,space.x,space.y,2.05,space.name);
 export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id => id.slice(id.indexOf(':') + 1)));
 
 export type MapLabel = { id: string; text: string; x: number; y: number; anchorX: number; anchorY: number; location: string; priority: number; home?: boolean; color?: string; detail?: boolean };
@@ -182,13 +186,12 @@ for (const seed of seeds) {
 function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
   return a.left < b.right + padding && a.right > b.left - padding && a.top < b.bottom + padding && a.bottom > b.top - padding;
 }
-// Lehi sits in a crowded Wasatch Front cluster. Reserve a nearby, readable
-// location before packing destination names; otherwise low-priority city
-// placement can push its name all the way into Utah Valley.
-const lehiSeed=seeds.find(seed=>seed.id==='lehi');
-if(lehiSeed){
+// Reserve nearby labels for requested crowded Wasatch Front towns before
+// packing destination names, rather than pushing their names far away.
+const nearbyTownIds=new Set(['lehi','fairfield']);
+for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id))){
   const candidates=[7,10,12,15,18,21].flatMap(distance=>Array.from({length:16},(_,i)=>{
-    const angle=i*Math.PI/8,label={...lehiSeed,x:lehiSeed.anchorX+Math.cos(angle)*distance,y:lehiSeed.anchorY+Math.sin(angle)*distance};
+    const angle=i*Math.PI/8,label={...townSeed,x:townSeed.anchorX+Math.cos(angle)*distance,y:townSeed.anchorY+Math.sin(angle)*distance};
     const box=labelBox(label.x,label.y,label.text,true);
     const dotConflicts=blackDotPositions.filter(dot=>overlaps(box,{left:dot.x-dot.r,right:dot.x+dot.r,top:dot.y-dot.r,bottom:dot.y+dot.r},1)).length;
     const fixedConflicts=fixedMapLabels.filter(other=>overlaps(box,other)).length;
@@ -238,7 +241,7 @@ for (let pass = 0; pass < 12; pass++) {
   }
   if (!changed) break;
 }
-for (const seed of [...seeds].filter(seed => !seed.color && seed.id!=='lehi').sort((a,b) => a.priority - b.priority || a.text.localeCompare(b.text))) {
+for (const seed of [...seeds].filter(seed => !seed.color && !nearbyTownIds.has(seed.id)).sort((a,b) => a.priority - b.priority || a.text.localeCompare(b.text))) {
   let best: { label: MapLabel; box: LabelBox; score: number } | undefined;
   const allAngles = Array.from({ length: 16 }, (_,i) => i * Math.PI / 8), preferredAngle = seed.id === 'grand-junction' ? Math.PI : seed.id === 'blanding' || seed.location === 'monument-valley' ? 0 : seed.location === 'navajo-mountain' ? -Math.PI / 2 : seed.location === 'hole-in-rock' ? Math.PI / 2 : seed.location === 'coyote-gulch' || seed.location === 'halls-crossing' || seed.id === 'salina' || seed.text.startsWith('Snow College') ? Math.PI : undefined;
   const preferredAngles = preferredAngle === undefined ? [] : [preferredAngle, preferredAngle - Math.PI / 8, preferredAngle + Math.PI / 8];
@@ -259,7 +262,7 @@ for (const seed of [...seeds].filter(seed => !seed.color && seed.id!=='lehi').so
 // newly collision-aware automatic layout rather than covering a star with text.
 export function resolveMapLabelPosition(label: MapLabel, saved?: {x: number; y: number}, otherSaved?: Record<string,{x:number;y:number}>): {x: number; y: number} {
   if (!saved) return {x: label.x, y: label.y};
-  if (!label.color) { if(label.id==='lehi'&&Math.hypot(saved.x-label.anchorX,saved.y-label.anchorY)>24)return {x:label.x,y:label.y}; const box=labelBox(saved.x,saved.y,label.text,label.detail); return box.left>=boardBounds.x+2&&box.right<=boardBounds.x+boardBounds.width-2&&box.top>=boardBounds.y+2&&box.bottom<=boardBounds.y+boardBounds.height-8?saved:{x:label.x,y:label.y}; }
+  if (!label.color) { if(nearbyTownIds.has(label.id)&&Math.hypot(saved.x-label.anchorX,saved.y-label.anchorY)>24)return {x:label.x,y:label.y}; const box=labelBox(saved.x,saved.y,label.text,label.detail); return box.left>=boardBounds.x+2&&box.right<=boardBounds.x+boardBounds.width-2&&box.top>=boardBounds.y+2&&box.bottom<=boardBounds.y+boardBounds.height-8?saved:{x:label.x,y:label.y}; }
   const box = destinationLabelBox(saved.x,saved.y,label.text);
   const gap = Math.hypot(Math.max(0,box.left-label.anchorX,label.anchorX-box.right),Math.max(0,box.top-label.anchorY,label.anchorY-box.bottom));
   const conflicts = displayMarkerSeeds.some(marker => {

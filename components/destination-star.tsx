@@ -1,7 +1,7 @@
 // The star is presentation only: its containing map group retains the original
 // location ID and hit target, so every destination remains a single road space.
-import {destinationStarColor,destinationStarRadius} from '../lib/destination-marker';
-export {destinationStarColor};
+import {destinationStarColor,destinationStarRadius,destinationStarColorForType} from '../lib/destination-marker';
+export {destinationStarColor,destinationStarColorForType};
 
 const starPoints = Array.from({length: 10}, (_, index) => {
   const angle = index * Math.PI / 5 - Math.PI / 2;
@@ -9,21 +9,22 @@ const starPoints = Array.from({length: 10}, (_, index) => {
   return `${(Math.cos(angle) * radius).toFixed(3)},${(Math.sin(angle) * radius).toFixed(3)}`;
 }).join(' ');
 
-export function DestinationStar({x, y, highlight, home = false}: {
+export function DestinationStar({x, y, highlight, home = false, type}: {
   x: number;
   y: number;
   highlight?: string;
   home?: boolean;
+  type?: string;
 }) {
   return <g transform={`translate(${x},${y})`} pointerEvents="none">
     {highlight && <circle r={destinationStarRadius+1.2} fill="#fffef5" stroke={highlight} strokeWidth="1.5"/>}
-    <polygon data-destination-star="true" points={starPoints} fill={destinationStarColor}
+    <polygon data-destination-star="true" points={starPoints} fill={destinationStarColorForType(type)}
       stroke={home ? '#713e27' : '#fffef5'} strokeWidth={home ? .9 : .6} strokeLinejoin="round"/>
   </g>;
 }
 
-export function DestinationLegendIcon() {
+export function DestinationLegendIcon({type}:{type?:string}={}) {
   return <svg aria-hidden="true" width="15" height="15" viewBox="-10 -10 20 20">
-    <DestinationStar x={0} y={0}/>
+    <DestinationStar x={0} y={0} type={type}/>
   </svg>;
 }

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {allowed,createGame,hydrateGame,neighbors,roadMapSegments,roll,move,spaces,projectRoadPoint,destinations,destinationHubs,edgeKey} from '../lib/game';
+import {blackDotLocationIds,paintedRoadSegments} from '../lib/map-display';
+import access from '../lib/starvation-reservoir-access.json';
+const city='duchesne',dest='starvation-reservoir';
+assert.deepEqual({x:spaces[city].x,y:spaces[city].y},projectRoadPoint(access.turnoff as [number,number]));
+assert.deepEqual({x:spaces[dest].x,y:spaces[dest].y},projectRoadPoint(access.boatRamp as [number,number]));
+assert.deepEqual(neighbors(dest).map(e=>[e.to,e.road]),[[city,'State road']]);
+assert.ok(neighbors(city).filter(e=>e.to!==dest).every(e=>e.road==='Highway'));
+const seg=roadMapSegments.find(s=>s.a===city&&s.b===dest)!;
+assert.equal(seg.road,'State road');assert.equal(seg.estimatedMinutes,10);
+assert.ok(paintedRoadSegments.some(s=>s.a===city&&s.b===dest&&s.road==='State road'));
+assert.ok(destinations.some(d=>destinationHubs(d).includes(dest)));
+const game=createGame(1,0);game.players[0].pos=city;game.players[0].road='State road';game.phase='roll';roll(game,2);assert.ok(allowed(game).some(e=>e.to===dest));move(game,dest);assert.equal(game.players[0].pos,dest);assert.equal(game.left,1);
+const old=createGame(1,0);old.players[0].pos='junction-us40-starvation';old.players[0].cones=['junction-us40-starvation'];hydrateGame(old,blackDotLocationIds);assert.equal(old.players[0].pos,city);assert.ok(blackDotLocationIds.has(old.players[0].cones[0]));
+const oldEdge=createGame(1,0);oldEdge.players[0].cones=[edgeKey('junction-us40-starvation',dest)];hydrateGame(oldEdge,blackDotLocationIds);assert.ok(blackDotLocationIds.has(oldEdge.players[0].cones[0]));
+console.log('Starvation Reservoir exactly one green SR311 move off Duchesne, real boat ramp, US40 red through route, old save recovery.');

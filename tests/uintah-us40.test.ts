@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import {allowed,beginRoadChange,boardJunctionIds,confirmRoadChange,createGame,hydrateGame,neighbors,roadMapSegments,roll,spaces,projectRoadPoint} from '../lib/game.ts';
 import {blackDotLocationIds,paintedRoadSegments} from '../lib/map-display.ts';
-const path=['heber-city','junction-us40-us189','heber-city-duchesne-1','heber-city-duchesne-2','heber-city-duchesne-3','junction-us40-starvation','duchesne','junction-us40-myton','roosevelt',...Object.keys(spaces).filter(id=>id.startsWith('roosevelt-vernal-')).sort((a,b)=>Number(a.split('-').at(-1))-Number(b.split('-').at(-1))),'vernal'];
+const path=['heber-city','junction-us40-us189','heber-city-duchesne-1','heber-city-duchesne-2','heber-city-duchesne-3','duchesne','junction-us40-myton','roosevelt',...Object.keys(spaces).filter(id=>id.startsWith('roosevelt-vernal-')).sort((a,b)=>Number(a.split('-').at(-1))-Number(b.split('-').at(-1))),'vernal'];
 for(let i=1;i<path.length;i++){
  const a=path[i-1],b=path[i];
  assert.ok(neighbors(a).some(e=>e.to===b&&e.road==='Highway'),a+' → '+b);
  assert.ok(paintedRoadSegments.some(s=>s.a===a&&s.b===b&&s.road==='Highway'));
 }
-assert.deepEqual({x:spaces.duchesne.x,y:spaces.duchesne.y},projectRoadPoint([-110.403085,40.163424]));
-for(const [junction,destination] of [['junction-us40-starvation','starvation-reservoir'],['junction-us40-myton','myton'],['junction-us40-us189','soldier-hollow']]){
+assert.deepEqual({x:spaces.duchesne.x,y:spaces.duchesne.y},projectRoadPoint([-110.412715,40.163469]));
+for(const [junction,destination] of [['junction-us40-myton','myton'],['junction-us40-us189','soldier-hollow']]){
  assert.ok(boardJunctionIds.has(junction));
  assert.ok(neighbors(junction).filter(e=>e.road==='Highway').length===2);
  assert.ok(neighbors(junction).some(e=>e.to===destination&&e.road==='County road'));
@@ -17,7 +17,8 @@ for(const [junction,destination] of [['junction-us40-starvation','starvation-res
 }
 assert.ok(neighbors('starvation-reservoir').length===1);
 assert.ok(neighbors('myton').length===1);
-assert.ok(neighbors('duchesne').every(e=>e.road==='Highway'));
+assert.ok(neighbors('duchesne').filter(e=>e.to!=='starvation-reservoir').every(e=>e.road==='Highway'));
+assert.ok(neighbors('duchesne').some(e=>e.to==='starvation-reservoir'&&e.road==='State road'));
 for(const id of ['myton-duchesne-1','myton-duchesne-2','roosevelt-starvation-reservoir-1','roosevelt-starvation-reservoir-2','duchesne-roosevelt-2']){
  assert.ok(!spaces[id]);
  const g=createGame(1,0);g.players[0].pos=id;g.players[0].cones=[id];hydrateGame(g,blackDotLocationIds);

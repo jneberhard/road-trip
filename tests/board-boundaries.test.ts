@@ -11,8 +11,9 @@ assert.ok(![...blackDotLocationIds].some(retired));
 assert.equal(boardViewBox,'100 90 820 1020');
 for(const s of roadMapSegments)for(const p of s.points){assert.ok(p.x>=boardBounds.x&&p.x<=boardBounds.x+boardBounds.width&&p.y>=boardBounds.y&&p.y<=boardBounds.y+boardBounds.height,`${s.a}/${s.b}: playable geometry outside board`);}
 const west=spaces['las-vegas'].x,north=spaces['pocatello'].y;
-for(const p of Object.values(spaces)){assert.ok(p.x>=west-1e-7,p.id);assert.ok(p.y>=north-1e-7,p.id);}
-for(const s of roadMapSegments)for(const p of s.points){assert.ok(p.x>=west-1e-7,s.a);assert.ok(p.y>=north-1e-7,s.a);}
+const idahoExtension=(id:string)=>id==='i84-idaho-map-edge'||id.startsWith('i84-idaho-extension-');
+for(const p of Object.values(spaces).filter(p=>!idahoExtension(p.id))){assert.ok(p.x>=west-1e-7,p.id);assert.ok(p.y>=north-1e-7,p.id);}
+for(const s of roadMapSegments.filter(s=>!idahoExtension(s.b)))for(const p of s.points){assert.ok(p.x>=west-1e-7,s.a);assert.ok(p.y>=north-1e-7,s.a);}
 const connected=new Set(['las-vegas']),queue=['las-vegas'];
 for(const id of queue)for(const e of neighbors(id))if(!connected.has(e.to)){connected.add(e.to);queue.push(e.to);}
 assert.equal(connected.size,Object.keys(spaces).length);
@@ -32,4 +33,4 @@ assert.equal(game.coneToMove,game.players[0].cones[0]);
 assert.equal(game.phase,'relocate');
 assert.ok(game.log[0].includes('Boise'));
 const recovered=JSON.stringify(game);hydrateGame(game,blackDotLocationIds);assert.equal(JSON.stringify(game),recovered);
-console.log('Passed: Boise removed; Las Vegas westernmost; Pocatello northernmost; all remaining spaces connected; old drivers and cones recovered.');
+console.log('Passed: Boise removed; Las Vegas westernmost named city; Pocatello northernmost named city; only I-84 extension reaches western map edge; all remaining spaces connected; old drivers and cones recovered.');

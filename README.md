@@ -108,13 +108,69 @@ Lehi's label has a reserved nearby placement. Spanish Fork's closely
 spaced verified interchange/access points stay playable, but render
 as regular small dots beside the central junction diamond.
 
-Hovering with a mouse over roughly Salt Lake County opens an enlarged
-map preview with localized labels. Click the preview or the county area
-to lock the regular playable map at detail zoom; the Exit SLC control
-restores the previous zoom and center. The SLC detail button supplies
-the same action for touch and keyboard users.
+The statewide board now displays a clickable Salt Lake County square
+covering its approximate Census county bounds. The separate interactive
+SVG county map draws the same real game road centerlines and existing
+space IDs, with smaller local markers, compact location labels, and
+padded boundary connections. The subtle dashed US-89 reference is for
+geographic context only, not a playable road. The Back to Utah control
+restores the statewide map view; touch and keyboard controls are supported.
 
 US-40 is continuous red from Heber City through Duchesne and Roosevelt
 to Vernal. Duchesne is anchored at the actual downtown US-40/US-191
 junction; shared highway portions of the previous local/state paths
 are joined at their real turnoffs rather than painted a second color.
+
+The Colorado River follows USGS mapped mainstem through Arizona and the
+Grand Canyon into Lake Mead. Lake Mead uses [OpenStreetMap relation
+1275469](https://www.openstreetmap.org/relation/1275469) generalized
+shoreline, not a live lake-level report. The line terminates within the
+reservoir; the original map bounds and playable road graph are unchanged.
+
+I-84 continues north and west from the Idaho state line on its actual
+freeway centerline, ending at the existing western board edge after nine
+blue moves of about 17.3 minutes each. The previous border overshoot is
+removed; Boise remains retired, with no new city/destination cards.
+Previously published visible dot numbers are reserved before assigning
+the new freeway dots.
+
+The Grand Canyon relief follows the real Colorado path from Glen Canyon
+Dam to the Lake Mead entrance, with layered sandstone strata and paired
+bank symbols oriented along river bends. It is illustrative terrain,
+not navigational topography, and does not change road positions or bounds.
+
+Bryce Canyon is a real park-access spur at the SR-12/SR-63 junction;
+the green SR-12 through route no longer detours via the visitor center.
+Hovering over a destination star on either map shows its location name
+and matching bundled card picture, without blocking route selection.
+
+Numbered dot 218 is at the real SR-24 / Temple Mountain Road turnoff
+toward Goblin Valley. The approach follows the charcoal county road
+and the final green SR-303 park access to the overlook, without
+duplicating the main state highway.
+
+Road-number markers are shown at detail zoom (US and state routes, sourced
+from UDOT Functional Class mainlines and verified neighboring OSRM route
+references). They are reference graphics, not extra movement spaces.
+Selecting an itinerary stop highlights all corresponding destination stars
+and centers the nearest playable hub, including opening the Salt Lake
+regional map when appropriate; the adjacent card control still opens details.
+Starvation Reservoir now has a single green SR-311 movement from Duchesne
+to the actual boat ramp. Fairfield's name stays near Fairfield, and the
+requested Myton/Price/Scofield/Nine Mile and Nephi–Spanish Fork marker
+shapes are round dots without changing legal road connections.
+
+The closely adjacent Goshen town and movie-set stop, Page and Glen Canyon
+Dam, and Scofield town/access have been consolidated into their destination
+stars to avoid redundant game moves. Real road approaches and saved
+positions/cones are preserved or migrated. Scipio–Salina now shows one
+US-50 midpoint and two approximately 17-minute moves. The overlapping
+Parowan I-15/SR-20 board paths share one blue mainline with actual
+interchange points 537 and 28; redundant access dots are retired.
+Requested individual diamonds render as ordinary round travel dots.
+
+The nearby Ephraim stop is consolidated into Snow College's destination
+star, retaining all four road approaches and saved-game recovery.
+Educational destination cards (73–80) use blue stars in both maps;
+other destinations stay purple. Star colors change appearance only,
+not the normal one-space movement or destination trivia rules.

@@ -3,13 +3,18 @@ import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
 import roadMap from './road-map-data.json';
 import goldenSpikeAccess from './golden-spike-access.json';
+import goblinValleyAccess from './goblin-valley-access.json';
+import starvationAccess from './starvation-reservoir-access.json';
+import scofieldAccess from './scofield-reservoir-access.json';
 import mesquiteLasVegas from './mesquite-las-vegas.json';
 import i70Colorado from './i70-colorado.json';
+import i84IdahoExtension from './i84-idaho-extension.json';
 import bonnevilleAccess from './bonneville-access.json';
 import hallsCrossingAccess from './halls-crossing-access.json';
 import bearLakeShoreline from './bear-lake-shoreline.json';
 import greatSaltLakeShoreline from './great-salt-lake-shoreline.json';
 import lakePowellShoreline from './lake-powell-shoreline.json';
+import lakeMeadShoreline from './lake-mead-shoreline.json';
 import sanJuanRiver from './san-juan-river.json';
 import coloradoRiver from './colorado-river.json';
 import greenRiver from './green-river.json';
@@ -86,7 +91,7 @@ export function projectRoadPoint([longitude,latitude]:[number,number]){
  const mercatorY=Math.log(Math.tan(Math.PI/4+latitude*Math.PI/360));
  return {x:18+(longitude-longitudeMin)/(longitudeMax-longitudeMin)*884,y:18+(mercatorMax-mercatorY)/(mercatorMax-mercatorMin)*1010};
 }
-export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='duchesne'?[-110.403085,40.163424]:id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
+export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='goblin-valley'?goblinValleyAccess.parkOverlook:id==='i84-idaho-border'?i84IdahoExtension.idahoLine:id==='duchesne'?starvationAccess.turnoff:id==='starvation-reservoir'?starvationAccess.boatRamp:id==='scofield-reservoir'?scofieldAccess.parkAccess:id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
 const boundaryData=(roadMap as unknown as {stateBoundaries:{name:string;rings:[number,number][][]}[]}).stateBoundaries;
 export const stateBoundaryShapes=boundaryData.map(state=>({name:state.name,rings:state.rings.map(ring=>ring.map(point=>projectRoadPoint(point)))}));
 export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.74,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
@@ -97,6 +102,7 @@ export const lakeShapes=[
  {name:flamingGorgeShoreline.name,rings:flamingGorgeShoreline.rings},
  {name:greatSaltLakeShoreline.name,rings:greatSaltLakeShoreline.rings},
  {name:'Lake Powell',rings:lakePowellShoreline.rings},
+ {name:lakeMeadShoreline.name,rings:lakeMeadShoreline.rings},
  {name:'Utah Lake',rings:[[[-111.91,40.28],[-111.84,40.34],[-111.75,40.34],[-111.69,40.31],[-111.66,40.23],[-111.68,40.15],[-111.73,40.08],[-111.82,40.07],[-111.89,40.12],[-111.92,40.20],[-111.91,40.28]]]}
 ];
 export const mappedLakes=lakeShapes.map(lake=>({...lake,rings:lake.rings.map(ring=>geoLine(ring.map(([lon,lat])=>[lon,lat])))}));
@@ -117,7 +123,7 @@ export const riverShapes=[
  {name:coloradoRiver.name,points:geoLine(coloradoRiver.coordinates as LonLat[])},
  {name:sevierRiver.name,points:geoLine(sevierRiver.coordinates as LonLat[])},
 ];
-export const riverLabels=[greenRiver,coloradoRiver,priceRiver,sanJuanRiver,sevierRiver].map(river=>({name:river.name,...projectRoadPoint(river.label as LonLat)}));
+export const riverLabels=[greenRiver,coloradoRiver,priceRiver,sanJuanRiver,sevierRiver,{name:'Colorado River · Grand Canyon',label:[-113.15,36.25]}].map(river=>({name:river.name,...projectRoadPoint(river.label as LonLat)}));
 export const sevierLakeShape=geoLine(sevierLake.rings[0] as LonLat[]);
 export const bookCliffsShape=landform('Book Cliffs',[[-110.30,39.28],[-110.28,39.35],[-110.21,39.34],[-110.06,39.35],[-109.82,39.32],[-109.56,39.28],[-109.38,39.22],[-109.48,39.15],[-109.75,39.18],[-110.00,39.20],[-110.25,39.18],[-110.32,39.19],[-110.31,39.22],[-110.30,39.28]],[-109.88,39.265],0);
 export type Space={id:string;name:string;x:number;y:number;hub:boolean};
@@ -201,6 +207,36 @@ const retargetedRoadDots=new Map<string,string>();
 for(const [a,b,road] of routeDefinitions){
  if((a==='cisco'&&b==='moab')||(a==='salt-lake-city'&&b==='antelope-island'))continue; // Replaced by routes from their actual exits.
  addRoute(a,b,road,routeCoords(a,b));
+}
+// The former Boise branch stays retired. Extend the actual I-84 mainline
+// only as far as the current western map edge. The previous Tremonton
+// approach overshot the Idaho border and returned south; remove that loop.
+const idahoEnd='i84-idaho-map-edge',idahoPrefix='i84-idaho-extension';
+const idahoLegacyPoints=new Map<string,MapPoint>();
+const idahoApproachPrefix='tremonton-i84-idaho-border-';
+const oldIdahoApproachDots=Object.keys(spaces).filter(id=>id.startsWith(idahoApproachPrefix));
+const oldIdahoApproachSegments=roadMapSegments.filter(seg=>
+ (seg.a==='tremonton'||seg.a.startsWith(idahoApproachPrefix))&&
+ (seg.b==='i84-idaho-border'||seg.b.startsWith(idahoApproachPrefix)));
+for(const seg of oldIdahoApproachSegments){
+ idahoLegacyPoints.set(edgeKey(seg.a,seg.b),seg.points[Math.floor(seg.points.length/2)]);
+ edges.splice(edges.findIndex(e=>e.a===seg.a&&e.b===seg.b&&e.road===seg.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(seg),1);
+}
+for(const id of oldIdahoApproachDots){idahoLegacyPoints.set(id,spaces[id]);delete spaces[id];knownBlackDotLocations.delete(id);}
+addRoute('tremonton','i84-idaho-border','Freeway',i84IdahoExtension.tremontonApproach as LonLat[]);
+for(const id of oldIdahoApproachDots)if(spaces[id]){knownBlackDotLocations.add(id);idahoLegacyPoints.delete(id);}
+const idahoBorder=spaces['i84-idaho-border'];
+// Align the retained southbound approach to the new, lane-matched border.
+for(const segment of roadMapSegments)if(segment.a==='i84-idaho-border')segment.points[0]={x:idahoBorder.x,y:idahoBorder.y};
+spaces[idahoEnd]={id:idahoEnd,name:'I-84 · Map edge',...projectRoadPoint(i84IdahoExtension.mapEdge as LonLat),hub:false};
+addRoute('i84-idaho-border',idahoEnd,'Freeway',i84IdahoExtension.coordinates as LonLat[],i84IdahoExtension.durationMinutes,idahoPrefix);
+const idahoExtensionDots=Object.keys(spaces).filter(id=>id===idahoEnd||id.startsWith(idahoPrefix+'-'));
+for(const id of idahoExtensionDots)knownBlackDotLocations.add(id);
+const idahoReplacementDots=['i84-idaho-border',...idahoExtensionDots,...Object.keys(spaces).filter(id=>id.startsWith(idahoApproachPrefix))];
+for(const id of oldIdahoApproachDots)if(!spaces[id]){
+ const old=idahoLegacyPoints.get(id)!;
+ retargetedRoadDots.set(id,idahoReplacementDots.reduce((best,other)=>Math.hypot(spaces[other].x-old.x,spaces[other].y-old.y)<Math.hypot(spaces[best].x-old.x,spaces[best].y-old.y)?other:best));
 }
 // The extended freeway remains eligible for normal construction-cone play.
 for(const id of Object.keys(spaces))if(id==='las-vegas'||id.startsWith('mesquite-las-vegas-'))knownBlackDotLocations.add(id);
@@ -312,6 +348,37 @@ function shareHighwayTurnoff(
 }
 shareHighwayTurnoff('junction-us89-sr12','US-89 / SR-12 · Bryce Canyon turnoff',[-112.376927,37.751101],
  'panguitch','kanab','bryce-canyon','panguitch','end');
+// SR-12 through traffic does not descend into Bryce Canyon and back.
+// NPS directions identify the SR-12/SR-63 junction and UDOT's roundabout
+// project confirms the three signed highway approaches:
+// https://www.nps.gov/brca/planyourvisit/directions.htm
+// https://www.udot.utah.gov/projectpages/TIGSOWNER.gf?f=SR+12_SR+63+Roundabout+Issues_Safety.pdf
+// Retain the original Bryce destination and numbered west-road dot; join
+// the actual SR-63 park access to both SR-12 directions at one shared node.
+const bryceTurnoff='junction-sr12-sr63',bryceRoundabout:LonLat=[-112.15245,37.69255];
+const bryceEast=routeCoords('cannonville','bryce-canyon');
+const bryceWest=routeCoords('bryce-canyon','panguitch');
+const bryceLegacyPoints=new Map<string,MapPoint>();
+for(const seg of roadMapSegments.filter(s=>
+ (s.a==='cannonville'&&s.b==='bryce-canyon')||
+ (s.a==='bryce-canyon'&&s.b.startsWith('bryce-canyon-panguitch-'))||
+ (s.a.startsWith('bryce-canyon-panguitch-')&&s.b==='junction-us89-sr12'))){
+ bryceLegacyPoints.set(edgeKey(seg.a,seg.b),seg.points[Math.floor(seg.points.length/2)]);
+ const edgeIndex=edges.findIndex(e=>e.a===seg.a&&e.b===seg.b&&e.road===seg.road);
+ if(edgeIndex<0)throw Error('Missing Bryce Canyon approach edge');
+ edges.splice(edgeIndex,1);roadMapSegments.splice(roadMapSegments.indexOf(seg),1);
+}
+spaces[bryceTurnoff]={id:bryceTurnoff,name:'SR-12 / SR-63 · Bryce Canyon turnoff',...projectRoadPoint(bryceRoundabout),hub:false};
+verifiedJunctionIds.add(bryceTurnoff);knownBlackDotLocations.add(bryceTurnoff);
+// Existing geometry follows the signed SR-12 east/west approaches and SR-63
+// south into the park. At board scale connect all branches at roundabout
+// center instead of drawing a separate roundabout lane or duplicated spur.
+// OSRM confirmed drive times of 18.3, 18.3 and 11.6 minutes respectively.
+addRoute('cannonville',bryceTurnoff,'State road',[...bryceEast.slice(0,55),bryceRoundabout],18.3);
+addRoute(bryceTurnoff,'junction-us89-sr12','State road',[bryceRoundabout,...bryceWest.slice(20,67),[-112.376927,37.751101]],18.3,'bryce-canyon-panguitch',2);
+const bryceWestJoin=roadMapSegments.find(s=>s.a==='bryce-canyon-panguitch-1'&&s.b==='junction-us89-sr12')!;
+bryceWestJoin.points[bryceWestJoin.points.length-1]={x:spaces['junction-us89-sr12'].x,y:spaces['junction-us89-sr12'].y};
+addRoute(bryceTurnoff,'bryce-canyon','State road',[bryceRoundabout,...bryceEast.slice(57)],11.6);
 shareHighwayTurnoff('junction-us89-sr20','US-89 / SR-20 · Parowan turnoff',[-112.412306,37.965202],
  'panguitch','circleville','panguitch','parowan','start');
 shareHighwayTurnoff('junction-us89-hancock','US-89 / Hancock Road · Coral Pink Sand Dunes',[-112.568316,37.14525],
@@ -360,27 +427,35 @@ for(const [a,b] of uintahLegs){
 const heberDuchesne=routeCoords('heber-city','duchesne');
 const duchesneRoosevelt=routeCoords('duchesne','roosevelt');
 const priceDuchesne=routeCoords('price','duchesne');
-const heberJunction='junction-us40-us189',starvationJunction='junction-us40-starvation',
+const heberJunction='junction-us40-us189',starvationJunction='duchesne',
  mytonJunction='junction-us40-myton';
 function createUintahJunction(id:string,name:string,point:LonLat){
  spaces[id]={id,name,...projectRoadPoint(point),hub:false};verifiedJunctionIds.add(id);knownBlackDotLocations.add(id);
 }
 const heberTurn:LonLat=[-111.413646,40.492909];
-const starvationTurn:LonLat=[-110.412715,40.163469];
+const starvationTurn=starvationAccess.turnoff as LonLat;
 const duchesneCenter:LonLat=[-110.403085,40.163424];
 const mytonTurn:LonLat=[-110.075083,40.193353];
 createUintahJunction(heberJunction,'US-40 / US-189 · Heber City',heberTurn);
-createUintahJunction(starvationJunction,'US-40 · Starvation Reservoir turnoff',starvationTurn);
+// At board scale the nearby US-40/SR-311 turnoff represents the city of
+// Duchesne, so visiting Starvation is exactly one side-trip move.
+verifiedJunctionIds.add('duchesne');
+retargetedRoadDots.set('junction-us40-starvation','duchesne');
+uintahLegacyPoints.set('junction-us40-starvation',projectRoadPoint(starvationTurn));
+uintahLegacyPoints.set(edgeKey('heber-city-duchesne-3','junction-us40-starvation'),projectRoadPoint(starvationTurn));
+uintahLegacyPoints.set(edgeKey('junction-us40-starvation','duchesne'),projectRoadPoint(duchesneCenter));
+uintahLegacyPoints.set(edgeKey('junction-us40-starvation','starvation-reservoir'),projectRoadPoint(starvationTurn));
 createUintahJunction(mytonJunction,'US-40 · Myton town access',mytonTurn);
 addRoute('heber-city',heberJunction,'Highway',[...heberDuchesne.slice(0,3),heberTurn],2);
 addRoute(heberJunction,starvationJunction,'Highway',[heberTurn,...heberDuchesne.slice(3,203),starvationTurn],78,'heber-city-duchesne');
-addRoute(starvationJunction,'duchesne','Highway',[starvationTurn,duchesneCenter],1);
 const mytonIndex=duchesneRoosevelt.findIndex(p=>p[0]===-110.095369);
-addRoute('duchesne',mytonJunction,'Highway',[duchesneCenter,...duchesneRoosevelt.slice(28,mytonIndex+1),mytonTurn],20.76,'duchesne-roosevelt');
+addRoute('duchesne',mytonJunction,'Highway',[starvationTurn,duchesneCenter,...duchesneRoosevelt.slice(28,mytonIndex+1),mytonTurn],21.76,'duchesne-roosevelt');
 addRoute(mytonJunction,'roosevelt','Highway',[mytonTurn,...duchesneRoosevelt.slice(mytonIndex+1)],11.14);
-addRoute('price','duchesne','Highway',priceDuchesne.slice(0,275),75.9);
+addRoute('price','duchesne','Highway',[...priceDuchesne.slice(0,275),starvationTurn],76.9);
 addRoute(mytonJunction,'myton','County road',routeCoords('myton','duchesne').slice(0,5).reverse(),2);
-addRoute(starvationJunction,'starvation-reservoir','County road',routeCoords('roosevelt','starvation-reservoir').slice(37),10);
+// Utah Code 72-4-137 and UDOT designate the entire paved access as
+// SR-311, from US-40 to the actual boat ramp (3.90 mi / ~10 min).
+addRoute('duchesne','starvation-reservoir','State road',starvationAccess.coordinates as LonLat[],starvationAccess.durationMinutes);
 for(const destination of ['soldier-hollow','heber-valley-railroad']){
  const route=routeCoords('heber-city',destination);
  addRoute(heberJunction,destination,'County road',route.slice(2),undefined,'heber-city-'+destination);
@@ -410,6 +485,45 @@ function splitAtPoint(points:MapPoint[],target:MapPoint):[MapPoint[],MapPoint[]]
  if(best.distance>1)throw Error('Could not match a Gunnison corridor road dot to actual road geometry');
  const {index,point}=best;
  return [[...points.slice(0,index),point],[point,...points.slice(index)]];
+}
+// Move existing dot 218 to the actual SR-24 / Temple Mountain Road
+// turnoff. The old destination leg duplicated the northern SR-24 and
+// I-70 path, so remove that duplicate and use one true side-trip spur.
+// Utah State Parks identifies this access off SR-24; UDOT's Functional
+// Class layer and Utah Code 72-4-136 place the SR-303 start at the park
+// boundary, not at the Temple Mountain Road turnoff.
+const goblinTurnoff='hanksville-green-river-2',goblinBoundary='junction-goblin-valley-sr303';
+const goblinTurnPoint=projectRoadPoint(goblinValleyAccess.turnoff as LonLat);
+const goblinSouth=roadMapSegments.find(s=>s.b===goblinTurnoff&&s.road==='State road')!;
+const goblinNorth=roadMapSegments.find(s=>s.a===goblinTurnoff&&s.road==='State road')!;
+if(!goblinSouth||!goblinNorth)throw Error('Missing SR-24 Goblin Valley approach');
+const [goblinSouthPoints,goblinNorthPoints]=splitAtPoint([...goblinSouth.points,...goblinNorth.points.slice(1)],goblinTurnPoint);
+goblinSouthPoints[goblinSouthPoints.length-1]=goblinTurnPoint;goblinNorthPoints[0]=goblinTurnPoint;
+const goblinSpan=(path:MapPoint[])=>path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.y-path[i].y),0);
+const goblinTotalMinutes=(goblinSouth.estimatedMinutes??0)+(goblinNorth.estimatedMinutes??0);
+goblinSouth.estimatedMinutes=goblinTotalMinutes*goblinSpan(goblinSouthPoints)/(goblinSpan(goblinSouthPoints)+goblinSpan(goblinNorthPoints));
+goblinNorth.estimatedMinutes=goblinTotalMinutes-goblinSouth.estimatedMinutes;
+goblinSouth.points=goblinSouthPoints;goblinNorth.points=goblinNorthPoints;
+spaces[goblinTurnoff]={...spaces[goblinTurnoff],...goblinTurnPoint,name:'SR-24 / Temple Mountain Road · Goblin Valley turnoff'};
+verifiedJunctionIds.add(goblinTurnoff);
+const goblinLegacyPoints=new Map<string,MapPoint>();
+const oldGoblinPrefix='green-river-goblin-valley-';
+const formerGoblinDots=Object.keys(spaces).filter(id=>id.startsWith(oldGoblinPrefix));
+for(const segment of roadMapSegments.filter(s=>(s.a==='green-river'||s.a.startsWith(oldGoblinPrefix))&&(s.b==='goblin-valley'||s.b.startsWith(oldGoblinPrefix)))){
+ goblinLegacyPoints.set(edgeKey(segment.a,segment.b),segment.points[Math.floor(segment.points.length/2)]);
+ const edgeIndex=edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road);
+ if(edgeIndex<0)throw Error('Missing old Goblin Valley duplicate edge');
+ edges.splice(edgeIndex,1);roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+for(const id of formerGoblinDots){goblinLegacyPoints.set(id,spaces[id]);delete spaces[id];knownBlackDotLocations.delete(id);}
+spaces[goblinBoundary]={id:goblinBoundary,name:'Goblin Valley State Park · SR-303 boundary',...projectRoadPoint(goblinValleyAccess.parkBoundary as LonLat),hub:false};
+verifiedJunctionIds.add(goblinBoundary);knownBlackDotLocations.add(goblinBoundary);
+addRoute(goblinTurnoff,goblinBoundary,'County road',goblinValleyAccess.countyRoad as LonLat[],goblinValleyAccess.countyMinutes);
+addRoute(goblinBoundary,'goblin-valley','State road',[goblinValleyAccess.parkBoundary,...goblinValleyAccess.stateRoad.slice(1)] as LonLat[],goblinValleyAccess.stateMinutes);
+const goblinCandidates=['green-river',goblinTurnoff,goblinBoundary,'goblin-valley',...Object.keys(spaces).filter(id=>id.startsWith('hanksville-green-river-'))];
+for(const id of formerGoblinDots){
+ const old=goblinLegacyPoints.get(id)!;
+ retargetedRoadDots.set(id,goblinCandidates.reduce((best,other)=>Math.hypot(spaces[other].x-old.x,spaces[other].y-old.y)<Math.hypot(spaces[best].x-old.x,spaces[best].y-old.y)?other:best));
 }
 const removeGunnisonEdges=new Set([
  edgeKey('salina',gunnison),edgeKey(gunnison,'ephraim'),
@@ -568,7 +682,7 @@ for(const id of Object.keys(spaces))if(id.startsWith('tremonton-golden-spike-')|
 // Obsolete points (including the deleted #298/#299 pair and old audited
 // interstate access point) recover to real nearby travel dots, not home.
 const spikeRecoveryCandidates=Object.keys(spaces).filter(id=>knownBlackDotLocations.has(id));
-const spikeLegacyPoints=new Map<string,MapPoint>(uintahLegacyPoints);
+const spikeLegacyPoints=new Map<string,MapPoint>([...uintahLegacyPoints,...idahoLegacyPoints,...bryceLegacyPoints,...goblinLegacyPoints]);
 function closestSpikeDot(point:MapPoint){
  return spikeRecoveryCandidates.reduce((best,id)=>Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?id:best);
 }
@@ -589,22 +703,30 @@ spikeLegacyPoints.set(edgeKey('tooele-spiral-jetty-1',oldJettyAccess),oldJettyAc
 retargetedRoadDots.set(edgeKey('tooele-spiral-jetty-1',oldJettyAccess),retargetedRoadDots.get(oldJettyAccess)!);
 spikeLegacyPoints.set(edgeKey(oldJettyAccess,'tooele-spiral-jetty-2'),oldJettyAccessPoint);
 retargetedRoadDots.set(edgeKey(oldJettyAccess,'tooele-spiral-jetty-2'),retargetedRoadDots.get(oldJettyAccess)!);
-// Place Dot #245 on the Price–Spanish Fork highway and join its route at that junction.
-const highwayJoinDot='price-scofield-2',highwaySplitA='spanish-fork-price-2',highwaySplitB='spanish-fork-price-3';
-const highwaySegmentIndex=roadMapSegments.findIndex(segment=>edgeKey(segment.a,segment.b)===edgeKey(highwaySplitA,highwaySplitB));
-const highwayEdgeIndex=edges.findIndex(edge=>edgeKey(edge.a,edge.b)===edgeKey(highwaySplitA,highwaySplitB));
-if(spaces[highwayJoinDot]&&highwaySegmentIndex>=0&&highwayEdgeIndex>=0){
- const segment=roadMapSegments[highwaySegmentIndex],target=spaces[highwayJoinDot];let closest:{index:number;point:{x:number;y:number};distance:number}|null=null;
- for(let index=0;index<segment.points.length-1;index++){
-  const a=segment.points[index],b=segment.points[index+1],dx=b.x-a.x,dy=b.y-a.y,lengthSquared=dx*dx+dy*dy,t=lengthSquared?Math.max(0,Math.min(1,((target.x-a.x)*dx+(target.y-a.y)*dy)/lengthSquared)):0,point={x:a.x+t*dx,y:a.y+t*dy},distance=Math.hypot(target.x-point.x,target.y-point.y);
-  if(!closest||distance<closest.distance)closest={index,point,distance};
- }
- if(closest){
-  spaces[highwayJoinDot]={...target,...closest.point};
-  const leftPoints=[...segment.points.slice(0,closest.index+1),closest.point],rightPoints=[closest.point,...segment.points.slice(closest.index+1)];
-  roadMapSegments.splice(highwaySegmentIndex,1,{a:segment.a,b:highwayJoinDot,road:'Highway',points:leftPoints},{a:highwayJoinDot,b:segment.b,road:'Highway',points:rightPoints});
-  const highwayEdge=edges[highwayEdgeIndex];edges.splice(highwayEdgeIndex,1,{...highwayEdge,a:segment.a,b:highwayJoinDot,road:'Highway'},{...highwayEdge,a:highwayJoinDot,b:segment.b,road:'Highway'});
- }
+// The former Price-to-Scofield branches duplicated US-6 and each other.
+// End the real SR-96 spur at the public Mountain View access to the reservoir.
+const oldScofieldDots=new Map(Object.entries(spaces).filter(([id])=>id==='scofield'||id.startsWith('price-scofield-')));
+const oldScofieldSegments=roadMapSegments.filter(segment=>oldScofieldDots.has(segment.a)||oldScofieldDots.has(segment.b));
+for(const seg of oldScofieldSegments){
+ spikeLegacyPoints.set(edgeKey(seg.a,seg.b),seg.points[Math.floor(seg.points.length/2)]);
+ edges.splice(edges.findIndex(edge=>edge.a===seg.a&&edge.b===seg.b&&edge.road===seg.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(seg),1);
+}
+for(const [id,point] of oldScofieldDots){
+ spikeLegacyPoints.set(id,point);delete spaces[id];knownBlackDotLocations.delete(id);verifiedJunctionIds.delete(id);
+}
+const retiredScofieldHub=hubs.findIndex(([id])=>id==='scofield');
+if(retiredScofieldHub>=0)hubs.splice(retiredScofieldHub,1);
+const scofieldTurnoff=insertJunction('price-scofield-2','US-6 / SR-96 · Scofield turnoff',scofieldAccess.turnoff as LonLat,'spanish-fork','price');
+const scofieldCoords=scofieldAccess.coordinates as LonLat[];
+addRoute(scofieldTurnoff,'scofield-reservoir','State road',scofieldCoords,scofieldAccess.durationMinutes);
+const scofieldSegment=roadMapSegments.find(seg=>seg.a===scofieldTurnoff&&seg.b==='scofield-reservoir');
+if(scofieldSegment)scofieldSegment.points[0]={x:spaces[scofieldTurnoff].x,y:spaces[scofieldTurnoff].y};
+const scofieldCandidates=['price',scofieldTurnoff,'scofield-reservoir',...Object.keys(spaces).filter(id=>id.startsWith('spanish-fork-price-'))];
+for(const id of ['spanish-fork-price-2','spanish-fork-price-3'])spikeLegacyPoints.set(edgeKey(id,'price-scofield-2'),oldScofieldDots.get('price-scofield-2')!);
+for(const [id,point] of oldScofieldDots){
+ if(id===scofieldTurnoff){spikeLegacyPoints.delete(id);continue;}
+ retargetedRoadDots.set(id,id==='scofield'?'scofield-reservoir':scofieldCandidates.reduce((best,other)=>Math.hypot(spaces[other].x-point.x,spaces[other].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?other:best));
 }
 // These connections use routed geometry at signed highway exits, replacing
 // the old straight-line shortcut near Newspaper Rock.
@@ -708,6 +830,234 @@ if(!santaquinGoshen)throw Error('Expected the short US-6 connection to fit in on
 // The geocoder point for Goshen differs by a few meters from the snapped
 // lane. End the road at the existing playable hub; no new hub is created.
 santaquinGoshen.points[santaquinGoshen.points.length-1]={x:spaces.goshen.x,y:spaces.goshen.y};
+// Combine nearby Goshen town and its movie-set destination at board scale:
+// the star is the single playable location, not an extra invisible town
+// space. US-6 actually reaches the town; its short local site access is
+// included in the same schematic one-move approach. Keep all original
+// approach road classes and reuse the routed local connection geometry.
+const goshenStar='goshen-movie-set',oldGoshen='goshen';
+const oldGoshenAccess=roadMapSegments.find(s=>s.a===oldGoshen&&s.b===goshenStar)!;
+if(!oldGoshenAccess)throw Error('Missing original Goshen site access');
+const goshenPoint={x:spaces[goshenStar].x,y:spaces[goshenStar].y};
+const localGoshenPath=[...oldGoshenAccess.points.slice(0,-1),goshenPoint];
+const localGoshenMinutes=oldGoshenAccess.estimatedMinutes??0;
+spikeLegacyPoints.set(oldGoshen,{x:spaces[oldGoshen].x,y:spaces[oldGoshen].y});
+retargetedRoadDots.set(oldGoshen,goshenStar);
+const goshenAccessEdge=edges.findIndex(e=>e.a===oldGoshen&&e.b===goshenStar);
+if(goshenAccessEdge<0)throw Error('Missing playable Goshen site access');
+edges.splice(goshenAccessEdge,1);roadMapSegments.splice(roadMapSegments.indexOf(oldGoshenAccess),1);
+spikeLegacyPoints.set(edgeKey(oldGoshen,goshenStar),localGoshenPath[Math.floor(localGoshenPath.length/2)]);
+for(const segment of roadMapSegments.filter(s=>s.a===oldGoshen||s.b===oldGoshen)){
+ const oldKey=edgeKey(segment.a,segment.b);
+ const edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+ if(!edge)throw Error('Missing Goshen board approach');
+ spikeLegacyPoints.set(oldKey,segment.points[Math.floor(segment.points.length/2)]);
+ // Nephi comes up from the south and can take the actual westbound
+ // movie-set road directly, avoiding a short detour into town and back.
+ if(segment.b===oldGoshen&&segment.a.startsWith('nephi-goshen-')){
+  const junction=projectRoadPoint([-111.900335,39.945307]);
+  const [approach,remainder]=splitAtPoint(segment.points,junction);
+  approach[approach.length-1]=junction;
+  const localSuffix=localGoshenPath.slice(2);
+  const distance=(points:MapPoint[])=>points.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-points[i].x,p.y-points[i].y),0);
+  segment.estimatedMinutes=(segment.estimatedMinutes??0)*distance(approach)/(distance(approach)+distance(remainder))+localGoshenMinutes*distance(localSuffix)/distance(localGoshenPath);
+  segment.points=[...approach,...localSuffix.slice(1)];segment.b=goshenStar;edge.b=goshenStar;
+ }else if(segment.b===oldGoshen){
+  segment.points=[...segment.points,...localGoshenPath.slice(1)];
+  segment.b=goshenStar;edge.b=goshenStar;
+  segment.estimatedMinutes=(segment.estimatedMinutes??0)+localGoshenMinutes;
+ }else{
+  segment.points=[...localGoshenPath.slice().reverse(),...segment.points.slice(1)];
+  segment.a=goshenStar;edge.a=goshenStar;
+  segment.estimatedMinutes=(segment.estimatedMinutes??0)+localGoshenMinutes;
+ }
+}
+delete spaces[oldGoshen];knownBlackDotLocations.delete(oldGoshen);verifiedJunctionIds.delete(oldGoshen);
+const goshenHubIndex=hubs.findIndex(([id])=>id===oldGoshen);
+if(goshenHubIndex>=0)hubs.splice(goshenHubIndex,1);
+// Scipio–Salina is one US-50 corridor, not three overlapping routes.
+// OSRM's actual US-50 drive is 44.538 km / 34.05 min. Retain numbered
+// midpoint #384 and its two red moves; the two old destination shortcuts
+// overlaid this road with five extra dots in incorrect colors.
+// UDOT identifies the interchange as I-15 Exit 188. Use the existing
+// audited ramp node (both route geometries meet to within a meter).
+const scipioExit='interstate-access-nephi-salina-3--nephi-salina-4--1';
+const scipioDuplicateExit='interstate-access-salina-meadow-lava-tubes-3--salina-meadow-lava-tubes-4--1';
+const scipioRemoved=['nephi-salina-4','nephi-salina-5','salina-meadow-lava-tubes-1','salina-meadow-lava-tubes-2','salina-meadow-lava-tubes-3',scipioDuplicateExit];
+const scipioLegacyPoints=new Map(scipioRemoved.map(id=>[id,spaces[id]]));
+const scipioExitPoint={x:spaces[scipioExit].x,y:spaces[scipioExit].y};
+spaces[scipioExit]={...spaces[scipioExit],name:'I-15 / US-50 · Scipio Exit 188'};
+const scipioMain=['scipio',scipioExit,'scipio-salina-1','salina'];
+const nearestScipioDot=(point:MapPoint)=>scipioMain.reduce((best,id)=>Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?id:best);
+const scipioSouthRamp=roadMapSegments.find(s=>s.a===scipioDuplicateExit&&s.b==='salina-meadow-lava-tubes-4')!;
+const scipioSouthEdge=edges.find(e=>e.a===scipioDuplicateExit&&e.b===scipioSouthRamp.b)!;
+scipioSouthEdge.a=scipioExit;scipioSouthRamp.a=scipioExit;scipioSouthRamp.points[0]=scipioExitPoint;
+auditedInterstateEdges.set(edgeKey(scipioExit,scipioSouthRamp.b),[15]);
+retargetedRoadDots.set(edgeKey(scipioDuplicateExit,scipioSouthRamp.b),edgeKey(scipioExit,scipioSouthRamp.b));
+for(const segment of roadMapSegments.filter(s=>scipioLegacyPoints.has(s.a)||scipioLegacyPoints.has(s.b))){
+ const point=segment.points[Math.floor(segment.points.length/2)];
+ const oldKey=edgeKey(segment.a,segment.b);
+ retargetedRoadDots.set(oldKey,nearestScipioDot(point));spikeLegacyPoints.set(oldKey,point);
+ for(const [legacy,split] of splitInterstateEdges)if(split===oldKey){splitInterstateEdges.set(legacy,nearestScipioDot(point));spikeLegacyPoints.set(legacy,point);}
+ const index=edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road);
+ if(index<0)throw Error('Missing duplicate US-50 edge');
+ edges.splice(index,1);roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+for(const [id,point] of scipioLegacyPoints){
+ retargetedRoadDots.set(id,id===scipioDuplicateExit?scipioExit:nearestScipioDot(point));spikeLegacyPoints.set(id,point);
+ delete spaces[id];knownBlackDotLocations.delete(id);verifiedJunctionIds.delete(id);
+}
+// The Delta–Scipio route already contains the real exit-to-town access.
+// Split at the existing ramp and classify its town portion as US-50.
+const deltaScipioApproach=roadMapSegments.find(s=>s.b==='scipio'&&s.a.startsWith('interstate-access-delta-scipio'))!;
+const deltaScipioEdge=edges.find(e=>e.a===deltaScipioApproach.a&&e.b==='scipio')!;
+const [deltaRamp,scipioTownAccess]=splitAtPoint(deltaScipioApproach.points,scipioExitPoint);
+deltaRamp[deltaRamp.length-1]=scipioExitPoint;scipioTownAccess[0]=scipioExitPoint;
+const rampMinutes=deltaScipioApproach.estimatedMinutes!*segmentLength(deltaRamp)/segmentLength(deltaScipioApproach.points);
+const oldDeltaKey=edgeKey(deltaScipioApproach.a,'scipio');
+deltaScipioApproach.b=scipioExit;deltaScipioApproach.points=deltaRamp;deltaScipioApproach.estimatedMinutes=rampMinutes;deltaScipioEdge.b=scipioExit;
+auditedInterstateEdges.set(edgeKey(deltaScipioApproach.a,scipioExit),[15]);
+retargetedRoadDots.set(oldDeltaKey,edgeKey(deltaScipioApproach.a,scipioExit));
+addGunnisonSegment(scipioExit,'scipio','Highway',scipioTownAccess,1.5);
+for(const segment of roadMapSegments.filter(s=>(s.a==='scipio'&&s.b==='scipio-salina-1')||(s.a==='scipio-salina-1'&&s.b==='salina')))segment.estimatedMinutes=34.0516666667/2;
+// Consolidate the overlapping I-15/SR-20/Parowan board paths into one
+// common freeway. NPS confirms SR-20 at Exit 95, UDOT identifies Parowan
+// Exit 78; the routed northbound I-15 geometry supplies the actual ramp
+// crossing positions. Parowan city is represented by its nearby freeway
+// access at board scale, rather than a separate touching triangle/dot.
+// https://www.nps.gov/brca/planyourvisit/directions.htm
+// https://udot.utah.gov/connect/wp-content/uploads/sites/50/2019/11/Map14ft6inUpdated.pdf
+const sr20Exit='interstate-access-panguitch-parowan-2--panguitch-parowan-3--1';
+const oldParowanExit='interstate-access-parowan--parowan-cedar-city-1--1';
+const cedarAccess='interstate-access-parowan-cedar-city-1--cedar-city--1';
+const parowanSouth='parowan-cedar-city-1',parowanNorth='panguitch-parowan-3';
+const oldI15Dots=['cedar-city-beaver-1','cedar-city-beaver-2',oldParowanExit];
+const retiredI15=new Map(oldI15Dots.map(id=>[id,spaces[id]]));
+const oldParowanPoint={x:spaces.parowan.x,y:spaces.parowan.y};
+const i15Main=projectPath(routeCoords('cedar-city','beaver'));
+const cedarAccessPoint=projectRoadPoint([-113.050031,37.730628]);
+const parowanExitPoint=projectRoadPoint([-112.823899,37.862359]);
+const sr20ExitPoint=projectRoadPoint([-112.687893,38.072481]);
+const [cedarLocal,i15FromCedar]=splitAtPoint(i15Main,cedarAccessPoint);
+const [i15ToParowan,i15NorthOfParowan]=splitAtPoint(i15FromCedar,parowanExitPoint);
+const [i15ToSR20,i15NorthOfSR20]=splitAtPoint(i15NorthOfParowan,sr20ExitPoint);
+const [cedarToSouth,southToParowan]=splitAtPoint(i15ToParowan,spaces[parowanSouth]);
+const [parowanToNorth,northToSR20]=splitAtPoint(i15ToSR20,spaces[parowanNorth]);
+const southPoint=cedarToSouth.at(-1)!,northPoint=parowanToNorth.at(-1)!;
+const setI15Position=(id:string,point:MapPoint,name?:string)=>{
+ spaces[id]={...spaces[id],...point,...(name?{name}:{})};
+};
+setI15Position(sr20Exit,sr20ExitPoint,'I-15 / SR-20 · Exit 95');
+setI15Position('parowan',parowanExitPoint);
+setI15Position(cedarAccess,cedarAccessPoint);
+setI15Position(parowanSouth,southPoint);setI15Position(parowanNorth,northPoint);
+const parowanHub=hubs.findIndex(([id])=>id==='parowan');
+if(parowanHub>=0)hubs[parowanHub]=['parowan','Parowan',parowanExitPoint.x,parowanExitPoint.y];
+verifiedJunctionIds.add(sr20Exit);verifiedJunctionIds.add('parowan');
+// Replace both duplicate north/south freeway routes; keep the existing
+// numbered intermediate dots as shared mainline spaces.
+const oldI15Set=new Set(['cedar-city','beaver','parowan',sr20Exit,parowanNorth,parowanSouth,cedarAccess,...oldI15Dots]);
+const replacedI15Segments=roadMapSegments.filter(s=>oldI15Set.has(s.a)&&oldI15Set.has(s.b));
+for(const seg of replacedI15Segments){
+ const key=edgeKey(seg.a,seg.b),point=seg.points[Math.floor(seg.points.length/2)];
+ spikeLegacyPoints.set(key,point);
+ auditedInterstateEdges.delete(key);
+ const edgeIndex=edges.findIndex(e=>e.a===seg.a&&e.b===seg.b&&e.road===seg.road);
+ if(edgeIndex<0)throw Error('Missing duplicated I-15 Parowan edge');
+ edges.splice(edgeIndex,1);roadMapSegments.splice(roadMapSegments.indexOf(seg),1);
+}
+for(const [id,old] of retiredI15){
+ retargetedRoadDots.set(id,id==='cedar-city-beaver-2'?sr20Exit:'parowan');
+ spikeLegacyPoints.set(id,old);delete spaces[id];knownBlackDotLocations.delete(id);verifiedJunctionIds.delete(id);
+}
+const boardI15Length=(path:MapPoint[])=>path.slice(1).reduce((n,p,j)=>n+Math.hypot(p.x-path[j].x,p.y-path[j].y),0);
+const oldI15Minutes=3*17.697802953855884;
+const i15MinutesPerUnit=oldI15Minutes/boardI15Length(i15Main);
+const connectSharedI15=(a:string,b:string,road:Road,path:MapPoint[],minutes?:number)=>{
+ const points=[{x:spaces[a].x,y:spaces[a].y},...path.slice(1,-1),{x:spaces[b].x,y:spaces[b].y}];
+ edges.push({a,b,road,barrel:false});
+ roadMapSegments.push({a,b,road,points,estimatedMinutes:minutes??boardI15Length(points)*i15MinutesPerUnit});
+ if(road==='Freeway')auditedInterstateEdges.set(edgeKey(a,b),[15]);
+};
+connectSharedI15('cedar-city',cedarAccess,'State road',cedarLocal,5.9);
+connectSharedI15(cedarAccess,parowanSouth,'Freeway',cedarToSouth);
+connectSharedI15(parowanSouth,'parowan','Freeway',southToParowan);
+connectSharedI15('parowan',parowanNorth,'Freeway',parowanToNorth);
+connectSharedI15(parowanNorth,sr20Exit,'Freeway',northToSR20);
+connectSharedI15(sr20Exit,'beaver','Freeway',i15NorthOfSR20);
+// Keep the signed SR-20 approach green and align its endpoint to Exit 95.
+const sr20Approach=roadMapSegments.find(s=>s.b===sr20Exit&&s.road==='State road')!;
+if(!sr20Approach)throw Error('Missing SR-20 connection to I-15 Exit 95');
+sr20Approach.points[sr20Approach.points.length-1]=sr20ExitPoint;
+// The city's short local approach from Exit 78 is part of the existing
+// Cedar Breaks movement. Follow the real route rather than a straight line.
+const parowanLocal=projectPath(routeCoords('panguitch','parowan').slice(97));
+const parowanCedarBreaks=roadMapSegments.find(s=>s.a==='parowan'&&s.b.startsWith('parowan-cedar-breaks-'))!;
+if(!parowanCedarBreaks)throw Error('Missing Parowan Cedar Breaks road');
+parowanCedarBreaks.points=[parowanExitPoint,...parowanLocal.slice(1),oldParowanPoint,...parowanCedarBreaks.points.slice(1)];
+parowanCedarBreaks.estimatedMinutes=(parowanCedarBreaks.estimatedMinutes??0)+3.2;
+// Page (#372) is only 3.14 minutes from the Glen Canyon Dam US-89
+// crossing; use the destination star as the sole playable space. Keep
+// the actual Page approach geometry in each onward red route, rather
+// than drawing a shortcut or adding a near-duplicate move.
+const damStar='glen-canyon-dam',retiredPage='page';
+const damPageSegment=roadMapSegments.find(s=>s.a===damStar&&s.b===retiredPage)!;
+const damPageEdge=edges.find(e=>e.a===damStar&&e.b===retiredPage)!;
+const pagePoint=spaces[retiredPage],damPagePath=damPageSegment.points;
+const damPageMinutes=damPageSegment.estimatedMinutes!;
+spikeLegacyPoints.set(retiredPage,pagePoint);
+spikeLegacyPoints.set(edgeKey(damStar,retiredPage),damPagePath[Math.floor(damPagePath.length/2)]);
+retargetedRoadDots.set(retiredPage,damStar);
+retargetedRoadDots.set(edgeKey(damStar,retiredPage),edgeKey('kanab-page-4',damStar));
+edges.splice(edges.indexOf(damPageEdge),1);roadMapSegments.splice(roadMapSegments.indexOf(damPageSegment),1);
+for(const segment of roadMapSegments.filter(s=>s.a===retiredPage||s.b===retiredPage)){
+ const edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+ const oldKey=edgeKey(segment.a,segment.b);
+ spikeLegacyPoints.set(oldKey,segment.points[Math.floor(segment.points.length/2)]);
+ if(segment.a===retiredPage){
+  segment.a=damStar;edge.a=damStar;segment.points=[...damPagePath,...segment.points.slice(1)];
+ }else{
+  segment.b=damStar;edge.b=damStar;segment.points=[...segment.points,...damPagePath.slice().reverse().slice(1)];
+ }
+ segment.estimatedMinutes=(segment.estimatedMinutes??0)+damPageMinutes;
+ retargetedRoadDots.set(oldKey,edgeKey(segment.a,segment.b));
+}
+delete spaces[retiredPage];knownBlackDotLocations.delete(retiredPage);verifiedJunctionIds.delete(retiredPage);
+const retiredPageHub=hubs.findIndex(([id])=>id===retiredPage);
+if(retiredPageHub>=0)hubs.splice(retiredPageHub,1);
+// Ephraim town center and Snow College are only six-tenths of a map
+// unit apart. Represent that combined town/campus stop with the existing
+// Snow College destination star, folding the real sub-minute local access
+// into each ordinary highway or county-road approach at board scale.
+const snowStar='snow-college',oldEphraim='ephraim';
+const snowAccess=roadMapSegments.find(s=>s.a===oldEphraim&&s.b===snowStar)!;
+if(!snowAccess)throw Error('Missing Snow College access road');
+const snowPoint={x:spaces[snowStar].x,y:spaces[snowStar].y};
+const campusPath=[...snowAccess.points.slice(0,-1),snowPoint];
+const campusMinutes=snowAccess.estimatedMinutes??0;
+spikeLegacyPoints.set(oldEphraim,{x:spaces[oldEphraim].x,y:spaces[oldEphraim].y});
+retargetedRoadDots.set(oldEphraim,snowStar);
+spikeLegacyPoints.set(edgeKey(oldEphraim,snowStar),campusPath.at(-1)!);
+const snowAccessEdge=edges.findIndex(e=>e.a===oldEphraim&&e.b===snowStar);
+if(snowAccessEdge<0)throw Error('Missing playable Snow College access');
+edges.splice(snowAccessEdge,1);roadMapSegments.splice(roadMapSegments.indexOf(snowAccess),1);
+for(const segment of roadMapSegments.filter(s=>s.a===oldEphraim||s.b===oldEphraim)){
+ const key=edgeKey(segment.a,segment.b);
+ const edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+ if(!edge)throw Error('Missing Ephraim road approach');
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ if(segment.a===oldEphraim){
+  segment.a=snowStar;edge.a=snowStar;
+  segment.points=[...campusPath.slice().reverse(),...segment.points.slice(1)];
+ }else{
+  segment.b=snowStar;edge.b=snowStar;
+  segment.points=[...segment.points,...campusPath.slice(1)];
+ }
+ segment.estimatedMinutes=(segment.estimatedMinutes??0)+campusMinutes;
+}
+delete spaces[oldEphraim];knownBlackDotLocations.delete(oldEphraim);verifiedJunctionIds.delete(oldEphraim);
+const ephraimHub=hubs.findIndex(([id])=>id===oldEphraim);
+if(ephraimHub>=0)hubs.splice(ephraimHub,1);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -720,8 +1070,12 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // Spanish Fork's two ramp/approach junctions and the city center are less
 // than four map units apart; retain both real access spaces as small dots
 // so the three overlapping diamond shapes don't obscure the road choices.
-const clusteredSpanishForkAccessIds=new Set(['junction-i15-us6','junction-us6-spanish-fork']);
-export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!clusteredSpanishForkAccessIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
+// Myton's highway junction is just 1.5 map units from numbered town dot 56.
+// A full diamond there obscures that requested ordinary dot.
+// Also respect requested ordinary-dot displays at #245 and #347; the
+// real turnoffs remain fully connected and road-change cards still apply.
+const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park']);
+export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
  {route:'15',legs:[['mesquite','las-vegas']]},
@@ -746,6 +1100,11 @@ for(const corridor of interstateCorridors){
   usedPositions.push(position);interstateRouteMarkers.push({route:corridor.route,a,b,offsetX:dy/length*12,offsetY:-dx/length*12});
  }
 }
+// The Idaho continuation has nine normal freeway moves and no new destination.
+const idahoFreeway=roadMapSegments.filter(s=>s.road==='Freeway'&&idahoExtensionDots.includes(s.b));
+for(const segment of idahoFreeway)interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
+const idahoShield=idahoFreeway[Math.floor(idahoFreeway.length/2)];
+if(idahoShield)interstateRouteMarkers.push({route:'84',a:idahoShield.a,b:idahoShield.b,offsetX:7,offsetY:-10});
 // The short Las Vegas extension does not reach the regular 10-space shield interval.
 const vegasSegments=roadMapSegments.filter(segment=>segment.a.startsWith('mesquite-las-vegas-')||segment.b.startsWith('mesquite-las-vegas-'));
 const vegasShield=vegasSegments[Math.floor(vegasSegments.length/2)];
@@ -849,6 +1208,8 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(recoveredBoisePosition||recoveredBoiseCone)game.log=['The Boise road was retired. Drivers on that road returned to the Idaho line, and affected construction cones were reassigned.',...game.log].slice(0,40);
  game.pendingQuestion??=game.pending===null?null:cards.find(c=>c.id===game.pending)?.questions[0]??null;
  game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
+ if(game.roadChangeDot===oldGoshen)game.roadChangeDot=goshenStar;
+ if(game.roadChangeDot===oldEphraim)game.roadChangeDot=snowStar;
  if(game.roadChoicePending&&!neighbors(game.players[game.turn].pos).some(edge=>edge.to===game.roadChangeDot&&edge.road===game.roadChangeType)){
   game.roadChoicePending=false;game.roadChangeDot=null;game.roadChangeType=null;
  }
