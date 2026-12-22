@@ -98,3 +98,18 @@ Great Salt Lake uses the generalized official UGRC/USGS Utah Lakes NHD
 average mapped shoreline, including both arms, bays and islands; not
 the lake's live water level. The old schematic Antelope Island overlay
 is removed because the mapped water polygon already preserves island land.
+
+Dot 14 at Tremonton reaches Golden Spike via the mapped I-84 exit and
+SR-102/SR-83; Golden Spike Drive and the gravel route to Spiral Jetty
+use county/local road spaces. Retired duplicate route dots migrate
+to legitimate nearby spaces on loading saved games.
+
+Lehi's label has a reserved nearby placement. Spanish Fork's closely
+spaced verified interchange/access points stay playable, but render
+as regular small dots beside the central junction diamond.
+
+Hovering with a mouse over roughly Salt Lake County opens an enlarged
+map preview with localized labels. Click the preview or the county area
+to lock the regular playable map at detail zoom; the Exit SLC control
+restores the previous zoom and center. The SLC detail button supplies
+the same action for touch and keyboard users.

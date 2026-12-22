@@ -11,6 +11,7 @@ import {TerrainRelief} from '../components/map-terrain';
 import {MapLakePolygons,MapLakeLabels,MapRiverLines} from '../components/map-water';
 import {boardBounds,boardViewBox} from '../lib/map-bounds';
 import {getWheelAnchor,restoreWheelAnchor,wheelMapZoom,minMapZoom,maxMapZoom,type MapZoomAnchor} from '../lib/map-zoom';
+import {saltLakeDetailArea,saltLakeDetailCenter,saltLakeDetailViewBox,insideSaltLakeDetailArea,saltLakeDetailLabels} from '../lib/slc-detail';
 type Session={code:string;token:string;seat:number};
 const getCard=(id:number)=>cards.find(card=>card.id===id)!;
 const stopTypeLabel=(id:number)=>id<=32?'Easy':id<=72?'Hard':'Education';
@@ -24,6 +25,42 @@ export default function Home(){
  const mapCenterRef=useRef<{x:number;y:number}|null>(null);
  const wheelAnchorRef=useRef<MapZoomAnchor|null>(null);
  const zoomRef=useRef(1);
+ const [slcPreview,setSlcPreview]=useState(false),[slcPinned,setSlcPinned]=useState(false);
+ const slcDismissTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const slcRestoreRef=useRef<{zoom:number;center:{x:number;y:number}|null;labels:boolean|null}|null>(null);
+ function cancelSlcDismiss(){if(slcDismissTimer.current!==null){clearTimeout(slcDismissTimer.current);slcDismissTimer.current=null;}}
+ function closeSlcPreview(){cancelSlcDismiss();setSlcPreview(false);}
+ function scheduleSlcDismiss(){if(slcDismissTimer.current===null)slcDismissTimer.current=setTimeout(()=>{slcDismissTimer.current=null;setSlcPreview(false);},300);}
+ function pinSlcDetail(){
+  if(slcPinned)return;
+  closeSlcPreview();preserveMapCenter();
+  slcRestoreRef.current={zoom,center:mapCenterRef.current,labels:labelOverride};
+  wheelAnchorRef.current=null;mapCenterRef.current=saltLakeDetailCenter;
+  setSlcPinned(true);setLabelOverride(true);
+  if(zoom===maxMapZoom){centerOnPoint(saltLakeDetailCenter);mapCenterRef.current=null;}
+  else{zoomRef.current=maxMapZoom;setZoom(maxMapZoom);}
+ }
+ function unpinSlcDetail(){
+  closeSlcPreview();const previous=slcRestoreRef.current;
+  slcRestoreRef.current=null;setSlcPinned(false);wheelAnchorRef.current=null;
+  if(!previous)return;
+  setLabelOverride(previous.labels);
+  if(previous.zoom===zoom){if(previous.center)centerOnPoint(previous.center);mapCenterRef.current=null;}
+  else{mapCenterRef.current=previous.center;zoomRef.current=previous.zoom;setZoom(previous.zoom);}
+ }
+ function clearSlcDetail(){closeSlcPreview();slcRestoreRef.current=null;setSlcPinned(false);}
+ function boardPoint(clientX:number,clientY:number){
+  const matrix=mapScrollRef.current?.querySelector('svg')?.getScreenCTM();
+  return matrix?new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse()):null;
+ }
+ function updateSlcHover(event:ReactPointerEvent<HTMLDivElement>){
+  moveMapPan(event);
+  if(slcPinned||zoom>=3.5||event.pointerType!=='mouse'||event.buttons!==0)return;
+  const point=boardPoint(event.clientX,event.clientY);
+  if(point&&insideSaltLakeDetailArea(point)){cancelSlcDismiss();setSlcPreview(true);}
+  else if(slcPreview)scheduleSlcDismiss();
+ }
+ useEffect(()=>()=>{if(slcDismissTimer.current!==null)clearTimeout(slcDismissTimer.current);},[]);
  function centerOnPoint(point:{x:number;y:number}) {
   const viewport=mapScrollRef.current, board=viewport?.querySelector('svg');
   if(!viewport||!board)return;
@@ -36,6 +73,7 @@ export default function Home(){
   mapCenterRef.current={x:boardBounds.x+boardBounds.width*(viewport.scrollLeft+viewport.clientWidth/2)/board.clientWidth,y:boardBounds.y+boardBounds.height*(viewport.scrollTop+Math.min(viewport.clientHeight,board.clientHeight)/2)/board.clientHeight};
  }
  function changeZoom(next:number) {
+  closeSlcPreview();
   preserveMapCenter();
   wheelAnchorRef.current=null;
   setLabelOverride(null);
@@ -43,6 +81,7 @@ export default function Home(){
   setZoom(next);
  }
  function resetMap() {
+  clearSlcDetail();
   mapCenterRef.current=null;
   wheelAnchorRef.current=null;
   zoomRef.current=1;
@@ -51,6 +90,7 @@ export default function Home(){
   mapScrollRef.current?.scrollTo(0,0);
  }
  function focusDriver(id:string) {
+  clearSlcDetail();
   const point=destinationMarkerPositions.get(id)??mapPosition(id);
   if(zoom>=2.5)centerOnPoint(point);
   else {mapCenterRef.current=point;wheelAnchorRef.current=null;zoomRef.current=2.5;setLabelOverride(null);setZoom(2.5);}
@@ -74,6 +114,8 @@ export default function Home(){
    event.preventDefault();
    const next=wheelMapZoom(zoomRef.current,event.deltaY,event.deltaMode,viewport.clientHeight);
    if(next===zoomRef.current)return;
+   if(slcDismissTimer.current!==null){clearTimeout(slcDismissTimer.current);slcDismissTimer.current=null;}
+   setSlcPreview(false);
    mapCenterRef.current=null;
    wheelAnchorRef.current=getWheelAnchor(viewport,board,event.clientX,event.clientY);
    zoomRef.current=next;
@@ -97,7 +139,7 @@ export default function Home(){
  },[mapFullscreen]);
  function mapPosition(id:string){return spaces[id]??{x:0,y:0}}
  function startMapPan(event:ReactPointerEvent<HTMLDivElement>){if(event.button!==0||!event.isPrimary||(event.pointerType==='touch'&&zoom<=1))return;const element=event.currentTarget;if(element.scrollWidth<=element.clientWidth&&element.scrollHeight<=element.clientHeight)return;mapPanRef.current={pointerId:event.pointerId,x:event.clientX,y:event.clientY,left:element.scrollLeft,top:element.scrollTop,moved:false};}
- function moveMapPan(event:ReactPointerEvent<HTMLDivElement>){const pan=mapPanRef.current;if(!pan||pan.pointerId!==event.pointerId)return;const dx=event.clientX-pan.x,dy=event.clientY-pan.y;if(Math.abs(dx)+Math.abs(dy)>4&&!pan.moved){pan.moved=true;setMapDragging(true);event.currentTarget.setPointerCapture(event.pointerId)}if(pan.moved){event.currentTarget.scrollLeft=pan.left-dx;event.currentTarget.scrollTop=pan.top-dy;}}
+ function moveMapPan(event:ReactPointerEvent<HTMLDivElement>){const pan=mapPanRef.current;if(!pan||pan.pointerId!==event.pointerId)return;const dx=event.clientX-pan.x,dy=event.clientY-pan.y;if(Math.abs(dx)+Math.abs(dy)>4&&!pan.moved){pan.moved=true;closeSlcPreview();setMapDragging(true);event.currentTarget.setPointerCapture(event.pointerId)}if(pan.moved){event.currentTarget.scrollLeft=pan.left-dx;event.currentTarget.scrollTop=pan.top-dy;}}
  function finishMapPan(event:ReactPointerEvent<HTMLDivElement>){const pan=mapPanRef.current;if(!pan||pan.pointerId!==event.pointerId)return;if(pan.moved){suppressMapClick.current=true;window.setTimeout(()=>{suppressMapClick.current=false},0)}mapPanRef.current=null;setMapDragging(false);if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}
  function savedLocalGame(){
   try{const saved=localStorage.getItem('utah-game');if(saved){const local=hydrateGame(JSON.parse(saved) as Game,blackDotLocationIds);if(!local.online)return local;}}catch{}
@@ -159,6 +201,7 @@ export default function Home(){
  function clickMapDot(id:string){if(!mine||busy||game?.phase!=='move')return;const moveEdge=moves.find(edge=>edge.to===id);if(moveEdge){act('move',id);return;}const changeEdge=alternateMoves.find(edge=>edge.to===id);if(changeEdge)askRoadChange(id,changeEdge.road);}
  function handleMapClick(event:ReactMouseEvent<HTMLDivElement>) {
   if(suppressMapClick.current){event.preventDefault();event.stopPropagation();return;}
+  if(slcPreview&&!slcPinned&&event.button===0){const point=boardPoint(event.clientX,event.clientY);if(point&&insideSaltLakeDetailArea(point)){event.preventDefault();event.stopPropagation();pinSlcDetail();return;}}
   if(!mine||busy||!game||!['cones','relocate','move'].includes(game.phase))return;
   const board=event.currentTarget.querySelector('svg'),matrix=board?.getScreenCTM();
   if(!matrix)return;
@@ -203,16 +246,19 @@ export default function Home(){
   {tab==='board'?<main className="game-layout"><section className="board-panel"><div className="panel-top"><div><span className="live-dot"/>{game?.phase==='won'?'TRIP COMPLETE':game?.phase==='lobby'?'WAITING AT THE START':game?.phase==='cones'?`${p?.name??'DRIVER'} PLACING CONES`:game?.phase==='event'?'SCENARIO CARD':game?.phase==='hand'?'HAND LIMIT':game?'ON THE ROAD':'EXPLORE THE BOARD'}</div><span>{session?`ROOM ${session.code}`:'UTAH, NEIGHBORING STATES & THE FOUR CORNERS'}</span></div><div className={`map-wrap play-map${showDetail?' shows-detail':''}${showDestinations?' shows-destinations':''}${mapFullscreen?" map-fullscreen":""}`}>
   <div className="play-map-toolbar">
    <p className="play-map-hint">{inConePhase?'Tap an outlined dot to set a cone.':mine&&game?.phase==='move'?'Tap a highlighted dot or star to drive.':'Zoom in to see destination names.'}</p>
-   <span className="map-navigation-hint">Wheel: zoom · Left-drag: pan</span><div className="play-map-controls" role="group" aria-label="Map controls">
+   <span className="map-navigation-hint">Wheel: zoom · Left-drag: pan · Hover Salt Lake: detail</span><div className="play-map-controls" role="group" aria-label="Map controls">
     <button aria-pressed={showDestinations} onClick={()=>setLabelOverride(!showDestinations)} aria-label={showDestinations?'Show fewer map labels':'Show all map labels'} title={showDestinations?'Show fewer labels':'Show all labels'}>Labels</button>
     {p&&<button onClick={()=>focusDriver(p.pos)} aria-label="Find active driver" title={`Find ${p.name}`}><LocateFixed size={17}/></button>}
     <button onClick={()=>changeZoom(Math.max(minMapZoom,zoom-.5))} disabled={zoom<=minMapZoom} aria-label="Zoom out" title="Zoom out">−</button>
     <button onClick={()=>changeZoom(Math.min(maxMapZoom,zoom+.5))} disabled={zoom>=maxMapZoom} aria-label="Zoom in" title="Zoom in">+</button>
+    <button className="slc-detail-toggle" aria-pressed={slcPinned} onClick={()=>slcPinned?unpinSlcDetail():pinSlcDetail()} aria-label={slcPinned?'Exit Salt Lake City detail':'Salt Lake City detail'} title={slcPinned?'Return to previous map view':'Enlarge Salt Lake City area'}>{slcPinned?'Exit SLC':'SLC detail'}</button>
     <button onClick={resetMap} aria-label="Reset map view" title="Reset map view"><RotateCcw size={16}/></button>
     <button ref={mapToggleRef} onClick={toggleMapFullscreen} aria-pressed={mapFullscreen} aria-label={mapFullscreen?"Exit full-screen map":"Expand map"} title={mapFullscreen?"Exit full-screen map":"Expand map"}>{mapFullscreen?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
    </div>
   </div>
-  <div ref={mapScrollRef} className={`map-scroll${mapDragging?' is-dragging':''}`} onPointerDown={startMapPan} onPointerMove={moveMapPan} onPointerUp={finishMapPan} onPointerCancel={finishMapPan} onLostPointerCapture={finishMapPan} onClickCapture={handleMapClick} onDragStart={event=>event.preventDefault()} style={{touchAction:zoom>1?'none':'pan-y pinch-zoom',cursor:mapDragging?'grabbing':'grab'}}><svg role="img" aria-label="Road trip game board with destinations and real road routes across Utah and nearby states" viewBox={boardViewBox} style={{width:`${zoom*100}%`,maxWidth:'none'}}>
+  <div className="map-board-viewport">
+  <div ref={mapScrollRef} className={`map-scroll${mapDragging?' is-dragging':''}`} onPointerDown={startMapPan} onPointerMove={updateSlcHover} onPointerLeave={scheduleSlcDismiss} onPointerUp={finishMapPan} onPointerCancel={finishMapPan} onLostPointerCapture={finishMapPan} onClickCapture={handleMapClick} onDragStart={event=>event.preventDefault()} style={{touchAction:zoom>1?'none':'pan-y pinch-zoom',cursor:mapDragging?'grabbing':'grab'}}><svg data-utah-map="true" role="img" aria-label="Road trip game board with destinations and real road routes across Utah and nearby states" viewBox={boardViewBox} style={{width:`${zoom*100}%`,maxWidth:'none'}}>
+  <g id="salt-lake-preview-source">
   <rect x="0" y="0" width="920" height="1110" fill="#f3f2e9"/><TerrainRelief/>{<g key={bookCliffsShape.name}><polygon points={bookCliffsShape.points.map(point=>point.x+','+point.y).join(' ')} fill="#d9d1b6" stroke="#b9ad8d" strokeWidth="1.5" opacity=".53"><title>Book Cliffs · just north of Green River</title></polygon><text x={bookCliffsShape.label.x} y={bookCliffsShape.label.y} textAnchor="middle" dominantBaseline="middle" className="geography terrain-label">BOOK CLIFFS</text></g>}<polygon points={saltFlatsShape.map(point=>point.x+','+point.y).join(' ')} fill="#dfe0e1" stroke="#cfd1d3" strokeWidth="1.2" opacity=".95"><title>Bonneville Salt Flats within Utah</title></polygon><MapRiverLines/><MapLakePolygons/>{riverLabels.map(label=><text data-river-label={label.name} key={label.name} x={label.x} y={label.y} textAnchor="middle" className="geography water-label">{label.name}</text>)}{stateBoundaryShapes.flatMap((state,stateIndex)=>state.rings.map((ring,ringIndex)=><polyline key={`state-${stateIndex}-${ringIndex}`} points={ring.map(point=>`${point.x},${point.y}`).join(' ')} fill="none" stroke="#919b89" strokeWidth="1.7" strokeLinejoin="round" opacity=".78"><title>{`${state.name} state boundary · U.S. Census Bureau TIGERweb`}</title></polyline>))}{stateLabels.map(label=><text key={label.name} x={label.x} y={label.y} textAnchor="middle" className="geography">{label.name}</text>)}
   {paintedRoadSegments.map((segment,i)=>{const type=segment.road,width=segment.visuallyExaggerated?1.9:type==='Freeway'?2.3:type==='Highway'?1.8:type==='State road'?1.5:.9,points=segment.points.map(p=>`${p.x},${p.y}`).join(' '),marker=interstateRouteMarkers.find(item=>(item.a===segment.a&&item.b===segment.b)||(item.a===segment.b&&item.b===segment.a));return <g key={`road-${i}`}><polyline points={points} fill="none" stroke="#f3f2e9" strokeWidth={width+1.1} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/><polyline points={points} fill="none" stroke={roadColors[type]} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={type==='Freeway'||segment.visuallyExaggerated?1:.9} data-legible-bonneville-spur={segment.visuallyExaggerated?"true":undefined}><title>{`${spaces[segment.a].name} ↔ ${spaces[segment.b].name} · ${type}${segment.visuallyExaggerated?' · one move; short access road enlarged for legibility':''}${segment.estimatedMinutes===undefined?'':` · ~${Math.max(1,Math.round(segment.estimatedMinutes))} min`}`}</title></polyline>{marker&&(()=>{const a=mapPosition(marker.a),b=mapPosition(marker.b),x=(a.x+b.x)/2+marker.offsetX,y=(a.y+b.y)/2+marker.offsetY;return <g transform={`translate(${x},${y})`} pointerEvents="none"><path d="M-9-7Q0-9 9-7L7.8 0Q6.8 5 0 9Q-6.8 5-7.8 0Z" fill="#fffef5" stroke="#173c68" strokeWidth=".8"/><path d="M-7-5.7Q0-7.1 7-5.7L6.6-3H-6.6Z" fill="#d5413d"/><path d="M-6.6-2.5H6.6L5.8 0Q5.2 4 0 7Q-5.2 4-5.8 0Z" fill="#1769aa"/><text x="0" y="2.3" textAnchor="middle" fontSize="5.1" fontWeight="800" fill="#fff">I-{marker.route}</text><title>{`Interstate ${marker.route}`}</title></g>})()}</g>})}
 
@@ -225,9 +271,21 @@ export default function Home(){
   {blackDotLocationIds.size>0&&[...blackDotLocationIds].map(id=>{const selecting=!!game&&mine&&(game.phase==='cones'||game.phase==='relocate')&&!occupiedCones.has(id),point=mapPosition(id),dotInfo=numberedBlackDots.get(`${spaces[id]?.hub?'hub':'space'}:${id}`);return <g key={`cone-dot-${id}`} onClick={event=>{if(!selecting)return;event.stopPropagation();act(game.phase==='cones'?'cone':'relocate-cone',id)}} style={{cursor:selecting?'crosshair':'default'}}><circle cx={point.x} cy={point.y} r={selecting?4.5:0} fill={selecting?'#fff5d4':'transparent'} stroke={selecting?'#d96132':'none'} strokeWidth="1.5" pointerEvents={selecting?'all':'none'}/>{selecting&&<title>{(game?.phase==='cones'?'Place cone on black dot':'Move cone to this black dot')+(dotInfo?` #${dotInfo.number}: ${dotInfo.name}`:'')}</title>}</g>})}
  {game?.players.map((p,i)=>{const s=spaces[p.pos],destinationMarker=destinationMarkerPositions.get(p.pos),center=destinationMarker??mapPosition(p.pos),offsets=[[-2,-1.5],[2,-1.5],[-2,1.5],[2,1.5],[-4,-2.5],[4,-2.5],[-4,2.5],[4,2.5]], [dx,dy]=offsets[i]??[0,0];return <g key={`p${i}`} pointerEvents="none" transform={`translate(${center.x+dx},${center.y+dy}) scale(${game.turn===i ? .68 : .48})`}>{game.turn===i&&<circle r="15" fill="none" stroke="#283e32" strokeWidth="2" strokeDasharray="3 2"/>}<title>{`${p.name} · car at ${s.name}`}</title><ellipse cx="0" cy="1" rx="10" ry="7" fill="#14251d55"/><path d="M-5-10 Q-7-9-8-5 L-9 3 Q-9 7-6 8 L6 8 Q9 7 9 3 L8-5 Q7-9 5-10Z" fill={colors[i]} stroke="#fffdf3" strokeWidth="1.8"/><path d="M-5-5 Q-4-8-2-8H2Q4-8 5-5L6-1H-6Z" fill="#dff1ee" stroke="#28473e" strokeWidth=".8"/><path d="M-5 1H5L4 5H-4Z" fill="#eaf2e9" stroke="#28473e" strokeWidth=".7"/><rect x="-9.5" y="-5" width="2.5" height="4" rx="1" fill="#17221c"/><rect x="7" y="-5" width="2.5" height="4" rx="1" fill="#17221c"/><rect x="-9.5" y="4" width="2.5" height="4" rx="1" fill="#17221c"/><rect x="7" y="4" width="2.5" height="4" rx="1" fill="#17221c"/><rect x="-4" y="-10" width="2.5" height="1.2" rx=".6" fill="#fff7c2"/><rect x="1.5" y="-10" width="2.5" height="1.2" rx=".6" fill="#fff7c2"/></g>})}
   {hoveredDot&&!destinationHubIds.has(hoveredDot)&&game?.phase==='move'&&mine&&moves.some(e=>e.to===hoveredDot)&&spaces[hoveredDot]&&<g transform={`translate(${(destinationMarkerPositions.get(hoveredDot)??spaces[hoveredDot]).x},${(destinationMarkerPositions.get(hoveredDot)??spaces[hoveredDot]).y})`} pointerEvents="none"><path d="M-6-6 6 6 M6-6-6 6" fill="none" stroke="#fffef5" strokeWidth="5" strokeLinecap="round"/><path d="M-6-6 6 6 M6-6-6 6" fill="none" stroke="#27382e" strokeWidth="2.2" strokeLinecap="round"/></g>}
-  <defs><marker id="map-label-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#506352"/></marker></defs><g className="map-place-names">{placedMapLabels.filter(label=>(showDetail&&(!label.detail||showTowns))||(showDestinations&&label.id.startsWith('destination-'))||overviewMapLabelIds.has(label.location)||relevantLabels.has(label.location)||activeLabelIds.has(label.location)).map(label=>{const anchor={x:label.anchorX,y:label.anchorY},position=resolveMapLabelPosition(label,mapEdits.labelPositions?.[label.id],mapEdits.labelPositions),distance=Math.hypot(position.x-anchor.x,position.y-anchor.y);return <g key={label.id}>{(label.color?distance>18:label.detail?distance>24:distance>60)&&<line x1={position.x} y1={position.y} x2={anchor.x} y2={anchor.y} stroke={label.color?destinationStarColor:"#506352"} strokeWidth={label.color?".55":".8"} opacity=".6" markerEnd={label.color?undefined:"url(#map-label-arrow)"} pointerEvents="none"/>}<text data-town-label={label.detail?label.location:undefined} data-destination-label={label.id.startsWith('destination-')?label.location:undefined} style={{fill:label.color}} x={position.x} y={position.y} textAnchor="middle" dominantBaseline="middle" className={label.home?'start-place-name':label.id.startsWith('destination-')?'destination-place-name':label.detail?'town-place-name':undefined}>{label.text}</text></g>})}</g>
+  </g>
+  <defs><marker id="map-label-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#506352"/></marker></defs><g className="map-place-names">{placedMapLabels.filter(label=>(showDetail&&(!label.detail||showTowns))||(showDestinations&&label.id.startsWith('destination-'))||overviewMapLabelIds.has(label.location)||relevantLabels.has(label.location)||activeLabelIds.has(label.location)).map(label=>{const countyLabel=slcPinned?saltLakeDetailLabels.get(label.id):undefined,anchor=countyLabel?{x:countyLabel.anchorX,y:countyLabel.anchorY}:{x:label.anchorX,y:label.anchorY},position=countyLabel??resolveMapLabelPosition(label,mapEdits.labelPositions?.[label.id],mapEdits.labelPositions),distance=Math.hypot(position.x-anchor.x,position.y-anchor.y);return <g key={label.id}>{(countyLabel?distance>7:label.color?distance>18:label.detail?distance>24:distance>60)&&<line x1={position.x} y1={position.y} x2={anchor.x} y2={anchor.y} stroke={label.color?destinationStarColor:"#506352"} strokeWidth={label.color?".55":".8"} opacity=".6" markerEnd={countyLabel||label.color?undefined:"url(#map-label-arrow)"} pointerEvents="none"/>}<text data-town-label={label.detail?label.location:undefined} data-destination-label={label.id.startsWith('destination-')?label.location:undefined} style={{fill:label.color,...(countyLabel?{fontSize:countyLabel.fontSize,strokeWidth:1.25}:{})}} x={position.x} y={position.y} textAnchor="middle" dominantBaseline="middle" className={label.home?'start-place-name':label.id.startsWith('destination-')?'destination-place-name':label.detail?'town-place-name':undefined}>{countyLabel?.text??label.text}</text></g>})}</g>
   <text x={boardBounds.x+8} y="1094" className="map-note" paintOrder="stroke" stroke="#f3f2e9" strokeWidth="4">ROAD DATA: OSM/OSRM · UGRC · STATE BOUNDARIES: U.S. CENSUS · RELIEF/WATER: USGS, OSM · NOT FOR NAVIGATION</text>
-  </svg></div></div><div className="legend">{Object.entries(roadColors).map(([n,c])=><span key={n}><i style={{background:c}}/>{n}</span>)}<span><b className="barrel-icon">▤</b>Player cones</span><span>◆ Road junction · Travel spaces ≈ 15–20 min (shorter near junctions)</span><span><DestinationLegendIcon/>Destination (one space)</span><span>Destination labels: Easy 1–32 blue · Hard 33–72 red · Education 73–80 green</span><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" target="_blank" rel="noreferrer">State boundaries: Census TIGERweb ↗</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Road data: OpenStreetMap · ODbL · OSRM ↗</a><a href="https://gis.utah.gov/products/sgid/transportation/road-centerlines/" target="_blank" rel="noreferrer">Local road segments: UGRC ↗</a></div></section>
+  {slcPreview&&!slcPinned&&<rect {...saltLakeDetailArea} rx="3" fill="none" stroke="#d85f3c" strokeWidth="2" strokeDasharray="5 3" pointerEvents="none" aria-hidden="true"/>}
+  </svg></div>
+  {slcPreview&&!slcPinned&&!mapDragging&&zoom<3.5&&<button type="button" className="slc-preview" aria-label="Pin enlarged Salt Lake City map" title="Click to pin enlarged Salt Lake City map" onPointerEnter={cancelSlcDismiss} onPointerLeave={scheduleSlcDismiss} onFocus={cancelSlcDismiss} onClick={pinSlcDetail}>
+   <span className="slc-preview-heading"><strong>Salt Lake County detail</strong><span>Click to pin detail <Maximize2 size={13}/></span></span>
+   <svg aria-hidden="true" viewBox={saltLakeDetailViewBox} className="slc-preview-map">
+    <use href="#salt-lake-preview-source" pointerEvents="none"/>
+    <g className="slc-preview-labels" pointerEvents="none">
+     {[...saltLakeDetailLabels].map(([id,label])=><g key={id}>{Math.hypot(label.x-label.anchorX,label.y-label.anchorY)>7&&<line x1={label.anchorX} y1={label.anchorY} x2={label.x} y2={label.y} stroke={label.color??'#53665a'} strokeWidth=".4" opacity=".85"/>}<text x={label.x} y={label.y} textAnchor="middle" dominantBaseline="middle" fontSize={label.fontSize} fill={label.color??'#36483d'}>{label.text}</text></g>)}
+    </g>
+   </svg>
+  </button>}
+  </div></div><div className="legend">{Object.entries(roadColors).map(([n,c])=><span key={n}><i style={{background:c}}/>{n}</span>)}<span><b className="barrel-icon">▤</b>Player cones</span><span>◆ Road junction · Travel spaces ≈ 15–20 min (shorter near junctions)</span><span><DestinationLegendIcon/>Destination (one space)</span><span>Destination labels: Easy 1–32 blue · Hard 33–72 red · Education 73–80 green</span><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" target="_blank" rel="noreferrer">State boundaries: Census TIGERweb ↗</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Road data: OpenStreetMap · ODbL · OSRM ↗</a><a href="https://gis.utah.gov/products/sgid/transportation/road-centerlines/" target="_blank" rel="noreferrer">Local road segments: UGRC ↗</a></div></section>
   <aside>{game&&p?<>
   <section className="turn-card">
    <p className="eyebrow">{game.phase==='won'?'HOME SWEET HOME':game.phase==='lobby'?'YOUR ROAD TRIP CREW':game.phase==='cones'?'START-UP · PLACE CONES':`ROUND ${game.round} · ${p.bot?'COMPUTER TURN':mine?'YOUR TURN':'WAITING FOR DRIVER'}`}</p>

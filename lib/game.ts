@@ -2,6 +2,7 @@ import sr28Gunnison from './sr28-gunnison.json';
 import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
 import roadMap from './road-map-data.json';
+import goldenSpikeAccess from './golden-spike-access.json';
 import mesquiteLasVegas from './mesquite-las-vegas.json';
 import i70Colorado from './i70-colorado.json';
 import bonnevilleAccess from './bonneville-access.json';
@@ -85,7 +86,7 @@ export function projectRoadPoint([longitude,latitude]:[number,number]){
  const mercatorY=Math.log(Math.tan(Math.PI/4+latitude*Math.PI/360));
  return {x:18+(longitude-longitudeMin)/(longitudeMax-longitudeMin)*884,y:18+(mercatorMax-mercatorY)/(mercatorMax-mercatorMin)*1010};
 }
-export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
+export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
 const boundaryData=(roadMap as unknown as {stateBoundaries:{name:string;rings:[number,number][][]}[]}).stateBoundaries;
 export const stateBoundaryShapes=boundaryData.map(state=>({name:state.name,rings:state.rings.map(ring=>ring.map(point=>projectRoadPoint(point)))}));
 export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.74,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
@@ -173,7 +174,7 @@ export function roadDotCount(minutes:number){
 export const routeShapes=routeDefinitions.filter(([a,b])=>!(a==='cisco'&&b==='moab')&&!(a==='salt-lake-city'&&b==='antelope-island')).map(([a,b,road])=>({a,b,road,points:projectPath(routeCoords(a,b))}));
 export type RoadMapSegment={a:string;b:string;road:Road;points:MapPoint[];estimatedMinutes?:number};
 export const roadMapSegments:RoadMapSegment[]=[];
-function addRoute(a:string,b:string,road:Road,coords:LonLat[],duration?:number,dotPrefix=`${a}-${b}`){
+function addRoute(a:string,b:string,road:Road,coords:LonLat[],duration?:number,dotPrefix=`${a}-${b}`,minimumMoves=1){
  const points=projectPath(coords),cumulative=[0];
  for(let i=1;i<coords.length;i++)cumulative.push(cumulative[i-1]+kilometers(coords[i-1],coords[i]));
  const length=cumulative.at(-1)!;
@@ -181,7 +182,7 @@ function addRoute(a:string,b:string,road:Road,coords:LonLat[],duration?:number,d
  const minutes=duration??reviewedDurations[`${a}|${b}`]??reviewedDurations[`${b}|${a}`]??length/averageRoadSpeedKmh[road]*60;
  // Keep every existing named/numbered dot; add intervals rather than deleting save positions.
  const oldCount=Math.round(length/averageRoadSpeedKmh[road]*60/20);
- const steps=Math.max(roadDotCount(minutes),oldCount);
+ const steps=Math.max(roadDotCount(minutes),oldCount,minimumMoves);
  const timePoint=(distance:number)=>{
   const j=cumulative.findIndex((d,i)=>i>0&&d>=distance);if(j<1)return points.at(-1)!;
   const t=(distance-cumulative[j-1])/(cumulative[j]-cumulative[j-1]||1),p=points[j-1],q=points[j];
@@ -470,27 +471,66 @@ remapLegacyRoute('cisco','moab',routeCoords('cisco','moab'),80,['cisco','moab',c
 // The original generated Antelope route had a hand-drawn cut across the lake.
 const oldAntelope=[...routeCoords('salt-lake-city','antelope-island').slice(0,75),[-112.003,41.06],[-112.006,41.085],[-112.018,41.112],[-112.045,41.137],[-112.078,41.15],[-112.11,41.15],[-112.14,41.13],[-112.17,41.11],[-112.195,41.07],[-112.207,41.03],[-112.211,40.972]] as LonLat[];
 remapLegacyRoute('salt-lake-city','antelope-island',oldAntelope,50,['salt-lake-city','farmington','kaysville','layton','antelope-island',antelopeExit,causeway,...Object.keys(spaces).filter(id=>id.startsWith(`${causeway}-antelope-island-`))]);
-// Remove the road span marked by black dots #298 and #299, including both spaces.
-const removedRoadDotIds = new Set(['tooele-spiral-jetty-9','tooele-spiral-jetty-10']);
-for (const id of removedRoadDotIds) delete spaces[id];
-for (let i=edges.length-1;i>=0;i--) if(removedRoadDotIds.has(edges[i].a)||removedRoadDotIds.has(edges[i].b)) edges.splice(i,1);
-for (let i=roadMapSegments.length-1;i>=0;i--) if(removedRoadDotIds.has(roadMapSegments[i].a)||removedRoadDotIds.has(roadMapSegments[i].b)) roadMapSegments.splice(i,1);
-// Keep the removed span closed, but connect the remaining Spiral Jetty road
-// at Golden Spike, where the existing road geometry passes the visitor center.
-const jettyApproach='tooele-spiral-jetty-11',jettyDeparture='tooele-spiral-jetty-12',jettyJunction='golden-spike';
-const jettySegmentIndex=roadMapSegments.findIndex(segment=>segment.a===jettyApproach&&segment.b===jettyDeparture);
-const jettyEdgeIndex=edges.findIndex(edge=>edge.a===jettyApproach&&edge.b===jettyDeparture);
-if(jettySegmentIndex>=0&&jettyEdgeIndex>=0){
- const segment=roadMapSegments[jettySegmentIndex],junction=spaces[jettyJunction];
- const distance=(point:{x:number;y:number})=>Math.hypot(point.x-junction.x,point.y-junction.y);
- let split=1;
- for(let i=2;i<segment.points.length-1;i++)if(distance(segment.points[i])<distance(segment.points[split]))split=i;
- roadMapSegments.splice(jettySegmentIndex,1,
-  {...segment,b:jettyJunction,points:[...segment.points.slice(0,split),junction]},
-  {...segment,a:jettyJunction,points:[junction,...segment.points.slice(split+1)]});
- const edge=edges[jettyEdgeIndex];
- edges.splice(jettyEdgeIndex,1,{...edge,b:jettyJunction},{...edge,a:jettyJunction});
+// Replace the old doubled-back Tooele→Spiral Jetty route and the Tremonton
+// county-road shortcut with the visitors' actual SR-102/SR-83 approach and
+// Golden Spike Drive. Preserve the rest of the network and legacy saves.
+const obsoleteSpikeDots=new Map(Object.entries(spaces).filter(([id])=>
+ id.startsWith('tooele-spiral-jetty-')||id.startsWith('tremonton-golden-spike-')));
+const obsoleteSpikeSegments=roadMapSegments.filter(segment=>obsoleteSpikeDots.has(segment.a)||obsoleteSpikeDots.has(segment.b));
+for(const segment of obsoleteSpikeSegments){
+ const edgeIndex=edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road);
+ if(edgeIndex>=0)edges.splice(edgeIndex,1);
+ roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
 }
+for(const id of obsoleteSpikeDots.keys()){delete spaces[id];knownBlackDotLocations.delete(id);}
+// I-84 Exit 40 is the signed SR-102 access. The short Tremonton city
+// connection is SR-102, not interstate mainline; keep the existing westbound
+// freeway route beyond the actual exit and connect the state-road continuation.
+const spikeI84Exit=insertJunction('junction-i84-sr102','I‑84 / SR‑102 · Bothwell Exit 40',goldenSpikeAccess.i84Exit as LonLat,'tremonton','i84-idaho-border');
+const spikeCityApproach=roadMapSegments.find(s=>s.a==='tremonton'&&s.b===spikeI84Exit);
+const spikeCityEdge=edges.find(e=>e.a==='tremonton'&&e.b===spikeI84Exit);
+if(!spikeCityApproach||!spikeCityEdge)throw Error('Missing SR-102 approach from Tremonton');
+spikeCityApproach.road='State road';spikeCityEdge.road='State road';
+const spikeSR102Junction='junction-sr102-sr83';
+const spikeDriveJunction='tremonton-golden-spike-2';
+spaces[spikeSR102Junction]={id:spikeSR102Junction,name:'SR‑102 / SR‑83 · Penrose turnoff',...projectRoadPoint(goldenSpikeAccess.state83.coordinates[0] as LonLat),hub:false};
+spaces[spikeDriveJunction]={id:spikeDriveJunction,name:'SR‑83 / Golden Spike Drive · Lampo turnoff',...projectRoadPoint(goldenSpikeAccess.visitorApproach.coordinates[0] as LonLat),hub:false};
+for(const id of [spikeSR102Junction,spikeDriveJunction]){verifiedJunctionIds.add(id);knownBlackDotLocations.add(id);}
+addRoute(spikeI84Exit,spikeSR102Junction,'State road',goldenSpikeAccess.state102.coordinates as LonLat[],goldenSpikeAccess.state102.minutes,'tremonton-golden-spike');
+addRoute(spikeSR102Junction,spikeDriveJunction,'State road',goldenSpikeAccess.state83.coordinates as LonLat[],goldenSpikeAccess.state83.minutes);
+addRoute(spikeDriveJunction,'golden-spike','County road',goldenSpikeAccess.visitorApproach.coordinates as LonLat[],goldenSpikeAccess.visitorApproach.minutes);
+addRoute('golden-spike','spiral-jetty','County road',goldenSpikeAccess.jettyApproach.coordinates as LonLat[],goldenSpikeAccess.jettyApproach.minutes,'golden-spike-spiral-jetty',4);
+// Pin every shared endpoints to their true board junction. The OSRM ramp
+// endpoint is within a few meters of the existing I-84 geometry.
+for(const segment of roadMapSegments.filter(s=>[spikeI84Exit,spikeSR102Junction,spikeDriveJunction,'golden-spike','spiral-jetty'].includes(s.a)||[spikeI84Exit,spikeSR102Junction,spikeDriveJunction,'golden-spike','spiral-jetty'].includes(s.b))){
+ segment.points[0]={x:spaces[segment.a].x,y:spaces[segment.a].y};
+ segment.points[segment.points.length-1]={x:spaces[segment.b].x,y:spaces[segment.b].y};
+}
+for(const id of Object.keys(spaces))if(id.startsWith('tremonton-golden-spike-')||id.startsWith('golden-spike-spiral-jetty-'))knownBlackDotLocations.add(id);
+// Obsolete points (including the deleted #298/#299 pair and old audited
+// interstate access point) recover to real nearby travel dots, not home.
+const spikeRecoveryCandidates=Object.keys(spaces).filter(id=>knownBlackDotLocations.has(id));
+const spikeLegacyPoints=new Map<string,MapPoint>();
+function closestSpikeDot(point:MapPoint){
+ return spikeRecoveryCandidates.reduce((best,id)=>Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?id:best);
+}
+for(const [id,old] of obsoleteSpikeDots)if(!spaces[id]){spikeLegacyPoints.set(id,old);retargetedRoadDots.set(id,closestSpikeDot(old));}
+// The special audited split point did not exist until classification; its
+// original actual map coordinates are retained here solely for save recovery.
+const oldJettyAccess='interstate-access-tooele-spiral-jetty-1--tooele-spiral-jetty-2--1';
+const oldJettyAccessPoint={x:467.7796211342768,y:422.0079280154825};
+spikeLegacyPoints.set(oldJettyAccess,oldJettyAccessPoint);
+retargetedRoadDots.set(oldJettyAccess,closestSpikeDot(oldJettyAccessPoint));
+for(const segment of obsoleteSpikeSegments){
+ // Old construction cones stored on a segment rather than a numbered dot.
+ const key=edgeKey(segment.a,segment.b);
+ const point=segment.points[Math.floor(segment.points.length/2)];
+ spikeLegacyPoints.set(key,point);retargetedRoadDots.set(key,closestSpikeDot(point));
+}
+spikeLegacyPoints.set(edgeKey('tooele-spiral-jetty-1',oldJettyAccess),oldJettyAccessPoint);
+retargetedRoadDots.set(edgeKey('tooele-spiral-jetty-1',oldJettyAccess),retargetedRoadDots.get(oldJettyAccess)!);
+spikeLegacyPoints.set(edgeKey(oldJettyAccess,'tooele-spiral-jetty-2'),oldJettyAccessPoint);
+retargetedRoadDots.set(edgeKey(oldJettyAccess,'tooele-spiral-jetty-2'),retargetedRoadDots.get(oldJettyAccess)!);
 // Place Dot #245 on the Price–Spanish Fork highway and join its route at that junction.
 const highwayJoinDot='price-scofield-2',highwaySplitA='spanish-fork-price-2',highwaySplitB='spanish-fork-price-3';
 const highwaySegmentIndex=roadMapSegments.findIndex(segment=>edgeKey(segment.a,segment.b)===edgeKey(highwaySplitA,highwaySplitB));
@@ -619,7 +659,11 @@ for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]
 for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.to)).size>=3)boardJunctionIds.add(id);
 // Diamonds indicate playable road choices, not merely a two-edge change of
 // road color. Keep boardJunctionIds unchanged for visibility and cone rules.
-export const displayJunctionIds=new Set([...neighborsBySpace].filter(([,adjacent])=>new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
+// Spanish Fork's two ramp/approach junctions and the city center are less
+// than four map units apart; retain both real access spaces as small dots
+// so the three overlapping diamond shapes don't obscure the road choices.
+const clusteredSpanishForkAccessIds=new Set(['junction-i15-us6','junction-us6-spanish-fork']);
+export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!clusteredSpanishForkAccessIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
  {route:'15',legs:[['mesquite','las-vegas']]},
@@ -656,6 +700,8 @@ const coloradoShield=coloradoFreeway[Math.floor(coloradoFreeway.length/2)];
 if(coloradoShield)interstateRouteMarkers.push({route:'70',a:coloradoShield.a,b:coloradoShield.b,offsetX:4,offsetY:-10});
 // Both halves of the newly split I-80 mainline retain freeway identity.
 for(const segment of roadMapSegments.filter(s=>s.road==='Freeway'&&(s.a===bonnevilleExit||s.b===bonnevilleExit)))interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
+// The split I-84 segment only becomes freeway after leaving SR-102.
+for(const segment of roadMapSegments.filter(s=>s.road==='Freeway'&&(s.a===spikeI84Exit||s.b===spikeI84Exit)))interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
 // Mark the previously unlabelled eastern corridors and the Salt Lake belt route.
 for(const route of [80,84,215] as const){
  const center=route===80?projectRoadPoint([-111.69,40.735]):route===84?projectRoadPoint([-111.66,41.03]):projectRoadPoint([-112.01,40.83]);
@@ -706,7 +752,22 @@ export function createGame(humans:number,bots:number,name='You',online=false,sto
 export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(!Array.isArray(game.players)||game.players.length===0)throw new Error('This saved game is incomplete. Start a new game to continue.');
  let recoveredPosition=false,recoveredBoisePosition=false;
- game.players.forEach(player=>{if(isRetiredBoiseLocation(player.pos)){player.pos='i84-idaho-border';recoveredBoisePosition=true;}player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(id=>splitInterstateEdges.get(id)??retargetedRoadDots.get(id)??id);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
+ // Migrate old Spike route cones onto actual visible black dots, avoiding
+ // collisions with already placed cones or other migrated legacy cones.
+ const spikeOccupied=new Set(validBlackDots?game.players.flatMap(p=>(p.cones??[]).filter(id=>validBlackDots.has(id)&&!spikeLegacyPoints.has(id))):[]);
+ const spikeConeReplacements=new Map<string,string>();
+ function recoverSpikeCone(id:string){
+  const point=spikeLegacyPoints.get(id);
+  if(point&&validBlackDots){
+   const candidates=[...validBlackDots].filter(dot=>spaces[dot]&&!spikeOccupied.has(dot));
+   if(candidates.length){
+    const best=candidates.reduce((best,dot)=>Math.hypot(spaces[dot].x-point.x,spaces[dot].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?dot:best);
+    spikeOccupied.add(best);spikeConeReplacements.set(id,best);return best;
+   }
+  }
+  return splitInterstateEdges.get(id)??retargetedRoadDots.get(id)??id;
+ }
+ game.players.forEach(player=>{if(isRetiredBoiseLocation(player.pos)){player.pos='i84-idaho-border';recoveredBoisePosition=true;}player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(recoverSpikeCone);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
  // Recover cones from the removed Boise spur without changing existing cones.
  // Reuse the nearest unused playable dot, keeping the normal two-cone setup.
  let recoveredBoiseCone=false;
@@ -723,7 +784,7 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
   });
  }
  if(game.coneToMove&&isRetiredBoiseCone(game.coneToMove)){game.coneToMove=null;if(game.phase==='relocate')game.phase='move';}
- if(game.coneToMove)game.coneToMove=splitInterstateEdges.get(game.coneToMove)??game.coneToMove;
+ if(game.coneToMove)game.coneToMove=spikeConeReplacements.get(game.coneToMove)??splitInterstateEdges.get(game.coneToMove)??retargetedRoadDots.get(game.coneToMove)??game.coneToMove;
  if(validBlackDots){const occupied=new Set<string>(),replacements=new Map<string,string>();for(const player of game.players)player.cones=player.cones.map(cone=>{if(!cone.includes('|')){occupied.add(cone);return cone;}const [a,b]=cone.split('|'),replacement=[a,b].find(id=>validBlackDots.has(id)&&!occupied.has(id));if(!replacement)return cone;occupied.add(replacement);replacements.set(cone,replacement);return replacement;});if(game.coneToMove&&replacements.has(game.coneToMove))game.coneToMove=replacements.get(game.coneToMove)!;}
  if(!Number.isInteger(game.turn)||game.turn<0||game.turn>=game.players.length)game.turn=0;
  game.log??=[];if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);

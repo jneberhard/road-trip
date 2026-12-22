@@ -89,7 +89,7 @@ for (const [a, b] of [
   ['park-city-salt-lake-city-1', 'park-city-salt-lake-city-2'], // I-80 in Parleys Canyon
   ['richfield-cove-fort-1', 'richfield-cove-fort-2'], // I-70 west of Richfield
   ['salt-lake-city-spanish-fork-1', 'salt-lake-city-spanish-fork-2'], // I-15
-  ['tooele-spiral-jetty-4', 'tooele-spiral-jetty-5'], // I-215/I-15
+  ['salt-lake-city-snowbird-1','interstate-access-salt-lake-city-snowbird-1--salt-lake-city-snowbird-2--1'], // I-215/I-15
 ]) {
   assert.equal(neighbors(a).find(edge => edge.to===b)?.road,'Freeway');
   assert.equal(roadMapSegments.find(segment=>segment.a===a&&segment.b===b)?.road,'Freeway');
