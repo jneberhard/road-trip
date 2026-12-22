@@ -1,4 +1,6 @@
 import cards from './cards.json';
+import {destinationStarRadius} from './destination-marker';
+import {boardBounds} from './map-bounds';
 import blackDotNumberIds from './black-dot-number-ids.json';
 import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mappedLakes, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds } from './game';
 
@@ -11,12 +13,18 @@ export const paintedRoadSegments = [
 ];
 export const roadColors = { Freeway: '#1769aa', Highway: '#d44444', 'State road': '#27834d', 'County road': '#565b53' } as const;
 export const destinationColor = (type: string) => type === 'easy' ? '#2478cc' : type === 'hard' ? '#d54b3f' : '#318b57';
-export const cityLabels = new Set(['salt-lake-city','ogden','logan','brigham-city','tremonton','i84-idaho-border','i84-sr30-junction','boise','malad-city','pocatello','preston','park-valley','oasis','provo','orem','spanish-fork','nephi','fillmore','delta','salina','richfield','price','green-river','moab','blanding','bluff','monticello','vernal','roosevelt','duchesne','heber-city','park-city','tooele','cedar-city','parowan','panguitch','circleville','bryce-canyon','kanab','st-george','mesquite','evanston','rock-springs','cortez','page','grand-canyon','grand-canyon-south-rim','jacob-lake','ely','coalville','milford','hanksville','torrey','escalante','cisco','vernon','simpson-springs','thistle']);
+export const cityLabels = new Set(['salt-lake-city','ogden','logan','brigham-city','tremonton','i84-idaho-border','i84-sr30-junction','malad-city','pocatello','preston','garden-city','park-valley','oasis','provo','orem','spanish-fork','nephi','fillmore','delta','salina','richfield','price','green-river','moab','blanding','bluff','monticello','vernal','roosevelt','duchesne','heber-city','park-city','tooele','cedar-city','parowan','panguitch','circleville','bryce-canyon','kanab','st-george','mesquite','las-vegas','grand-junction','evanston','rock-springs','cortez','page','grand-canyon','grand-canyon-south-rim','jacob-lake','ely','coalville','milford','hanksville','torrey','escalante','cisco','vernon','simpson-springs','thistle']);
+// Smaller towns appear only at closer zoom, using existing real map hubs.
+export const detailedTownIds = new Set([
+  'west-wendover','echo','grantsville','farmington','kaysville','layton','sandy','draper','lehi','payson',
+  'scipio','ephraim','manti','cove-fort','beaver','boulder','loa','hurricane','enterprise','fairfield','goshen','jericho',
+  'scofield','myton','dinosaur','mountain-view','manila','dutch-john','kayenta','cannonville','meadow','lava-hot-springs',
+]);
 // Keep a sparse set of geographic anchors at the fit-to-screen scale.
 export const overviewMapLabelIds = new Set<string>([
-  ...homeBases, 'boise', 'pocatello', 'logan', 'ogden', 'salt-lake-city', 'provo',
+  ...homeBases, 'pocatello', 'logan', 'ogden', 'salt-lake-city', 'provo',
   'park-city', 'price', 'vernal', 'moab', 'richfield', 'cedar-city', 'st-george',
-  'kanab', 'cortez', 'page', 'ely', 'evanston',
+  'kanab', 'cortez', 'page', 'ely', 'evanston', 'mesquite', 'las-vegas', 'grand-junction', 'garden-city',
 ]);
 export const destinationHubIds = new Set(destinations.flatMap(destination => destinationHubs(destination)));
 type DestinationMarker = { hub: string; x: number; y: number; anchorX: number; anchorY: number };
@@ -36,7 +44,23 @@ for (let pass = 0; pass < 100; pass++) {
   }
   if (!moved) break;
 }
-export const destinationMarkerPositions = new Map(destinationMarkerSeeds.map(marker => [marker.hub, marker]));
+// Keep original marker clearance for the existing cone/black-dot locations.
+// Spread only the enlarged visual stars; their road anchors and game IDs do not move.
+const displayMarkerSeeds = destinationMarkerSeeds.map(marker => ({...marker}));
+for (let pass = 0; pass < 150; pass++) {
+  let moved = false;
+  for (let i = 0; i < displayMarkerSeeds.length; i++) for (let j = i + 1; j < displayMarkerSeeds.length; j++) {
+    const a = displayMarkerSeeds[i], b = displayMarkerSeeds[j];
+    const dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx, dy), minimum = destinationStarRadius * 2 + 1.2;
+    if (distance >= minimum - .001) continue;
+    const angle = i * 2.399963229728653 + j * .7548776662466927;
+    const ux = distance > 1e-3 ? dx / distance : Math.cos(angle), uy = distance > 1e-3 ? dy / distance : Math.sin(angle);
+    const push = (minimum - distance) * .51;
+    a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push; moved = true;
+  }
+  if (!moved) break;
+}
+export const destinationMarkerPositions = new Map(displayMarkerSeeds.map(marker => [marker.hub, marker]));
 const overlapsDestination = (x: number, y: number, dotRadius: number) => destinationMarkerSeeds.some(marker => { const position = marker; return Math.hypot(x - position.x, y - position.y) < dotRadius + 2 + .4; });
 export const hiddenHubDots = new Set(hubs.filter(([id,,x,y]) => { return !boardJunctionIds.has(id) && !destinationHubIds.has(id) && overlapsDestination(x, y, 1.2); }).map(([id]) => id));
 const blackDotPositions: { x: number; y: number; r: number }[] = [];
@@ -57,12 +81,15 @@ function registerBlackDot(id: string, x: number, y: number, r: number, name: str
   blackDotPositions.push({ x, y, r });
   numberedBlackDots.set(id, { number: blackDotNumberById.get(id) ?? nextBlackDotNumber++, name });
 }
-for (const marker of destinationMarkerSeeds) { const position = marker; blackDotPositions.push({ x: position.x, y: position.y, r: 4 }); }
-for (const [id,name,x,y] of [...hubs].sort((a,b) => Number(cityLabels.has(b[0])) - Number(cityLabels.has(a[0])))) if (!destinationHubIds.has(id) && !homeBases.includes(id as typeof homeBases[number]) && !hiddenHubDots.has(id)) { registerBlackDot(`hub:${id}`, x, y, 2.4, name); }
-for (const space of Object.values(spaces).filter(space => !space.hub)) { registerBlackDot(`space:${space.id}`, space.x, space.y, 2.05, space.name); }
+for (const marker of displayMarkerSeeds) { blackDotPositions.push({ x: marker.x, y: marker.y, r: destinationStarRadius }); }
+// Register new extension dots after the original dots so existing dot numbers remain stable.
+const isExtensionDot=(id:string)=>id==='las-vegas'||id==='grand-junction'||id==='junction-i70-cisco'||id==='junction-i80-bonneville'||id==='junction-us89-bear-lake-marina'||id.startsWith('evanston-garden-city-')||id.startsWith('junction-i70-cisco-grand-junction-')||id.startsWith('mesquite-las-vegas-')||id.startsWith('price-nine-mile-canyon-1-nine-mile-canyon-');
+for (const [id,name,x,y] of [...hubs].sort((a,b) => Number(cityLabels.has(b[0])) - Number(cityLabels.has(a[0])))) if (!isExtensionDot(id) && !destinationHubIds.has(id) && !homeBases.includes(id as typeof homeBases[number]) && !hiddenHubDots.has(id)) { registerBlackDot(`hub:${id}`, x, y, 2.4, name); }
+for (const space of Object.values(spaces).filter(space => !space.hub && !isExtensionDot(space.id))) { registerBlackDot(`space:${space.id}`, space.x, space.y, 2.05, space.name); }
+for(const space of Object.values(spaces).filter(space=>isExtensionDot(space.id))) registerBlackDot((space.hub?'hub:':'space:')+space.id,space.x,space.y,space.hub?2.4:2.05,space.name);
 export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id => id.slice(id.indexOf(':') + 1)));
 
-export type MapLabel = { id: string; text: string; x: number; y: number; anchorX: number; anchorY: number; location: string; priority: number; home?: boolean; color?: string };
+export type MapLabel = { id: string; text: string; x: number; y: number; anchorX: number; anchorY: number; location: string; priority: number; home?: boolean; color?: string; detail?: boolean };
 type LabelBox = { left: number; right: number; top: number; bottom: number };
 const labelRoadSegments = roadMapSegments.flatMap(route => route.points.slice(1).map((point,i) => ({ a: route.points[i], b: point })));
 const fixedMapLabels: LabelBox[] = [...stateLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...riverLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...[{ x: bookCliffsShape.label.x, y: bookCliffsShape.label.y, text: bookCliffsShape.name }, ...mountainShapes.filter(shape => !hiddenTerrainLabels.has(shape.name)).map(shape => ({ x: shape.label.x, y: shape.label.y + 28, text: shape.name }))], ...mappedLakes.map(lake => {
@@ -73,7 +100,7 @@ for (const [text,point] of [['BONNEVILLE SALT FLATS',[-113.88,40.765]],['SEVIER 
   const p = projectRoadPoint([point[0], point[1]]), width = text.length * 3.5 + 3;
   fixedMapLabels.push({ left: p.x - width, right: p.x + width, top: p.y - 10, bottom: p.y + 4 });
 }
-const seeds: MapLabel[] = hubs.filter(([id]) => (cityLabels.has(id) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : 2, home: homeBases.includes(id as typeof homeBases[number]) }));
+const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 for (const destination of destinations) for (const hub of destinationHubs(destination)) {
   const point = destinationMarkerPositions.get(hub) ?? spaces[hub];
   const name = destination.id === 30 ? 'Yuba Lake · Yuba - SP' : destination.id === 41 ? `Grand Canyon · ${hub === 'grand-canyon' ? 'North Rim' : 'South Rim'}` : cards.find(card => card.id === destination.id)?.name ?? `Destination ${destination.id}`;
@@ -92,8 +119,8 @@ function intersectsRoad(box: LabelBox) {
     return true;
   });
 }
-function labelBox(x: number, y: number, text: string): LabelBox {
-  const width = Math.max(12, text.length * 3.15 + 4);
+function labelBox(x: number, y: number, text: string, detail=false): LabelBox {
+  const width = Math.max(12, text.length * (detail?2.35:3.15) + 4);
   return { left: x - width / 2, right: x + width / 2, top: y - 4.5, bottom: y + 2 };
 }
 function destinationLabelBox(x: number, y: number, text: string): LabelBox {
@@ -117,8 +144,8 @@ for (const seed of seeds) {
   const box = destinationLabelBox(seed.x, seed.y, seed.text);
   const label = {
     ...seed,
-    x: direction === 'west' ? seed.anchorX - (box.right - box.left) / 2 - 8 : seed.anchorX,
-    y: seed.anchorY + (direction === 'above' ? -10 : direction === 'below' ? 10 : 0),
+    x: direction === 'west' ? seed.anchorX - (box.right - box.left) / 2 - 12 : seed.anchorX,
+    y: seed.anchorY + (direction === 'above' ? -12 : direction === 'below' ? 12 : 0),
   };
   placedMapLabels.push(label);
   placedBoxes.push(destinationLabelBox(label.x, label.y, label.text));
@@ -133,14 +160,14 @@ for (const seed of seeds.filter(seed => seed.color).sort((a,b) => a.text.localeC
   if (pinnedLabelDirections[seed.location]) continue;
   const halfWidth = (destinationLabelBox(0, 0, seed.text).right - destinationLabelBox(0, 0, seed.text).left) / 2;
   const candidates: { label: MapLabel; box: LabelBox; score: number }[] = [];
-  for (const gap of [8, 11, 15, 19]) {
+  for (const gap of [11, 15, 19, 21]) {
     const offsets = [
       ...[-1, 1].flatMap(side => [0, -halfWidth / 2, halfWidth / 2].map(dx => [dx, side * (gap + 3)])),
       ...[-1, 1].flatMap(side => [0, -8, 8].map(dy => [side * (halfWidth + gap), dy])),
     ];
     for (const [dx, dy] of offsets) {
       const label = { ...seed, x: seed.anchorX + dx, y: seed.anchorY + dy }, box = destinationLabelBox(label.x, label.y, label.text);
-      if (box.left < 2 || box.right > 918 || box.top < 2 || box.bottom > 1085) continue;
+      if (box.left < boardBounds.x+2 || box.right > boardBounds.x+boardBounds.width-2 || box.top < boardBounds.y+2 || box.bottom > 1085) continue;
       const dotConflicts = blackDotPositions.filter(dot => overlaps(box, { left: dot.x - dot.r, right: dot.x + dot.r, top: dot.y - dot.r, bottom: dot.y + dot.r })).length;
       const geographyConflicts = fixedMapLabels.filter(other => overlaps(box, other)).length;
       const preferredSide = seed.location === 'monument-valley' ? dx > 0 : seed.location === 'halls-crossing' || seed.location === 'coyote-gulch' || seed.text.startsWith('Snow College') ? dx < 0 : true;
@@ -171,13 +198,37 @@ for (const seed of [...seeds].filter(seed => !seed.color).sort((a,b) => a.priori
   let best: { label: MapLabel; box: LabelBox; score: number } | undefined;
   const allAngles = Array.from({ length: 16 }, (_,i) => i * Math.PI / 8), preferredAngle = seed.id === 'blanding' || seed.location === 'monument-valley' ? 0 : seed.location === 'navajo-mountain' ? -Math.PI / 2 : seed.location === 'hole-in-rock' ? Math.PI / 2 : seed.location === 'coyote-gulch' || seed.location === 'halls-crossing' || seed.id === 'salina' || seed.text.startsWith('Snow College') ? Math.PI : undefined;
   const preferredAngles = preferredAngle === undefined ? [] : [preferredAngle, preferredAngle - Math.PI / 8, preferredAngle + Math.PI / 8];
-  const angles = [...preferredAngles, ...allAngles.filter(angle => !preferredAngles.some(preferred => Math.abs(angle - preferred) < .001 || Math.abs(Math.abs(angle - preferred) - Math.PI * 2) < .001))], distances = [7,10,14,19,25,33,42,54,68,86,108,134,164,198,235];
+  const angles = [...preferredAngles, ...allAngles.filter(angle => !preferredAngles.some(preferred => Math.abs(angle - preferred) < .001 || Math.abs(Math.abs(angle - preferred) - Math.PI * 2) < .001))], distances = seed.detail?[7,10,14,19,25,33,42,54,68,86,108]:[7,10,14,19,25,33,42,54,68,86,108,134,164,198,235];
   for (const distance of distances) for (const angle of angles) {
     const x = seed.x + Math.cos(angle) * distance, y = seed.y + Math.sin(angle) * distance;
-    if (x < 30 || x > 890 || y < 20 || y > 1080 || (seed.id === 'ogden' && y >= seed.anchorY) || ((seed.id === 'blanding' || seed.location === 'monument-valley') && x <= seed.anchorX + 17) || (seed.location === 'halls-crossing' && x >= seed.anchorX - 17) || (seed.location === 'coyote-gulch' && (x >= seed.anchorX - 17 || Math.abs(y - seed.anchorY) > 8)) || (seed.location === 'navajo-mountain' && (y >= seed.anchorY - 17 || Math.abs(x - seed.anchorX) > 8)) || (seed.location === 'hole-in-rock' && (y <= seed.anchorY + 17 || Math.abs(x - seed.anchorX) > 8))) continue;
-    const candidate = { ...seed, x, y }, box = labelBox(x,y,seed.text), dotConflict = blackDotPositions.some(dot => box.left < dot.x + dot.r + 2 && box.right > dot.x - dot.r - 2 && box.top < dot.y + dot.r + 2 && box.bottom > dot.y - dot.r - 2);
-    if (dotConflict || intersectsRoad(box) || fixedMapLabels.some(other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top) || placedBoxes.some(other => box.left < other.right + 2 && box.right > other.left - 2 && box.top < other.bottom + 2 && box.bottom > other.top - 2)) continue;
-    if (!best || distance < best.score) best = { label: candidate, box, score: distance };
+    if (x < boardBounds.x+25 || x > 890 || y < boardBounds.y+15 || y > 1080 || (seed.id === 'ogden' && y >= seed.anchorY) || ((seed.id === 'blanding' || seed.location === 'monument-valley') && x <= seed.anchorX + 17) || (seed.location === 'halls-crossing' && x >= seed.anchorX - 17) || (seed.location === 'coyote-gulch' && (x >= seed.anchorX - 17 || Math.abs(y - seed.anchorY) > 8)) || (seed.location === 'navajo-mountain' && (y >= seed.anchorY - 17 || Math.abs(x - seed.anchorX) > 8)) || (seed.location === 'hole-in-rock' && (y <= seed.anchorY + 17 || Math.abs(x - seed.anchorX) > 8))) continue;
+    const candidate = { ...seed, x, y }, box = labelBox(x,y,seed.text,seed.detail), dotConflict = blackDotPositions.some(dot => box.left < dot.x + dot.r + 2 && box.right > dot.x - dot.r - 2 && box.top < dot.y + dot.r + 2 && box.bottom > dot.y - dot.r - 2);
+    if (dotConflict || (!seed.detail && intersectsRoad(box)) || fixedMapLabels.some(other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top) || placedBoxes.some(other => box.left < other.right + 2 && box.right > other.left - 2 && box.top < other.bottom + 2 && box.bottom > other.top - 2)) continue;
+    const score=distance+(seed.detail&&intersectsRoad(box)?8:0);
+    if (!best || score < best.score) best = { label: candidate, box, score };
   }
   if (best) { placedMapLabels.push(best.label); placedBoxes.push(best.box); }
+}
+
+// Shared edits remain in storage. Respect a saved destination label when it is
+// near its star and does not collide with a larger marker. Otherwise display the
+// newly collision-aware automatic layout rather than covering a star with text.
+export function resolveMapLabelPosition(label: MapLabel, saved?: {x: number; y: number}, otherSaved?: Record<string,{x:number;y:number}>): {x: number; y: number} {
+  if (!saved) return {x: label.x, y: label.y};
+  if (!label.color) return saved.x>=boardBounds.x+15&&saved.x<=boardBounds.x+boardBounds.width-15&&saved.y>=boardBounds.y+8&&saved.y<=boardBounds.y+boardBounds.height-8?saved:{x:label.x,y:label.y};
+  const box = destinationLabelBox(saved.x,saved.y,label.text);
+  const gap = Math.hypot(Math.max(0,box.left-label.anchorX,label.anchorX-box.right),Math.max(0,box.top-label.anchorY,label.anchorY-box.bottom));
+  const conflicts = displayMarkerSeeds.some(marker => {
+    const dx = Math.max(0,box.left-marker.x,marker.x-box.right);
+    const dy = Math.max(0,box.top-marker.y,marker.y-box.bottom);
+    return Math.hypot(dx,dy) < destinationStarRadius + 1;
+  });
+  const conflictsWithNames = placedMapLabels.some(other => {
+    if (!other.color || other.id === label.id) return false;
+    const fallback = destinationLabelBox(other.x,other.y,other.text);
+    const otherPosition = otherSaved?.[other.id];
+    return overlaps(box,fallback) || !!otherPosition && overlaps(box,destinationLabelBox(otherPosition.x,otherPosition.y,other.text));
+  });
+  const withinBounds=box.left>=boardBounds.x&&box.right<=boardBounds.x+boardBounds.width&&box.top>=boardBounds.y&&box.bottom<=boardBounds.y+boardBounds.height;
+  return withinBounds && !conflicts && !conflictsWithNames && gap <= 26 ? saved : {x: label.x,y: label.y};
 }

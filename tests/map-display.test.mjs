@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const result = await build({
-  stdin: { contents: "export * from './lib/map-display'; export { destinations, destinationHubs, edges, neighbors, homeBases, roadMapSegments, spaces } from './lib/game';", resolveDir: process.cwd() },
+  stdin: { contents: "export * from './lib/map-display'; export {defaultMapSettings} from './lib/map-settings'; export {destinationStarRadius} from './lib/destination-marker'; export { destinations, destinationHubs, edges, neighbors, homeBases, roadMapSegments, spaces } from './lib/game';", resolveDir: process.cwd() },
   bundle: true, platform: 'node', format: 'esm', write: false,
 });
 const map = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`);
@@ -22,7 +22,7 @@ for (const destination of map.destinations) for (const hub of map.destinationHub
   maxGap = Math.max(maxGap, gap);
   if (hub.startsWith('grand-canyon')) { assert.ok(label.x < marker.x); assert.equal(label.y, marker.y); }
   if (hub === 'navajo-mountain' || hub === 'rainbow-bridge') { assert.equal(label.x, marker.x); assert.ok(label.y < marker.y); }
-  if (hub === 'hole-in-rock') { assert.equal(label.x, marker.x); assert.equal(label.y - marker.y, 10); }
+  if (hub === 'hole-in-rock') { assert.equal(label.x, marker.x); assert.equal(label.y - marker.y, 12); }
 }
 const overlaps = [];
 for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
@@ -50,3 +50,24 @@ assert.ok(firstFreeway > 0);
 assert.equal(map.paintedRoadSegments.length, map.roadMapSegments.length);
 assert.ok(map.paintedRoadSegments.slice(firstFreeway).every(segment => segment.road === 'Freeway'));
 assert.equal(map.roadColors.Freeway, '#1769aa');
+
+const markers=[...map.destinationMarkerPositions.values()];
+for(let i=0;i<markers.length;i++) for(let j=i+1;j<markers.length;j++){
+ const a=markers[i],b=markers[j];
+ assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=2*map.destinationStarRadius+1, `${a.hub}/${b.hub}: enlarged stars overlap`);
+}
+const saved=map.defaultMapSettings.labelPositions;
+const resolved=labels.map(label=>({...label,...map.resolveMapLabelPosition(label,saved[label.id],saved)}));
+for(let i=0;i<resolved.length;i++) for(let j=i+1;j<resolved.length;j++){
+ const a=resolved[i],b=resolved[j];
+ assert.ok(Math.abs(a.y-b.y)>=9||Math.abs(a.x-b.x)>=(a.text.length+b.text.length)*2.5/2+6,`${a.location}/${b.location}: saved names overlap`);
+}
+assert.ok(map.blackDotLocationIds.size>=479,'Keep original cone-eligible road spaces and permit new roads');
+console.log('Passed: enlarged stars remain separate; overlapping saved label positions automatically repaired.');
+const towns=map.placedMapLabels.filter(label=>label.detail);
+assert.ok(towns.length>=30,'High zoom shows at least thirty additional named towns');
+for(const id of ['beaver','payson','farmington','kaysville','sandy','draper','lehi','hurricane','myton']){
+  assert.ok(towns.some(label=>label.location===id),id);
+  assert.ok(!map.overviewMapLabelIds.has(id),id);
+}
+console.log(`Passed: ${towns.length} extra high-zoom town names generated.`);
