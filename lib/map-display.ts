@@ -128,23 +128,23 @@ export const destinationMarkerPositions = new Map(displayMarkerSeeds.map(marker 
 // marker rendered by both player and admin maps. Freeways still stack above
 // overlapping local road casings, so I-80 remains blue through the junction.
 type PaintedRoadSegment = RoadMapSegment & { visuallyExaggerated?: boolean };
+// Snap the visual ends to the exact playable marker center. Preserve the
+// routed road shape; only taper the short end offsets needed for continuity.
+export function connectRoadEndpoints(segment: RoadMapSegment,start:{x:number;y:number},end:{x:number;y:number}): RoadMapSegment {
+  const da={x:start.x-segment.points[0].x,y:start.y-segment.points[0].y};
+  const db={x:end.x-segment.points.at(-1)!.x,y:end.y-segment.points.at(-1)!.y};
+  if(Math.hypot(da.x,da.y)<1e-8&&Math.hypot(db.x,db.y)<1e-8)return segment;
+  const cumulative=[0];for(let i=1;i<segment.points.length;i++)cumulative.push(cumulative[i-1]+Math.hypot(segment.points[i].x-segment.points[i-1].x,segment.points[i].y-segment.points[i-1].y));
+  const length=cumulative.at(-1)??0;
+  const startSpan=Math.min(length/2,Math.max(4,Math.hypot(da.x,da.y)*1.5));
+  const endSpan=Math.min(length/2,Math.max(4,Math.hypot(db.x,db.y)*1.5));
+  const points=segment.points.map((p,i)=>{const a=i===0?1:Math.max(0,1-cumulative[i]/(startSpan||1)),b=i===segment.points.length-1?1:Math.max(0,1-(length-cumulative[i])/(endSpan||1));return{x:p.x+a*da.x+b*db.x,y:p.y+a*da.y+b*db.y}});
+  points[0]={x:start.x,y:start.y};points[points.length-1]={x:end.x,y:end.y};
+  return {...segment,points};
+}
 function legibleRoadSegment(segment: RoadMapSegment): PaintedRoadSegment {
   if (segment !== bonnevilleSpur || !bonnevilleJunction) {
-    // When a star is spread away from its geographic anchor for legibility,
-    // extend the connected road to that very same visible marker. Do not
-    // leave an unexplained gap or detached marker.
-    const start=destinationMarkerPositions.get(segment.a),end=destinationMarkerPositions.get(segment.b);
-    const da=start?{x:start.x-segment.points[0].x,y:start.y-segment.points[0].y}:{x:0,y:0};
-    const db=end?{x:end.x-segment.points.at(-1)!.x,y:end.y-segment.points.at(-1)!.y}:{x:0,y:0};
-    if(!start&&!end)return segment;
-    const cumulative=[0];for(let i=1;i<segment.points.length;i++)cumulative.push(cumulative[i-1]+Math.hypot(segment.points[i].x-segment.points[i-1].x,segment.points[i].y-segment.points[i-1].y));
-    const length=cumulative.at(-1)??0;
-    const startSpan=Math.min(length/2,Math.max(4,Math.hypot(da.x,da.y)*1.5));
-    const endSpan=Math.min(length/2,Math.max(4,Math.hypot(db.x,db.y)*1.5));
-    const points=segment.points.map((p,i)=>{const a=i===0?1:Math.max(0,1-cumulative[i]/(startSpan||1)),b=i===segment.points.length-1?1:Math.max(0,1-(length-cumulative[i])/(endSpan||1));return{x:p.x+a*da.x+b*db.x,y:p.y+a*da.y+b*db.y}});
-    if(start)points[0]={x:start.x,y:start.y};
-    if(end)points[points.length-1]={x:end.x,y:end.y};
-    return {...segment,points};
+    return connectRoadEndpoints(segment,destinationMarkerPositions.get(segment.a)??spaces[segment.a],destinationMarkerPositions.get(segment.b)??spaces[segment.b]);
   }
   const marker = destinationMarkerPositions.get(bonnevilleDestination);
   const anchor = spaces[bonnevilleDestination];

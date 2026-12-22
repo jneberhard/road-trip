@@ -4,7 +4,7 @@ import {useMemo} from 'react';
 import cards from '../lib/cards.json';
 import us89Reference from '../lib/slc-us89-reference.json';
 import {colors,displayJunctionIds,destinations,destinationHubs,homeBases,interstateRouteMarkers,mappedLakes,projectRoadPoint,roadMapSegments,spaces,type Edge,type Game,type Road} from '../lib/game';
-import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadDotRadius,roadDotColor} from '../lib/map-display';
+import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadDotRadius,roadDotColor,connectRoadEndpoints} from '../lib/map-display';
 import {saltLakeDetailArea,saltLakeRegionalBounds,saltLakeRegionalIds,saltLakeRegionalLabels,saltLakeRegionalPoint,saltLakeRegionalViewBox,saltLakePortalContainsLocation} from '../lib/slc-detail';
 import {DestinationStar,destinationStarColorForType} from './destination-star';
 import {RoadRouteMarkerLayer} from './road-route-marker-layer';
@@ -27,7 +27,7 @@ const nearbyRoads=roadMapSegments.filter(segment=>{
   const points=segment.points,left=Math.min(...points.map(p=>p.x)),right=Math.max(...points.map(p=>p.x)),top=Math.min(...points.map(p=>p.y)),bottom=Math.max(...points.map(p=>p.y));
   return right>=region.x&&left<=region.x+region.width&&bottom>=region.y&&top<=region.y+region.height;
 });
-const regionalRoads=[...nearbyRoads.filter(segment=>segment.road!=='Freeway'),...nearbyRoads.filter(segment=>segment.road==='Freeway')];
+export const regionalRoads=(['County road','State road','Highway','Freeway'] as Road[]).flatMap(road=>nearbyRoads.filter(segment=>segment.road===road)).map(segment=>connectRoadEndpoints(segment,saltLakeRegionalIds.has(segment.a)?saltLakeRegionalPoint(segment.a):spaces[segment.a],saltLakeRegionalIds.has(segment.b)?saltLakeRegionalPoint(segment.b):spaces[segment.b]));
 const widths:Record<Road,number>={Freeway:1.3,Highway:1.05,'State road':.85,'County road':.65};
 const us89Paths=us89Reference.paths.map(path=>path.map(point=>projectRoadPoint(point as [number,number])));
 const us89Label=projectRoadPoint([-111.894,40.69]);
@@ -100,11 +100,11 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       <text x={region.x+2} y={region.y+region.height-1.3} fontSize="1.55" fontWeight="650" fill="#805b43">Dashed US-89 = reference, not a playable road</text>
     </g>
     <g aria-label="Real road centerlines">
+      <g data-road-casings="true" pointerEvents="none">{regionalRoads.map((segment,i)=><polyline key={i} data-road-casing="true" points={segment.points.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#fffdf6" strokeWidth={widths[segment.road]+.6} strokeLinejoin="round" strokeLinecap="round"/>)}</g>
       {regionalRoads.map((segment,i)=>{
         const points=segment.points.map(p=>`${p.x},${p.y}`).join(' '),width=widths[segment.road];
         return <g key={`${segment.a}-${segment.b}-${i}`} data-regional-road={segment.road} data-road-from={segment.a} data-road-to={segment.b} pointerEvents="none">
-          <polyline points={points} fill="none" stroke="#fffdf6" strokeWidth={width+.6} strokeLinejoin="round" strokeLinecap="round"/>
-          <polyline points={points} fill="none" stroke={roadColors[segment.road]} strokeWidth={width} strokeLinejoin="round" strokeLinecap="round"/>
+          <polyline data-road-centerline="true" data-road-from={segment.a} data-road-to={segment.b} points={points} fill="none" stroke={roadColors[segment.road]} strokeWidth={width} strokeLinejoin="round" strokeLinecap="round"/>
         </g>;
       })}
       {interstateRouteMarkers.filter(m=>m.route!=='15'&&m.route!=='215'&&saltLakeRegionalIds.has(m.a)&&saltLakeRegionalIds.has(m.b)).map((m,i)=>{
