@@ -2,5 +2,5 @@
 export const destinationStarRadius = 8;
 export const destinationStarColor = '#7737b6';
 
-export const educationDestinationStarColor = '#2478cc';
+export const educationDestinationStarColor = '#ffd529';
 export const destinationStarColorForType = (type?:string) => type==='education'?educationDestinationStarColor:destinationStarColor;

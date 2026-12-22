@@ -19,7 +19,7 @@ export function DestinationStar({x, y, highlight, home = false, type}: {
   return <g transform={`translate(${x},${y})`} pointerEvents="none">
     {highlight && <circle r={destinationStarRadius+1.2} fill="#fffef5" stroke={highlight} strokeWidth="1.5"/>}
     <polygon data-destination-star="true" points={starPoints} fill={destinationStarColorForType(type)}
-      stroke={home ? '#713e27' : '#fffef5'} strokeWidth={home ? .9 : .6} strokeLinejoin="round"/>
+      stroke={type === 'education' ? '#76550a' : home ? '#713e27' : '#fffef5'} strokeWidth={home ? .9 : .6} strokeLinejoin="round"/>
   </g>;
 }
 

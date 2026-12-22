@@ -171,6 +171,6 @@ Requested individual diamonds render as ordinary round travel dots.
 
 The nearby Ephraim stop is consolidated into Snow College's destination
 star, retaining all four road approaches and saved-game recovery.
-Educational destination cards (73–80) use blue stars in both maps;
+Educational destination cards (73–80) use yellow stars in both maps;
 other destinations stay purple. Star colors change appearance only,
 not the normal one-space movement or destination trivia rules.
