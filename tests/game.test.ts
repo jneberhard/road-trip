@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {
-  allowed, answer, botTurn, chooseDestination, createGame, destinations, homeBases, move, neighbors,
+  allowed, answer, botTurn, chooseDestination, createGame, destinations, destinationHubs, homeBases, move, neighbors,
   roadChangeOptions, roll, spaces,
 } from '../lib/game.ts';
 
@@ -34,6 +34,36 @@ assert.deepEqual(p.visited,[destination.id]);
 const returnStart=neighbors(p.homeBase)[0];
 p.pos=returnStart.to;p.road=returnStart.road;g.phase='roll';roll(g,6);move(g,p.homeBase);
 assert.equal(g.phase,'won');assert.throws(()=>move(g,returnStart.to));
+
+// A destination marker is a board space, not a special movement cost.
+let passThroughChecks=0;
+for (const stop of destinations) for (const hub of destinationHubs(stop)) {
+  const incoming=neighbors(hub)[0];
+  assert.ok(incoming, hub);
+  for (const assigned of [false,true]) {
+    const trip=createGame(1,0),driver=trip.players[0];
+    driver.pos=incoming.to; driver.road=incoming.road;
+    driver.cards=[assigned?stop.id:destinations.find(other=>!destinationHubs(other).includes(hub))!.id];
+    driver.visited=[]; trip.phase='roll';
+    roll(trip,4);
+    assert.ok(allowed(trip).some(edge=>edge.to===hub),hub);
+    move(trip,hub);
+    assert.equal(driver.pos,hub);
+    assert.equal(trip.left,3,`${hub}: entering the star costs one movement point`);
+    if(assigned){
+      assert.equal(trip.phase,'destination-choice');
+      chooseDestination(trip,false);
+    }
+    assert.equal(trip.phase,'move');
+    const outward=neighbors(hub).find(edge=>edge.to!==incoming.to&&edge.road===incoming.road)??incoming;
+    assert.ok(allowed(trip).some(edge=>edge.to===outward.to),hub);
+    move(trip,outward.to);
+    assert.equal(driver.pos,outward.to);
+    assert.equal(trip.left,2,`${hub}: leaving costs one point; no extra destination cost`);
+    passThroughChecks++;
+  }
+}
+console.log(`Passed: ${passThroughChecks} assigned/unassigned destination entry and pass-through checks.`);
 
 // Full games exercise the same road-change rules with actual moves and cards.
 let seed=19026;

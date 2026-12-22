@@ -13,7 +13,7 @@ for (const destination of map.destinations) for (const hub of map.destinationHub
   const matches = labels.filter(label => label.id === `destination-${destination.id}-${hub}`);
   assert.equal(matches.length, 1, `${hub}: exactly one label`);
   const label = matches[0], marker = map.destinationMarkerPositions.get(hub);
-  assert.equal(label.color, expectedColors[destination.type], `${hub}: marker color`);
+  assert.equal(label.color, expectedColors[destination.type], `${hub}: label category color`);
   assert.equal(label.anchorX, marker.x);
   assert.equal(label.anchorY, marker.y);
   const halfWidth = Math.max(12, label.text.length * 2.5 + 4) / 2;
@@ -30,7 +30,7 @@ for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j
   if (Math.abs(a.y - b.y) < 9 && Math.abs(a.x - b.x) < (a.text.length + b.text.length) * 2.5 / 2 + 6) overlaps.push(`${a.text} / ${b.text}`);
 }
 assert.deepEqual(overlaps, [], 'Destination labels must not overlap');
-console.log(`Passed: all ${labels.length} destination labels present, matching marker colors, nearby (maximum text-edge gap ${maxGap.toFixed(1)}), and non-overlapping; requested placements preserved.`);
+console.log(`Passed: all ${labels.length} destination labels present, matching category label colors, nearby (maximum text-edge gap ${maxGap.toFixed(1)}), and non-overlapping; requested placements preserved.`);
 
 // Destination cards must not send players to an island in the game graph.
 const reachable = new Set([map.homeBases[0]]);
