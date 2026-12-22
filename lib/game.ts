@@ -1943,7 +1943,77 @@ repairRetire(retiredGreenRiver,[greenRiverSR24,auditSwellExit,'salina-green-rive
 const singleSR95='sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--2';
 mergeDuplicateJunction(singleSR95,'sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--1');
 mergeDuplicateJunction(singleSR95,'natural-bridges-rainbow-bridge-1');
-spaces[singleSR95].name='SR-95 / SR-275 · Natural Bridges and south road turnoffs';
+// Put the retained numbered marker at the true SR-275/north-access fork,
+// not the nearby southern SR-261 turnoff. Every road starts at its center.
+const retainedSouthExit=repairSegment(singleSR95,'natural-bridges-rainbow-bridge-2','County road');
+const retainedSouthPath=repairOriented(retainedSouthExit,singleSR95);
+for(const segment of roadMapSegments.filter(r=>r.a===singleSR95||r.b===singleSR95))slcRemoveSegment(segment);
+slcMakeNode(singleSR95,'SR-95 / SR-275 · Natural Bridges, Dark Canyon and Bears Ears turnoff',projectRoadPoint(sr95Shared.junction as LonLat));
+const forkToSouthPath=projectPath(sr95Shared.forkToSouth as LonLat[]);
+slcAddSegment(sr95Near,singleSR95,'State road',projectPath(sr95Shared.hallsToFork as LonLat[]),10);
+slcAddSegment(singleSR95,sr95MidA,'State road',[...forkToSouthPath,...sr95A.slice(1)],17);
+slcAddSegment(singleSR95,'natural-bridges','State road',projectPath(sr95Shared.naturalBridges as LonLat[]),8);
+slcAddSegment(singleSR95,sr95Bear1,'County road',bearPrefix,bearAccess.estimatedMinutes??18);
+slcAddSegment(singleSR95,'dark-canyon','County road',projectPath(sr95Shared.darkCanyon as LonLat[]),16);
+slcAddSegment(singleSR95,'natural-bridges-rainbow-bridge-2','State road',[...forkToSouthPath,...retainedSouthPath.slice(1)],(retainedSouthExit.estimatedMinutes??20)+3);
+
+// Move #319 to the western Valley of the Gods access on SR-261. The
+// old route from US-163 to the star retraced SR-261 without a playable
+// intersection. Share the actual mainline and branch to the destination.
+const valleyTurn='natural-bridges-rainbow-bridge-3',valleyNorth='natural-bridges-rainbow-bridge-2',valleySouth='natural-bridges-rainbow-bridge-4';
+const valleyRoad=goosenecksAccess.valley as LonLat[];
+// Verified western entrance: the road bends east from SR-261 here.
+const valleyEntrance=valleyRoad[12],valleyPoint=projectRoadPoint(valleyEntrance);
+const northSouth=repairJoined(valleyNorth,valleyTurn,valleySouth,'County road');
+const [valleyUp,valleyDown]=splitAtPoint(northSouth.points,valleyPoint);
+const southOfValley=repairSegment(valleySouth,'natural-bridges-rainbow-bridge-5','County road');
+const [southToUS163]=splitAtPoint(repairOriented(southOfValley,valleySouth),spaces[gooseTurn]);
+const parallelUS163=['natural-bridges-rainbow-bridge-5','natural-bridges-rainbow-bridge-6'];
+for(const segment of roadMapSegments.filter(r=>r.a===valleyTurn||r.b===valleyTurn||parallelUS163.includes(r.a)||parallelUS163.includes(r.b)||edgeKey(r.a,r.b)===edgeKey(gooseTurn,'valley-of-the-gods')))slcRemoveSegment(segment);
+slcMakeNode(valleyTurn,'SR-261 · Valley of the Gods west entrance',valleyPoint);
+const valleyMinutes=northSouth.minutes*segmentLength(valleyUp)/(segmentLength(valleyUp)+segmentLength(valleyDown));
+slcAddSegment(valleyNorth,valleyTurn,'State road',valleyUp,valleyMinutes);
+slcAddSegment(valleyTurn,valleySouth,'State road',valleyDown,northSouth.minutes-valleyMinutes);
+slcAddSegment(valleySouth,gooseTurn,'State road',southToUS163,4);
+slcAddSegment(valleyTurn,'valley-of-the-gods','County road',projectPath(valleyRoad.slice(12)),12);
+repairRetire(parallelUS163,['bluff-navajo-mountain-4','bluff-navajo-mountain-5',gooseTurn]);
+
+// #135 overlapped the Blanding–Bluff US-191 corridor used by SR-95
+// and Hovenweep. Use the actual junctions and one shared red mainline.
+const bluffOldDot='blanding-bluff-1',blandingSouthMid='blanding-hovenweep-1';
+const hovenweepTurn='us191-junction-blanding-hovenweep-1--blanding-hovenweep-2--1';
+const blandingSouth=repairJoined('blanding',bluffOldDot,'bluff','Highway');
+const [blandingTo95,blandingAfter95]=splitAtPoint(blandingSouth.points,spaces[blandingJunction]);
+const [blandingToMid,blandingAfterMid]=splitAtPoint(blandingAfter95,spaces[blandingSouthMid]);
+const [blandingToHovenweep,blandingToBluff]=splitAtPoint(blandingAfterMid,spaces[hovenweepTurn]);
+for(const [a,b] of [['blanding',blandingJunction],['blanding',blandingSouthMid],[blandingSouthMid,hovenweepTurn]])slcRemoveSegment(repairSegment(a,b,'Highway'));
+const blandingLengths=[blandingTo95,blandingToMid,blandingToHovenweep,blandingToBluff],blandingLength=blandingLengths.reduce((n,path)=>n+segmentLength(path),0);
+const blandingIds=['blanding',blandingJunction,blandingSouthMid,hovenweepTurn,'bluff'];
+for(let i=0;i<blandingLengths.length;i++)slcAddSegment(blandingIds[i],blandingIds[i+1],'Highway',blandingLengths[i],blandingSouth.minutes*segmentLength(blandingLengths[i])/blandingLength);
+repairRetire([bluffOldDot],[blandingJunction,blandingSouthMid,hovenweepTurn,'bluff']);
+
+// #137 is the US-191 / US-160 junction at Mexican Water. The original
+// routes from Bluff and Four Corners duplicated the red highway to Kayenta.
+const mexicanWater='bluff-kayenta-2',mexicanWaterPoint=projectRoadPoint([-109.574586,36.930458]);
+const mexicanMain=repairJoined('bluff-kayenta-1',mexicanWater,'bluff-kayenta-3','Highway');
+const [mexicanNorth,mexicanWest]=splitAtPoint(mexicanMain.points,mexicanWaterPoint);
+const mexicanEast=repairJoined('four-corners-kayenta-1','four-corners-kayenta-2','four-corners-kayenta-3','Highway');
+const [mexicanEastPath]=splitAtPoint(mexicanEast.points,mexicanWaterPoint);
+for(const [a,b] of [['four-corners-kayenta-3','four-corners-kayenta-4'],['four-corners-kayenta-4','kayenta']])slcRemoveSegment(repairSegment(a,b,'Highway'));
+slcMakeNode(mexicanWater,'US-191 / US-160 · Mexican Water junction',mexicanWaterPoint);
+const mexicanNorthMinutes=mexicanMain.minutes*segmentLength(mexicanNorth)/(segmentLength(mexicanNorth)+segmentLength(mexicanWest));
+slcAddSegment('bluff-kayenta-1',mexicanWater,'Highway',mexicanNorth,mexicanNorthMinutes);
+slcAddSegment(mexicanWater,'bluff-kayenta-3','Highway',mexicanWest,mexicanMain.minutes-mexicanNorthMinutes);
+slcAddSegment('four-corners-kayenta-1',mexicanWater,'Highway',mexicanEastPath,mexicanEast.minutes*segmentLength(mexicanEastPath)/segmentLength(mexicanEast.points));
+repairRetire(['four-corners-kayenta-2','four-corners-kayenta-3','four-corners-kayenta-4'],[mexicanWater,'bluff-kayenta-3','bluff-kayenta-4']);
+
+// #322 was on a redundant US-163 approach before Kayenta. Take the
+// existing highway through the actual US-160/US-163 junction instead.
+const kayentaExtra='natural-bridges-rainbow-bridge-9',kayentaWest='natural-bridges-rainbow-bridge-10';
+const kayentaDuplicateApproach=repairJoined(navajoTurn,kayentaExtra,kayentaWest);
+const [,kayentaWestPath]=splitAtPoint(kayentaDuplicateApproach.points,spaces.kayenta);
+slcAddSegment('kayenta',kayentaWest,'Highway',kayentaWestPath,kayentaDuplicateApproach.minutes*segmentLength(kayentaWestPath)/segmentLength(kayentaDuplicateApproach.points));
+repairRetire([kayentaExtra],[navajoTurn,'kayenta',kayentaWest]);
 // The official SR-211 turnoff is the same junction as the older #617
 // overlay. Keep its audited geographic anchor, display number 617.
 mergeDuplicateJunction('junction-us191-sr211','us191-junction-blanding-newspaper-rock-3--blanding-newspaper-rock-4--1');

@@ -5,11 +5,11 @@ import {spaces,neighbors,roadMapSegments,createGame,hydrateGame} from '../lib/ga
 import {blackDotLocationIds,destinationMarkerPositions,paintedRoadSegments,numberedBlackDots,roadDotRadius,roadDotColor} from '../lib/map-display';
 import {destinationStarRadius} from '../lib/destination-marker';
 assert.equal(roadDotRadius,1.45);assert.equal(roadDotColor,'#17221c');assert.equal(destinationStarRadius,7.2);
-const h=roadDotPreviewAt('fillmore',100,200,800,600)!;
-assert.equal(h.heading,'Home base');
+assert.equal(roadDotPreviewAt('fillmore',100,200,800,600),null);
 const dot=roadDotPreviewAt('milford-baker-6',100,200,800,600)!;
-assert.equal(dot.heading,'Dot #209');assert.equal(h.x,dot.x);assert.equal(h.y,dot.y);
-for(const p of [h,dot])assert.match(renderToStaticMarkup(<RoadDotHoverCard preview={p}/>),/role="tooltip" class="road-dot-hover-card"/);
+assert.equal(dot.heading,'Dot #209');
+const tooltip=renderToStaticMarkup(<RoadDotHoverCard preview={dot}/>);
+assert.match(tooltip,/role="tooltip" class="road-dot-hover-card"/);assert.match(tooltip,/<strong>Dot #209<\/strong><\/aside>/);
 const route=(ids:string[],road:string)=>{for(let i=1;i<ids.length;i++)assert.ok(neighbors(ids[i-1]).some(e=>e.to===ids[i]&&e.road===road),ids.slice(i-1,i+1).join(' -> '))};
 route(['tooele-dugway-1','junction-sr73-faust','camp-floyd','spanish-fork-camp-floyd-4','spanish-fork-camp-floyd-3','interstate-access-spanish-fork-camp-floyd-2--spanish-fork-camp-floyd-3--1'],'State road');
 route(['beaver-fillmore-2','meadow-lava-tubes','fillmore'],'Freeway');
