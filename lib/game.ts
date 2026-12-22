@@ -1,3 +1,5 @@
+import moabShared from './moab-shared-corridor.json';
+import sr95Shared from './sr95-shared-corridor.json';
 import ogdenCorridor from './ogden-corridor.json';
 import goosenecksAccess from './goosenecks-us163.json';
 import greatBasinAccess from './great-basin-access.json';
@@ -1815,6 +1817,87 @@ const loganHubIndex=hubs.findIndex(([id])=>id==='logan');hubs[loganHubIndex]=['l
 slcAddSegment('ogden-logan-2','logan','Highway',loganWestRoad,(loganApproach.estimatedMinutes??19)-loganTailMinutes);
 for(const {s,to,points} of loganOutgoing)slcAddSegment('logan',to,s.road,[...loganTownRoad,...points.slice(1)],(s.estimatedMinutes??0)+loganTailMinutes);
 
+// Blanding's home base and Edge of the Cedars are a single starred
+// playable space. Keep the stable home-base ID and the SR-95/US-191 dot.
+const blandingJunction='us191-junction-natural-bridges-blanding-2--blanding--1';
+const blandingPark='edge-of-cedars',blandingDuplicate='monticello-bears-ears-2',monticelloMid='monticello-bears-ears-1';
+const blandingMain=repairSegment('monticello','blanding','Highway');
+const [monticelloNorth,monticelloSouth]=splitAtPoint(repairOriented(blandingMain,'monticello'),spaces[monticelloMid]);
+const monticelloMinutes=(blandingMain.estimatedMinutes??25)*segmentLength(monticelloNorth)/(segmentLength(monticelloNorth)+segmentLength(monticelloSouth));
+slcRemoveSegment(blandingMain);
+slcRemoveSegment(repairSegment('monticello',monticelloMid,'Highway'));
+for(const s of roadMapSegments.filter(s=>s.a===blandingDuplicate||s.b===blandingDuplicate||s.a===blandingPark||s.b===blandingPark))slcRemoveSegment(s);
+const blandingPoint={x:spaces[blandingPark].x,y:spaces[blandingPark].y};
+slcMakeNode('blanding','Blanding',blandingPoint);
+const blandingHubIndex=hubs.findIndex(([id])=>id==='blanding');hubs[blandingHubIndex]=['blanding','Blanding',blandingPoint.x,blandingPoint.y];
+slcAddSegment('monticello',monticelloMid,'Highway',monticelloNorth,monticelloMinutes);
+slcAddSegment(monticelloMid,'blanding','Highway',monticelloSouth,(blandingMain.estimatedMinutes??25)-monticelloMinutes);
+repairRetire([blandingPark,blandingDuplicate],['blanding']);
+// One SR-95 mainline. Natural Bridges is a real SR-275 spur, with the
+// close Bears Ears/Dark Canyon turnoffs bundled into one game junction.
+const sr95Fork='sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--1';
+const sr95SouthFork='sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--2';
+const sr95MidA='natural-bridges-blanding-1',sr95MidB='natural-bridges-blanding-2';
+const sr95Near='junction-sr95-sr276-halls-crossing',sr95Bear1='monticello-bears-ears-7';
+const sr95Old=['monticello-bears-ears-3','monticello-bears-ears-4','monticello-bears-ears-5','monticello-bears-ears-6','blanding-dark-canyon-1','blanding-dark-canyon-2','blanding-dark-canyon-3','blanding-dark-canyon-4'];
+const sr95Pairs=[[sr95Near,'natural-bridges'],['natural-bridges',sr95MidA],[sr95MidA,sr95MidB],[sr95MidB,blandingJunction],['natural-bridges',sr95Fork],[sr95Fork,sr95SouthFork],[sr95SouthFork,'natural-bridges-rainbow-bridge-1']];
+const southAccess=repairSegment(sr95SouthFork,'natural-bridges-rainbow-bridge-1','County road');
+const bearAccess=repairSegment('monticello-bears-ears-6',sr95Bear1,'County road');
+const [sr95A,sr95Remainder]=splitAtPoint(projectPath(sr95Shared.southToBlanding as LonLat[]),spaces[sr95MidA]);
+const [sr95B,sr95C]=splitAtPoint(sr95Remainder,spaces[sr95MidB]);
+const [bearPrefix]=splitAtPoint(projectPath(sr95Shared.bearsEars as LonLat[]),spaces[sr95Bear1]);
+for(const s of roadMapSegments.filter(s=>sr95Old.includes(s.a)||sr95Old.includes(s.b)||sr95Pairs.some(([a,b])=>edgeKey(a,b)===edgeKey(s.a,s.b))))slcRemoveSegment(s);
+slcMakeNode(sr95Fork,'SR-95 / SR-275 · Natural Bridges, Bears Ears and Dark Canyon turnoff',projectRoadPoint(sr95Shared.junction as LonLat));
+slcMakeNode(sr95SouthFork,'SR-95 · South road turnoff',projectRoadPoint(sr95Shared.southJunction as LonLat));
+slcMakeNode(sr95MidA,'SR-95 · Blanding–Natural Bridges',sr95A.at(-1)!);
+slcMakeNode(sr95MidB,'SR-95 · Blanding–Natural Bridges',sr95B.at(-1)!);
+slcAddSegment(sr95Near,sr95Fork,'State road',projectPath(sr95Shared.hallsToFork as LonLat[]),10);
+slcAddSegment(sr95Fork,sr95SouthFork,'State road',projectPath(sr95Shared.forkToSouth as LonLat[]),3);
+slcAddSegment(sr95SouthFork,sr95MidA,'State road',sr95A,14);
+slcAddSegment(sr95MidA,sr95MidB,'State road',sr95B,19);
+slcAddSegment(sr95MidB,blandingJunction,'State road',sr95C,13);
+slcAddSegment(sr95Fork,'natural-bridges','State road',projectPath(sr95Shared.naturalBridges as LonLat[]),8);
+slcAddSegment(sr95Fork,sr95Bear1,'County road',bearPrefix,bearAccess.estimatedMinutes??18);
+slcAddSegment(sr95Fork,'dark-canyon','County road',projectPath(sr95Shared.darkCanyon as LonLat[]),16);
+slcAddSegment(sr95SouthFork,'natural-bridges-rainbow-bridge-1','County road',repairOriented(southAccess,sr95SouthFork),southAccess.estimatedMinutes??6);
+repairRetire(sr95Old,[blandingJunction,sr95MidA,sr95MidB,sr95Fork,sr95SouthFork,'dark-canyon',sr95Bear1]);
+// Two almost coincident Bluff street nodes share one city location; the
+// separately located US-191/US-163 split farther west stays a true junction.
+const oldBluffDot='us191-junction-bluff--bluff-monument-valley-1--1';
+const bluffRoute=repairJoined('bluff',oldBluffDot,'us191-junction-bluff--bluff-monument-valley-1--2','Highway');
+slcAddSegment('bluff','us191-junction-bluff--bluff-monument-valley-1--2','Highway',bluffRoute.points,bluffRoute.minutes);
+repairRetire([oldBluffDot],['bluff']);
+
+// US-191 north of Moab has one route through the Arches (#613) and
+// SR-313 (#616) turnoffs, not three parallel destination approaches.
+const archesTurn='us191-junction-moab--moab-arches-1--1';
+const canyonTurn='us191-junction-moab-dead-horse-point-1--moab-dead-horse-point-2--1';
+const moabMain=repairSegment('moab','junction-crescent-moab-1','Highway');
+const moabLine=repairOriented(moabMain,'moab');
+const [moabArchesRoad,moabAfterArches]=splitAtPoint(moabLine,spaces[archesTurn]);
+const [moabCanyonRoad,moabCrescentRoad]=splitAtPoint(moabAfterArches,spaces[canyonTurn]);
+const archesApproach=repairJoined(archesTurn,'moab-arches-1','arches','State road');
+const canyonMid='moab-canyonlands-2',deadHorseFork='moab-dead-horse-point-2';
+const sr313Line=projectPath(moabShared.sr313Main as LonLat[]);
+const [sr313West,sr313South]=splitAtPoint(sr313Line,spaces[canyonMid]);
+const moabOld=['moab-arches-1','moab-canyonlands-1','moab-dead-horse-point-1'];
+const moabPairs=[['moab',archesTurn],[canyonMid,'canyonlands'],[deadHorseFork,'dead-horse-point'],[deadHorseFork,canyonTurn]];
+slcRemoveSegment(moabMain);
+for(const s of roadMapSegments.filter(s=>moabOld.includes(s.a)||moabOld.includes(s.b)||moabPairs.some(([a,b])=>edgeKey(a,b)===edgeKey(s.a,s.b))))slcRemoveSegment(s);
+slcMakeNode(archesTurn,'US-191 · Arches National Park turnoff',moabArchesRoad.at(-1)!);
+slcMakeNode(canyonTurn,'US-191 / SR-313 · Canyonlands and Dead Horse Point turnoff',moabCanyonRoad.at(-1)!);
+slcMakeNode(canyonMid,'SR-313 · Island in the Sky–Dead Horse Point',sr313West.at(-1)!);
+slcMakeNode(deadHorseFork,'SR-313 · Canyonlands / Dead Horse Point split',projectRoadPoint(moabShared.fork as LonLat));
+const moabLen=segmentLength(moabArchesRoad)+segmentLength(moabCanyonRoad)+segmentLength(moabCrescentRoad);
+for(const [a,b,path] of [['moab',archesTurn,moabArchesRoad],[archesTurn,canyonTurn,moabCanyonRoad],[canyonTurn,'junction-crescent-moab-1',moabCrescentRoad]] as [string,string,MapPoint[]][])slcAddSegment(a,b,'Highway',path,(moabMain.estimatedMinutes??21)*segmentLength(path)/moabLen);
+slcAddSegment(archesTurn,'arches','State road',archesApproach.points,archesApproach.minutes);
+slcAddSegment(canyonTurn,canyonMid,'State road',sr313West,16);
+slcAddSegment(canyonMid,deadHorseFork,'State road',sr313South,12);
+slcAddSegment(deadHorseFork,'canyonlands','County road',projectPath(moabShared.canyonlands as LonLat[]),16);
+slcAddSegment(deadHorseFork,'dead-horse-point','State road',projectPath(moabShared.deadHorse as LonLat[]),14);
+repairRetire(['moab-arches-1'],[archesTurn]);
+repairRetire(['moab-canyonlands-1','moab-dead-horse-point-1'],[canyonTurn]);
+
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1891,7 +1974,7 @@ export const destinationLocations=[
  'grand-canyon','natural-bridges','bears-ears','grand-staircase','cedar-breaks','hole-in-rock','flaming-gorge','monument-valley','newspaper-rock','topaz-mountain',
  'the-wave','zion','snow-canyon','mountain-meadows','coyote-gulch','dark-canyon','valley-of-the-gods','navajo-mountain','fort-kanab','coral-pink-sand-dunes',
  'dinosaur-nm','rainbow-bridge','hovenweep','goosenecks','san-rafael-swell','wilberg-mine','four-corners','glen-canyon-dam','goblin-valley','dead-horse-point',
- 'edge-of-cedars','fremont-indian','usu','uofu','weber-state','uvu','byu','snow-college','suu','utah-tech',
+ 'blanding','fremont-indian','usu','uofu','weber-state','uvu','byu','snow-college','suu','utah-tech',
 ] as const;
 export const destinations=cards.map(card=>({id:card.id,hub:destinationLocations[card.id-1],alternateHubs:card.id===41?['grand-canyon-south-rim']:[],type:card.id<=32?'easy' as StopType:card.id<=72?'hard' as StopType:'education' as StopType}));
 export function destinationHubs(destination:number|typeof destinations[number]){const selected=typeof destination==='number'?destinations.find(item=>item.id===destination):destination;return selected?[selected.hub,...selected.alternateHubs]:[]}
