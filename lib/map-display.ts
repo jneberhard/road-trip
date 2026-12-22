@@ -144,7 +144,7 @@ export function connectRoadEndpoints(segment: RoadMapSegment,start:{x:number;y:n
 }
 function legibleRoadSegment(segment: RoadMapSegment): PaintedRoadSegment {
   if (segment !== bonnevilleSpur || !bonnevilleJunction) {
-    return connectRoadEndpoints(segment,destinationMarkerPositions.get(segment.a)??spaces[segment.a],destinationMarkerPositions.get(segment.b)??spaces[segment.b]);
+    return connectRoadEndpoints(segment,destinationMarkerPositions.get(segment.a)??roadDotPosition(segment.a),destinationMarkerPositions.get(segment.b)??roadDotPosition(segment.b));
   }
   const marker = destinationMarkerPositions.get(bonnevilleDestination);
   const anchor = spaces[bonnevilleDestination];
@@ -154,20 +154,15 @@ function legibleRoadSegment(segment: RoadMapSegment): PaintedRoadSegment {
     x: point.x + (marker.x - anchor.x) * Math.max(0, Math.min(1, (point.y - bonnevilleJunction.y) / (anchor.y - bonnevilleJunction.y))),
     y: bonnevilleJunction.y + (point.y - bonnevilleJunction.y) * scaleY,
   }));
-  points[0] = {x: bonnevilleJunction.x, y: bonnevilleJunction.y};
+  points[0] = roadDotPosition(bonnevilleSpur!.a);
   points[points.length - 1] = {x: marker.x, y: marker.y};
   return {...segment, points, visuallyExaggerated: true};
 }
-export const paintedRoadSegments: PaintedRoadSegment[] = [
-  ...roadMapSegments.filter(segment => segment.road === 'County road').map(legibleRoadSegment),
-  ...roadMapSegments.filter(segment => segment.road === 'State road').map(legibleRoadSegment),
-  ...roadMapSegments.filter(segment => segment.road === 'Highway').map(legibleRoadSegment),
-  ...roadMapSegments.filter(segment => segment.road === 'Freeway').map(legibleRoadSegment),
-];
+
 
 const overlapsDestination = (x: number, y: number, dotRadius: number) => destinationMarkerSeeds.some(marker => { const position = marker; return Math.hypot(x - position.x, y - position.y) < dotRadius + 2 + .4; });
 export const hiddenHubDots = new Set(hubs.filter(([id,,x,y]) => { return !boardJunctionIds.has(id) && !destinationHubIds.has(id) && overlapsDestination(x, y, 1.2); }).map(([id]) => id));
-const blackDotPositions: { x: number; y: number; r: number }[] = [];
+const blackDotPositions: { x: number; y: number; r: number; id?:string }[] = [];
 const visibleBlackDotPositions: { x: number; y: number; r: number }[] = [];
 const manuallyRemovedBlackDotIds = new Set(['hub:layton','space:salina-meadow-lava-tubes-5','space:page-monument-valley-1','space:page-monument-valley-4','space:kanab-the-wave-1','space:bluff-goosenecks-1','space:bluff-monument-valley-3','space:torrey-hanksville-1','space:price-scofield-1','space:duchesne-roosevelt-1','space:myton-duchesne-2','space:four-corners-kayenta-2']);
 export const hiddenBlackDots = new Set<string>(manuallyRemovedBlackDotIds);
@@ -182,7 +177,7 @@ function registerBlackDot(id: string, x: number, y: number, r: number, name: str
   const location=id.slice(id.indexOf(':')+1);
   if (!boardJunctionIds.has(location)&&(overlapsDestination(x, y, visibleRadius) || visibleBlackDotPositions.some(dot => Math.hypot(x - dot.x, y - dot.y) < visibleRadius + dot.r + minimumVisibleDotGap))) { hiddenBlackDots.add(id); return; }
   visibleBlackDotPositions.push({ x, y, r: visibleRadius });
-  blackDotPositions.push({ x, y, r });
+  blackDotPositions.push({ x, y, r, id:location });
   numberedBlackDots.set(id, { number: blackDotNumberById.get(id) ?? nextBlackDotNumber++, name });
 }
 for (const marker of displayMarkerSeeds) { blackDotPositions.push({ x: marker.x, y: marker.y, r: destinationStarRadius }); }
@@ -197,6 +192,40 @@ const idahoDotOrder=(id:string)=>id==='i84-idaho-map-edge'?Infinity:Number(id.sp
 for(const space of Object.values(spaces).filter(space=>isNewIdahoExtensionDot(space.id)).sort((a,b)=>idahoDotOrder(a.id)-idahoDotOrder(b.id))) registerBlackDot('space:'+space.id,space.x,space.y,2.05,space.name);
 export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id => id.slice(id.indexOf(':') + 1)));
 
+// One distinct rendered circle per numbered location. True neighboring
+// intersections remain separate game spaces, but at this board scale a
+// sub-pixel separation is not readable. Spread only the still-crowded
+// circles by a tiny amount and use the same display point for their roads,
+// hit targets, map labels and player markers on both maps.
+export const roadDotMinimumDisplayGap=3.8;
+const dotDisplayIds=[...new Set([...blackDotLocationIds,...homeBases.filter(id=>!destinationHubIds.has(id))])];
+const dotDisplayList=dotDisplayIds.map(id=>({id,x:spaces[id].x,y:spaces[id].y}));
+for(let pass=0;pass<100;pass++){
+ let changed=false;
+ for(let i=0;i<dotDisplayList.length;i++)for(let j=i+1;j<dotDisplayList.length;j++){
+  const a=dotDisplayList[i],b=dotDisplayList[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  if(d>=roadDotMinimumDisplayGap-.0005)continue;
+  const angle=(i*2.399963229728653+j*.7548776662466927),ux=d>.00001?dx/d:Math.cos(angle),uy=d>.00001?dy/d:Math.sin(angle);
+  const shift=(roadDotMinimumDisplayGap-d)*.51;
+  a.x-=ux*shift;a.y-=uy*shift;b.x+=ux*shift;b.y+=uy*shift;changed=true;
+ }
+ if(!changed)break;
+}
+export const roadDotDisplayPositions=new Map(dotDisplayList.map(({id,x,y})=>[id,{x,y}]));
+export function roadDotPosition(id:string){return roadDotDisplayPositions.get(id)??spaces[id]??{x:0,y:0}}
+const roadDotHitRadii=new Map(dotDisplayList.map(p=>[p.id,Math.min(7,...dotDisplayList.filter(q=>q.id!==p.id).map(q=>Math.max(roadDotRadius+.1,Math.hypot(p.x-q.x,p.y-q.y)/2-.05))) ]));
+export function roadDotHitRadius(id:string){return roadDotHitRadii.get(id)??7}
+
+for(const dot of blackDotPositions)if(dot.id){const p=roadDotPosition(dot.id);dot.x=p.x;dot.y=p.y;}
+
+export const paintedRoadSegments: PaintedRoadSegment[] = [
+  ...roadMapSegments.filter(segment => segment.road === 'County road').map(legibleRoadSegment),
+  ...roadMapSegments.filter(segment => segment.road === 'State road').map(legibleRoadSegment),
+  ...roadMapSegments.filter(segment => segment.road === 'Highway').map(legibleRoadSegment),
+  ...roadMapSegments.filter(segment => segment.road === 'Freeway').map(legibleRoadSegment),
+];
+
+
 export type MapLabel = { id: string; text: string; x: number; y: number; anchorX: number; anchorY: number; location: string; priority: number; home?: boolean; color?: string; detail?: boolean };
 type LabelBox = { left: number; right: number; top: number; bottom: number };
 const labelRoadSegments = paintedRoadSegments.flatMap(route => route.points.slice(1).map((point,i) => ({ a: route.points[i], b: point })));
@@ -205,7 +234,7 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
   const p = projectRoadPoint([point[0], point[1]]), width = text.length * 3.5 + 3;
   fixedMapLabels.push({ left: p.x - width, right: p.x + width, top: p.y - 10, bottom: p.y + 4 });
 }
-const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
+const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x:roadDotPosition(id)?.x??x, y:roadDotPosition(id)?.y??y, anchorX:roadDotPosition(id)?.x??x, anchorY:roadDotPosition(id)?.y??y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 // Retain useful town names even though their adjacent destination star
 // is now the single playable marker.
 for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){

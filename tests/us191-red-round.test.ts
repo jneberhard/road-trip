@@ -23,7 +23,7 @@ for(const [key,spans] of Object.entries(audit.spans)){
    const next:string[]=[];
    for(const id of frontier)for(const e of neighbors(id)){
     if(e.to===b){found=true;break;}
-    if(e.to.startsWith('us191-junction-')&&!visited.has(e.to)){visited.add(e.to);next.push(e.to);}
+    if((e.to.startsWith('us191-junction-')||e.to==='junction-us191-sr211')&&!visited.has(e.to)){visited.add(e.to);next.push(e.to);}
    }
    frontier=next;
   }

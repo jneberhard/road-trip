@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {spaces,neighbors,displayJunctionIds,boardJunctionIds} from '../lib/game';
-import {placedMapLabels,resolveMapLabelPosition,blackDotLocationIds,numberedBlackDots} from '../lib/map-display';
+import {placedMapLabels,resolveMapLabelPosition,blackDotLocationIds,numberedBlackDots,roadDotPosition} from '../lib/map-display';
 const lehi=placedMapLabels.find(l=>l.id==='lehi')!;
-assert.equal(lehi.anchorX,spaces.lehi.x);assert.equal(lehi.anchorY,spaces.lehi.y);
+assert.equal(lehi.anchorX,roadDotPosition("lehi").x);assert.equal(lehi.anchorY,roadDotPosition("lehi").y);
 assert.ok(Math.hypot(lehi.x-lehi.anchorX,lehi.y-lehi.anchorY)<=21);
 assert.deepEqual(resolveMapLabelPosition(lehi,{x:lehi.anchorX+55,y:lehi.anchorY+50}),{x:lehi.x,y:lehi.y});
 assert.ok(boardJunctionIds.has('spanish-fork')&&!displayJunctionIds.has('spanish-fork'));
@@ -52,7 +52,7 @@ assert.ok(boardJunctionIds.has('junction-us89-sr12')&&!displayJunctionIds.has('j
 assert.ok(!displayJunctionIds.has('parowan'));
 
 assert.equal(numberedBlackDots.get('hub:hurricane')?.number,52);
-assert.ok(boardJunctionIds.has('hurricane')&&!displayJunctionIds.has('hurricane'));
+assert.ok(boardJunctionIds.has('interstate-access-hurricane--hurricane-enterprise-1--1')&&!displayJunctionIds.has('hurricane'));
 
 assert.equal(numberedBlackDots.get('space:junction-us89-hancock')?.number,557);
 assert.ok(boardJunctionIds.has('junction-us89-hancock')&&!displayJunctionIds.has('junction-us89-hancock'));

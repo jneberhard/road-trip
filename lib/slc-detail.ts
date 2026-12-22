@@ -1,5 +1,5 @@
 import {projectRoadPoint,spaces,neighbors,destinations,destinationHubs} from './game';
-import {destinationMarkerPositions,placedMapLabels,type MapLabel} from './map-display';
+import {destinationMarkerPositions,placedMapLabels,roadDotPosition,type MapLabel} from './map-display';
 
 // U.S. Census TIGERweb county extent for Utah county FIPS 49035:
 // https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?where=STATE%3D%2749%27%20AND%20COUNTY%3D%27035%27&returnExtentOnly=true&outSR=4326&f=json
@@ -103,7 +103,7 @@ for(let pass=0;pass<80;pass++){
   if(!moved)break;
 }
 export const saltLakeRegionalMarkerPositions=new Map(regionalMarkerSeeds.map(({id,x,y})=>[id,{x,y}]));
-export function saltLakeRegionalPoint(id:string){return saltLakeRegionalMarkerPositions.get(id)??spaces[id];}
+export function saltLakeRegionalPoint(id:string){return saltLakeRegionalMarkerPositions.get(id)??roadDotPosition(id);}
 
 // The existing compact placement algorithm is also used in the separate
 // regional illustration. Let its smaller marker footprint and larger

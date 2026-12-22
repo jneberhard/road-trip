@@ -11,7 +11,7 @@ assert.ok(boardJunctionIds.has(fork)&&!displayJunctionIds.has(fork)&&blackDotLoc
 assert.ok(destinationHubIds.has(mine)&&destinationHubIds.has(swell));
 assert.ok(!spaces[removed]);assert.ok(![...numberedBlackDots.values()].some(x=>x.number===499));
 const swellNeighbors=neighbors(swell);assert.equal(swellNeighbors.length,1);assert.equal(swellNeighbors[0].road,'County road');
-assert.equal(numberedBlackDots.get('space:'+canyonlands)?.number,512);
+assert.equal(numberedBlackDots.get('space:'+canyonlands)?.number,617);
 assert.ok(boardJunctionIds.has(canyonlands)&&!displayJunctionIds.has(canyonlands)&&blackDotLocationIds.has(canyonlands));
 for(const [id,number] of [['duchesne',38],['echo',41],['vernal',5],['price',8],['green-river',9],['moab',10],['hanksville',30],['bluff',12],['myton',56],['grantsville',42],['tooele',23],['vernon',37]] as const){
  assert.equal(numberedBlackDots.get('hub:'+id)?.number,number);
@@ -29,4 +29,4 @@ assert.ok(allowed(game).some(e=>e.to===mine));move(game,mine);assert.equal(game.
 const legacy=createGame(1,0);legacy.players[0].pos=removed;legacy.players[0].cones=[removed];legacy.coneToMove=removed;hydrateGame(legacy,blackDotLocationIds);
 assert.equal(legacy.players[0].pos,swell);assert.ok(blackDotLocationIds.has(legacy.players[0].cones[0]));assert.equal(legacy.coneToMove,legacy.players[0].cones[0]);
 const visited=new Set([fork]);for(const id of visited)for(const edge of neighbors(id))visited.add(edge.to);assert.equal(visited.size,Object.keys(spaces).length);
-console.log('Wilberg fork #334, San Rafael #499 consolidation, and round #512 verified; all spaces connected.');
+console.log('Wilberg fork #334, San Rafael #499 consolidation, and round #617 verified; all spaces connected.');

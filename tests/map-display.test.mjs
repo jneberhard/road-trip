@@ -62,7 +62,7 @@ for(let i=0;i<resolved.length;i++) for(let j=i+1;j<resolved.length;j++){
  const a=resolved[i],b=resolved[j];
  assert.ok(Math.abs(a.y-b.y)>=9||Math.abs(a.x-b.x)>=(a.text.length+b.text.length)*2.5/2+6,`${a.location}/${b.location}: saved names overlap`);
 }
-assert.ok(map.blackDotLocationIds.size>=450,'Maintain ample cone-eligible road spaces despite intentionally removed duplicate dots');
+assert.ok(map.blackDotLocationIds.size>=430,'Maintain ample cone-eligible road spaces despite intentionally removed duplicate dots');
 assert.equal(new Set([...map.numberedBlackDots.values()].map(dot=>dot.number)).size,map.numberedBlackDots.size,'Visible dot numbers must be unique');
 for(const id of map.destinationHubIds)assert.ok(!map.blackDotLocationIds.has(id),'Destination stars cannot accept construction cones');
 console.log('Passed: enlarged stars remain separate; overlapping saved label positions automatically repaired.');

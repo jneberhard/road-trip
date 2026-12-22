@@ -1898,6 +1898,63 @@ slcAddSegment(deadHorseFork,'dead-horse-point','State road',projectPath(moabShar
 repairRetire(['moab-arches-1'],[archesTurn]);
 repairRetire(['moab-canyonlands-1','moab-dead-horse-point-1'],[canyonTurn]);
 
+// Consolidated map markers: each of these IDs described the same junction
+// or a redundant short approach. Preserve the real road geometry and migrate
+// saved driver/cone locations instead of merely hiding extra playable spaces.
+function mergeDuplicateJunction(keep:string,remove:string){
+ const connection=roadMapSegments.find(s=>edgeKey(s.a,s.b)===edgeKey(keep,remove));
+ const attached=roadMapSegments.filter(s=>s.a===remove||s.b===remove);
+ const entries=attached.map(segment=>({segment,other:segment.a===remove?segment.b:segment.a,refs:[...(auditedInterstateEdges.get(edgeKey(segment.a,segment.b))??[])]}));
+ for(const entry of entries)slcRemoveSegment(entry.segment);
+ for(const {segment,other,refs} of entries){
+  if(other===keep)continue;
+  const same=roadMapSegments.find(s=>edgeKey(s.a,s.b)===edgeKey(keep,other)&&s.road===segment.road);
+  if(same){for(const ref of refs)auditedInterstateEdges.set(edgeKey(keep,other),[...new Set([...(auditedInterstateEdges.get(edgeKey(keep,other))??[]),ref])]);continue;}
+  const path=repairOriented(segment,remove);
+  const prefix=connection&&connection.road===segment.road?repairOriented(connection,keep):[{x:spaces[keep].x,y:spaces[keep].y}];
+  slcAddSegment(keep,other,segment.road,[...prefix,...path.slice(connection&&connection.road===segment.road?1:0)],(segment.estimatedMinutes??0)+(connection?.road===segment.road?(connection.estimatedMinutes??0):0));
+  for(const ref of refs)auditedInterstateEdges.set(edgeKey(keep,other),[...new Set([...(auditedInterstateEdges.get(edgeKey(keep,other))??[]),ref])]);
+ }
+ repairRetire([remove],[keep]);verifiedJunctionIds.add(keep);
+}
+// I-70/SR-24 #538 and the San Rafael turnoff share the real I-70 mainline.
+// Remove repeated destination routes and their redundant nearby dots.
+const greenRiverSR24='interstate-access-hanksville-green-river-3--hanksville-green-river-4--1';
+const auditSwellExit='interstate-access-green-river-san-rafael-swell-3--green-river-san-rafael-swell-4--1';
+const i70West=repairSegment('salina-green-river-4','salina-green-river-5','Freeway');
+const i70East=repairSegment('salina-green-river-5','green-river','Freeway');
+const [i70WestA,i70WestB]=splitAtPoint(repairOriented(i70West,'salina-green-river-4'),spaces[auditSwellExit]);
+const [i70EastA,i70EastB]=splitAtPoint(repairOriented(i70East,'salina-green-river-5'),spaces[greenRiverSR24]);
+const i70WestMinutes=(i70West.estimatedMinutes??18)*segmentLength(i70WestA)/(segmentLength(i70WestA)+segmentLength(i70WestB));
+const i70EastMinutes=(i70East.estimatedMinutes??18)*segmentLength(i70EastA)/(segmentLength(i70EastA)+segmentLength(i70EastB));
+const retiredGreenRiver=['hanksville-green-river-4','green-river-san-rafael-swell-1','green-river-san-rafael-swell-2','green-river-san-rafael-swell-3'];
+slcRemoveSegment(i70West);slcRemoveSegment(i70East);
+for(const s of roadMapSegments.filter(s=>retiredGreenRiver.includes(s.a)||retiredGreenRiver.includes(s.b)))slcRemoveSegment(s);
+slcMakeNode(greenRiverSR24,'I-70 / SR-24 · Hanksville turnoff',i70EastA.at(-1)!);
+slcMakeNode(auditSwellExit,'I-70 · San Rafael Swell turnoff',i70WestA.at(-1)!);
+slcAddSegment('salina-green-river-4',auditSwellExit,'Freeway',i70WestA,i70WestMinutes,70);
+slcAddSegment(auditSwellExit,'salina-green-river-5','Freeway',i70WestB,(i70West.estimatedMinutes??18)-i70WestMinutes,70);
+slcAddSegment('salina-green-river-5',greenRiverSR24,'Freeway',i70EastA,i70EastMinutes,70);
+slcAddSegment(greenRiverSR24,'green-river','Freeway',i70EastB,(i70East.estimatedMinutes??18)-i70EastMinutes,70);
+repairRetire(retiredGreenRiver,[greenRiverSR24,auditSwellExit,'salina-green-river-5','green-river']);
+// The two very short neighboring SR-95 turnoffs and south-road approach
+// count as one board junction, retaining the requested #622.
+const singleSR95='sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--2';
+mergeDuplicateJunction(singleSR95,'sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--1');
+mergeDuplicateJunction(singleSR95,'natural-bridges-rainbow-bridge-1');
+spaces[singleSR95].name='SR-95 / SR-275 · Natural Bridges and south road turnoffs';
+// The official SR-211 turnoff is the same junction as the older #617
+// overlay. Keep its audited geographic anchor, display number 617.
+mergeDuplicateJunction('junction-us191-sr211','us191-junction-blanding-newspaper-rock-3--blanding-newspaper-rock-4--1');
+mergeDuplicateJunction('junction-us191-sr211','moab-monticello-3');
+spaces['junction-us191-sr211'].name='US-191 / SR-211 · Newspaper Rock turnoff';
+// Other effectively co-located copies discovered in the whole-board audit.
+mergeDuplicateJunction('interstate-access-nephi--nephi-goshen-1--1','interstate-access-spanish-fork-nephi-1--nephi--1');
+mergeDuplicateJunction('interstate-access-park-city-salt-lake-city-2--salt-lake-city--1','interstate-access-salt-lake-city--salt-lake-city-snowbird-1--1');
+mergeDuplicateJunction('bluff-navajo-mountain-6','natural-bridges-rainbow-bridge-7');
+mergeDuplicateJunction('interstate-access-hurricane--hurricane-enterprise-1--1','st-george-hurricane-1');
+mergeDuplicateJunction('interstate-access-hurricane--hurricane-enterprise-1--1','hurricane-enterprise-1');
+
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
