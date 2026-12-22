@@ -19,7 +19,7 @@ export const detailedTownIds = new Set([
 export const overviewMapLabelIds = new Set<string>([
   ...homeBases, 'pocatello', 'logan', 'ogden', 'salt-lake-city', 'provo',
   'park-city', 'price', 'vernal', 'moab', 'richfield', 'cedar-city', 'st-george',
-  'kanab', 'cortez', 'page', 'ely', 'evanston', 'mesquite', 'las-vegas', 'grand-junction', 'garden-city',
+  'kanab', 'suu', 'fort-kanab', 'grand-staircase', 'cortez', 'page', 'ely', 'evanston', 'mesquite', 'las-vegas', 'grand-junction', 'garden-city',
 ]);
 export const destinationHubIds = new Set(destinations.flatMap(destination => destinationHubs(destination)));
 type DestinationMarker = { hub: string; x: number; y: number; anchorX: number; anchorY: number };
@@ -67,6 +67,28 @@ for (let pass = 0; pass < 150; pass++) {
     a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push; moved = true;
   }
   if (!moved) break;
+}
+// Enlarge the dense southeastern destination clusters schematically so
+// neither a star nor its hit target obscures a separate numbered road dot.
+// True geographic anchors and movement never change. Pick the closest free
+// half-unit position, with a 10.5-unit circle clearance to every road space
+// and the existing 17.2-unit separation between destination stars.
+const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley'];
+const southeasternRoadDots=Object.values(spaces).filter(s=>!destinationHubIds.has(s.id));
+for(const id of southeasternClearanceIds){
+  const marker=displayMarkerSeeds.find(m=>m.hub===id)!;
+  const anchor=spaces[id];
+  const localDots=southeasternRoadDots.filter(p=>Math.abs(p.x-anchor.x)<=41&&Math.abs(p.y-anchor.y)<=41);
+  const otherMarkers=displayMarkerSeeds.filter(m=>m.hub!==id&&Math.abs(m.x-anchor.x)<=48&&Math.abs(m.y-anchor.y)<=48);
+  let best:{x:number;y:number;distance:number}|undefined;
+  for(let dx=-30;dx<=30;dx+=.5)for(let dy=-30;dy<=30;dy+=.5){
+    const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
+    if(best&&distance>=best.distance)continue;
+    if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<10.5))continue;
+    if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<destinationStarRadius*2+1.25))continue;
+    best={x,y,distance};
+  }
+  if(best){marker.x=best.x;marker.y=best.y;}
 }
 export const destinationMarkerPositions = new Map(displayMarkerSeeds.map(marker => [marker.hub, marker]));
 // Paint the actual road course with cartographic spacing enlarged locally at
@@ -134,6 +156,12 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
   fixedMapLabels.push({ left: p.x - width, right: p.x + width, top: p.y - 10, bottom: p.y + 4 });
 }
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
+// Retain useful town names even though their adjacent destination star
+// is now the single playable marker.
+for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City']]){
+ const point=spaces[location];
+ seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:id==='farmington'?3:2,detail:id==='farmington'});
+}
 for (const destination of destinations) for (const hub of destinationHubs(destination)) {
   const point = destinationMarkerPositions.get(hub) ?? spaces[hub];
   const name = destination.id === 30 ? 'Yuba Lake · Yuba - SP' : destination.id === 41 ? `Grand Canyon · ${hub === 'grand-canyon' ? 'North Rim' : 'South Rim'}` : cards.find(card => card.id === destination.id)?.name ?? `Destination ${destination.id}`;

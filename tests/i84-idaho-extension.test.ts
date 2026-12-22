@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import {createGame,hydrateGame,neighbors,roadMapSegments,interstateRouteMarkers,isInterstateSegment,spaces} from '../lib/game';
 import {blackDotLocationIds,placedMapLabels,paintedRoadSegments,numberedBlackDots} from '../lib/map-display';
 import {boardBounds} from '../lib/map-bounds';
-const path=['i84-idaho-border',...Array.from({length:8},(_,i)=>'i84-idaho-extension-'+(i+1)),'i84-idaho-map-edge'];
+const path=['i84-sr30-junction',...Array.from({length:8},(_,i)=>'i84-idaho-extension-'+(i+1)),'i84-idaho-map-edge'];
 for(let i=1;i<path.length;i++){
  const [a,b]=[path[i-1],path[i]];
  assert.ok(neighbors(a).some(e=>e.to===b&&e.road==='Freeway'),b);
  assert.ok(isInterstateSegment(a,b),b);
  const segment=roadMapSegments.find(s=>s.a===a&&s.b===b)!;
- assert.ok(segment.estimatedMinutes!>=15&&segment.estimatedMinutes!<=20,b);
+ assert.ok(segment.estimatedMinutes!>=15&&segment.estimatedMinutes!<=(i===1?24:20),b);
  assert.ok(paintedRoadSegments.some(s=>s.a===a&&s.b===b&&s.road==='Freeway'),b);
  assert.ok(blackDotLocationIds.has(b),b);
  assert.equal(numberedBlackDots.get('space:'+b)?.number,591+i,'New dots numbered along freeway');

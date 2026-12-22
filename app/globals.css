@@ -84,3 +84,10 @@
 .itinerary-map-target button{display:grid;place-items:center;border:0;background:transparent;color:#6c4b08;padding:3px;cursor:pointer}
 .itinerary-target-swatch{width:15px;height:15px;border:2px dashed #ca8500;border-radius:50%;display:inline-block;flex:none}
 @media(max-width:900px){.itinerary-card-button{flex:0 0 36px;min-height:40px}.board-panel{scroll-margin-top:8px}}
+
+.home-base-goal{width:100%;cursor:pointer;text-align:left;font:inherit}
+.home-base-goal:hover,.home-base-goal:focus-visible,.home-base-goal.is-highlighted{background:#fff2cc;outline:1px solid #d9b45d;color:#6c4b08}
+.home-base-goal svg:last-child{margin-left:auto;flex-shrink:0}
+.home-base-inline{display:inline-flex;align-items:center;gap:3px;font:inherit;color:#426b56;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:1px 0;cursor:pointer}
+.home-base-inline:hover,.home-base-inline:focus-visible{color:#a56800}
+.driver .home-base-inline{display:block;font-size:11px;text-align:left}

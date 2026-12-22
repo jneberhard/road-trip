@@ -9,17 +9,18 @@ const starPoints = Array.from({length: 10}, (_, index) => {
   return `${(Math.cos(angle) * radius).toFixed(3)},${(Math.sin(angle) * radius).toFixed(3)}`;
 }).join(' ');
 
-export function DestinationStar({x, y, highlight, home = false, type}: {
+export function DestinationStar({x, y, highlight, home = false, type, destinationId}: {
   x: number;
   y: number;
   highlight?: string;
   home?: boolean;
   type?: string;
+  destinationId?: number;
 }) {
   return <g transform={`translate(${x},${y})`} pointerEvents="none">
     {highlight && <circle r={destinationStarRadius+1.2} fill="#fffef5" stroke={highlight} strokeWidth="1.5"/>}
-    <polygon data-destination-star="true" points={starPoints} fill={destinationStarColorForType(type)}
-      stroke={home ? '#713e27' : '#fffef5'} strokeWidth={home ? .9 : .6} strokeLinejoin="round"/>
+    <polygon data-destination-star="true" points={starPoints} fill={destinationStarColorForType(type,destinationId)}
+      stroke={type === 'education' ? '#76550a' : home ? '#713e27' : '#fffef5'} strokeWidth={home ? .9 : .6} strokeLinejoin="round"/>
   </g>;
 }
 

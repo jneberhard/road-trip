@@ -62,14 +62,16 @@ for(let i=0;i<resolved.length;i++) for(let j=i+1;j<resolved.length;j++){
  const a=resolved[i],b=resolved[j];
  assert.ok(Math.abs(a.y-b.y)>=9||Math.abs(a.x-b.x)>=(a.text.length+b.text.length)*2.5/2+6,`${a.location}/${b.location}: saved names overlap`);
 }
-assert.ok(map.blackDotLocationIds.size>=479,'Keep original cone-eligible road spaces and permit new roads');
+assert.ok(map.blackDotLocationIds.size>=450,'Maintain ample cone-eligible road spaces despite intentionally removed duplicate dots');
+assert.equal(new Set([...map.numberedBlackDots.values()].map(dot=>dot.number)).size,map.numberedBlackDots.size,'Visible dot numbers must be unique');
+for(const id of map.destinationHubIds)assert.ok(!map.blackDotLocationIds.has(id),'Destination stars cannot accept construction cones');
 console.log('Passed: enlarged stars remain separate; overlapping saved label positions automatically repaired.');
 const towns=map.placedMapLabels.filter(label=>label.detail);
 // Goshen Movie Set, Scofield Reservoir, and Snow College intentionally replace their redundant town stops.
-assert.ok(towns.length>=28,'High zoom retains the additional towns except explicitly merged stops');
-assert.ok(!towns.some(label=>label.location==='goshen'||label.location==='scofield'||label.location==='ephraim'),'Merged town stops no longer add redundant labels');
+assert.ok(towns.length>=27,'High zoom retains the additional towns except explicitly merged stops');
+assert.ok(!towns.some(label=>label.location==='goshen'||label.location==='scofield'||label.location==='ephraim'||label.location==='dutch-john'),'Merged town stops no longer add redundant labels');
 for(const id of ['beaver','payson','farmington','kaysville','sandy','draper','lehi','hurricane','myton']){
-  assert.ok(towns.some(label=>label.location===id),id);
+  assert.ok(towns.some(label=>label.id===id),id);
   assert.ok(!map.overviewMapLabelIds.has(id),id);
 }
 console.log(`Passed: ${towns.length} extra high-zoom town names generated.`);

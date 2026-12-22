@@ -171,6 +171,54 @@ Requested individual diamonds render as ordinary round travel dots.
 
 The nearby Ephraim stop is consolidated into Snow College's destination
 star, retaining all four road approaches and saved-game recovery.
-Educational destination cards (73–80) use blue stars in both maps;
-other destinations stay purple. Star colors change appearance only,
+Educational destination cards (73–80) use yellow stars in both maps;
+state park destinations use red stars, and other destinations stay purple. Star colors change appearance only,
 not the normal one-space movement or destination trivia rules.
+
+Dot 334 marks the shared SR-29/SR-57 Wilberg Mine turnoff; the mine
+is a single green-road spur rather than two overlapping approaches.
+San Rafael Swell replaces dot 499; dots 38, 41 and 512 remain round road junctions.
+
+Flaming Gorge replaces Dutch John dot 444 and the duplicate roads that
+retraced the same Manila corridor. Mountain View connects at Manila.
+Dot 366 is at the US-40/SR-149 turnoff, with red US-40 continuing
+eastward to Colorado and a separate green monument spur. Vernal #5 is round.
+
+Myton #56 is the single round red-road through space at the actual town
+turnoff, replacing nearby duplicate #561. Requested city dots 5, 8, 9,
+10, 12, 30 and Goblin Valley turnoff #218 are circular.
+
+Natural Bridges and the neighboring southeastern destination stars are
+visually separated from individual road dots while keeping real road
+anchors. The redundant SR-95 dot 474 merges into the actual SR-95/SR-276
+junction 564. Kayenta #60 and junction #564 are round.
+
+Southern Utah University, Fort Kanab and Grand Staircase replace the
+overlapping town dots 437, 438 and 439, retaining city names, road
+approaches and normal destination behavior.
+
+Grantsville #42, Tooele #23 and Vernon #37 use ordinary round dots.
+
+Lagoon replaces the neighboring Farmington dot 440, retaining the town label and all approaches.
+
+Heber Valley Railroad is the Heber City through destination, replacing the nearby redundant town and highway junction; Soldier Hollow is one road move west.
+
+The separate Salt Lake map now includes the complete playable I-215 blue
+belt from the eastern I-80 interchange to the northern I-15 interchange,
+with real south I-15 and west I-80 connections. I-15 and I-215 labels
+are placed on their official UDOT centerlines. Bangerter Highway (SR-154)
+is green from Draper's I-15 interchange, connecting via 11400 South and
+Daybreak/11800 South to the existing Bingham Canyon Mine approach.
+I-84/SR-30 dot 16 uses the official interchange, replacing the redundant
+state-line dot 15 and duplicated access; Malad dot 18 is at the real I-15
+exit, removing the downtown loop. Tremonton 14 and Preston 20 are circular.
+
+Click a home-base name in the itinerary, active-driver panel, or crew list to focus and highlight it on the appropriate board map, without taking a move.
+
+A playable US-160 shortcut connects the real AZ-98 junction (#325) via Tuba City to US-89 just south of #179. Dot 326 now marks the actual turnoff toward Rainbow Bridge access, sharing the green AZ-98 road and avoiding parallel duplicate dots.
+
+Dot 362 marks the actual US-163/Navajo Mountain Road turnoff, consolidating nearby shared-highway duplicate dots.
+
+Home-base cities use ordinary black dots rather than permanent yellow markers; clicking their names still highlights them.
+
+All junction markers are ordinary round dots. Audited UDOT US-191 mainline and destination-route overlaps use red highway edges; actual side roads keep their colors and interstate overlaps remain blue.
