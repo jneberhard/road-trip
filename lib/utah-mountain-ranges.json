@@ -1,0 +1,354 @@
+[
+  {
+    "name": "Oquirrh Mountains",
+    "center": [
+      -112.1964,
+      40.4577
+    ],
+    "ridge": [
+      [
+        -112.2064,
+        40.2437
+      ],
+      [
+        -112.1864,
+        40.6724
+      ]
+    ],
+    "angleDegrees": -88.0,
+    "lengthKm": 47.7,
+    "widthKm": 16.2,
+    "gnisId": 1431019,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1431019&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Stansbury Mountains",
+    "center": [
+      -112.6098,
+      40.5182
+    ],
+    "ridge": [
+      [
+        -112.6191,
+        40.6767
+      ],
+      [
+        -112.6005,
+        40.3595
+      ]
+    ],
+    "angleDegrees": 87.4,
+    "lengthKm": 35.4,
+    "widthKm": 6.1,
+    "gnisId": 1446094,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1446094&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Deep Creek Range",
+    "center": [
+      -113.9235,
+      39.8264
+    ],
+    "ridge": [
+      [
+        -113.9851,
+        39.6106
+      ],
+      [
+        -113.8624,
+        40.0406
+      ]
+    ],
+    "angleDegrees": -77.6,
+    "lengthKm": 49.0,
+    "widthKm": 12.5,
+    "gnisId": 1427297,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1427297&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Pine Valley Mountains",
+    "center": [
+      -113.4435,
+      37.4155
+    ],
+    "ridge": [
+      [
+        -113.5169,
+        37.3338
+      ],
+      [
+        -113.3574,
+        37.5112
+      ]
+    ],
+    "angleDegrees": -54.5,
+    "lengthKm": 24.3,
+    "widthKm": 13.6,
+    "gnisId": 1444416,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1444416&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Henry Mountains",
+    "center": [
+      -110.6907,
+      37.9415
+    ],
+    "ridge": [
+      [
+        -110.8509,
+        38.1476
+      ],
+      [
+        -110.5179,
+        37.7191
+      ]
+    ],
+    "angleDegrees": 58.5,
+    "lengthKm": 55.9,
+    "widthKm": 24.4,
+    "gnisId": 1428665,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1428665&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "La Sal Mountains",
+    "center": [
+      -109.2509,
+      38.4534
+    ],
+    "ridge": [
+      [
+        -109.2562,
+        38.3672
+      ],
+      [
+        -109.2457,
+        38.5385
+      ]
+    ],
+    "angleDegrees": -87.3,
+    "lengthKm": 19.1,
+    "widthKm": 4.8,
+    "gnisId": 1442379,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1442379&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Abajo Mountains",
+    "center": [
+      -109.5135,
+      37.8732
+    ],
+    "ridge": [
+      [
+        -109.5661,
+        37.9143
+      ],
+      [
+        -109.4663,
+        37.8363
+      ]
+    ],
+    "angleDegrees": 44.7,
+    "lengthKm": 12.3,
+    "widthKm": 9.9,
+    "gnisId": 1438111,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1438111&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Bear River Range",
+    "center": [
+      -111.5758,
+      41.8623
+    ],
+    "ridge": [
+      [
+        -111.5955,
+        41.0919
+      ],
+      [
+        -111.5562,
+        42.6297
+      ]
+    ],
+    "angleDegrees": -88.9,
+    "lengthKm": 171.2,
+    "widthKm": 36.7,
+    "gnisId": 377191,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D377191&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "House Range",
+    "center": [
+      -113.3689,
+      39.0247
+    ],
+    "ridge": [
+      [
+        -113.4018,
+        39.2176
+      ],
+      [
+        -113.336,
+        38.8323
+      ]
+    ],
+    "angleDegrees": 82.4,
+    "lengthKm": 43.3,
+    "widthKm": 1.7,
+    "gnisId": 1438069,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1438069&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Mineral Mountains",
+    "center": [
+      -112.8276,
+      38.4324
+    ],
+    "ridge": [
+      [
+        -112.8781,
+        38.2381
+      ],
+      [
+        -112.7783,
+        38.6225
+      ]
+    ],
+    "angleDegrees": -78.5,
+    "lengthKm": 43.7,
+    "widthKm": 11.1,
+    "gnisId": 1430365,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1430365&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Raft River Mountains",
+    "center": [
+      -113.4483,
+      41.8866
+    ],
+    "ridge": [
+      [
+        -113.6743,
+        41.8823
+      ],
+      [
+        -113.2209,
+        41.8909
+      ]
+    ],
+    "angleDegrees": -1.5,
+    "lengthKm": 37.6,
+    "widthKm": 5.4,
+    "gnisId": 1444714,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1444714&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Grouse Creek Mountains",
+    "center": [
+      -113.8046,
+      41.6851
+    ],
+    "ridge": [
+      [
+        -113.8122,
+        41.4935
+      ],
+      [
+        -113.797,
+        41.8775
+      ]
+    ],
+    "angleDegrees": -88.3,
+    "lengthKm": 42.8,
+    "widthKm": 12.7,
+    "gnisId": 1437979,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1437979&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Virgin Mountains",
+    "center": [
+      -114.0017,
+      36.7442
+    ],
+    "ridge": [
+      [
+        -114.293,
+        36.5801
+      ],
+      [
+        -113.713,
+        36.9068
+      ]
+    ],
+    "angleDegrees": -35.1,
+    "lengthKm": 63.2,
+    "widthKm": 25.8,
+    "gnisId": 845333,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D845333&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Snake Range",
+    "center": [
+      -114.2451,
+      39.1218
+    ],
+    "ridge": [
+      [
+        -114.2642,
+        38.7296
+      ],
+      [
+        -114.2261,
+        39.5144
+      ]
+    ],
+    "angleDegrees": -87.8,
+    "lengthKm": 87.4,
+    "widthKm": 24.0,
+    "gnisId": 861435,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D861435&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "Cedar Mountains",
+    "center": [
+      -112.8868,
+      40.5077
+    ],
+    "ridge": [
+      [
+        -112.9356,
+        40.7768
+      ],
+      [
+        -112.8357,
+        40.2269
+      ]
+    ],
+    "angleDegrees": 82.1,
+    "lengthKm": 61.8,
+    "widthKm": 22.0,
+    "gnisId": 1426468,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1426468&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  },
+  {
+    "name": "San Francisco Mountains",
+    "center": [
+      -113.2469,
+      38.5527
+    ],
+    "ridge": [
+      [
+        -113.2693,
+        38.4684
+      ],
+      [
+        -113.2254,
+        38.6339
+      ]
+    ],
+    "angleDegrees": -78.3,
+    "lengthKm": 18.8,
+    "widthKm": 5.6,
+    "gnisId": 1432170,
+    "source": "https://cartowfs.nationalmap.gov/arcgis/rest/services/geonames/FeatureServer/2/query?where=gaz_id%3D1432170&outFields=gaz_name%2Cgaz_id&returnGeometry=true&outSR=4326&f=json"
+  }
+]

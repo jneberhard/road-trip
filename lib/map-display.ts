@@ -1,8 +1,9 @@
 import cards from './cards.json';
 import {destinationStarRadius} from './destination-marker';
 import {boardBounds} from './map-bounds';
+import {lakeLabelPositions} from './map-water';
 import blackDotNumberIds from './black-dot-number-ids.json';
-import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mappedLakes, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds } from './game';
+import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds } from './game';
 
 export const hiddenTerrainLabels = new Set(['Tushar Mountains', 'Pavant Range', 'Wasatch Plateau', 'Wasatch Range']);
 // SVG paints later paths on top. Pin freeways above overlapping local
@@ -92,11 +93,8 @@ export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id 
 export type MapLabel = { id: string; text: string; x: number; y: number; anchorX: number; anchorY: number; location: string; priority: number; home?: boolean; color?: string; detail?: boolean };
 type LabelBox = { left: number; right: number; top: number; bottom: number };
 const labelRoadSegments = roadMapSegments.flatMap(route => route.points.slice(1).map((point,i) => ({ a: route.points[i], b: point })));
-const fixedMapLabels: LabelBox[] = [...stateLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...riverLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...[{ x: bookCliffsShape.label.x, y: bookCliffsShape.label.y, text: bookCliffsShape.name }, ...mountainShapes.filter(shape => !hiddenTerrainLabels.has(shape.name)).map(shape => ({ x: shape.label.x, y: shape.label.y + 28, text: shape.name }))], ...mappedLakes.map(lake => {
-  const point = projectRoadPoint(lake.name === 'Great Salt Lake' ? [-112.57,41.19] : lake.name === 'Utah Lake' ? [-111.78,40.19] : [-110.98,37.42]);
-  return { x: point.x, y: point.y, text: lake.name };
-})].map(label => ({ left: label.x - label.text.length * 3.5 - 3, right: label.x + label.text.length * 3.5 + 3, top: label.y - 10, bottom: label.y + 4 }));
-for (const [text,point] of [['BONNEVILLE SALT FLATS',[-113.88,40.765]],['SEVIER LAKE',[-112.98,39.10]]] as const) {
+const fixedMapLabels: LabelBox[] = [...stateLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...riverLabels.map(label => ({ x: label.x, y: label.y, text: label.name })), ...[{ x: bookCliffsShape.label.x, y: bookCliffsShape.label.y, text: bookCliffsShape.name }, ...mountainShapes.filter(shape => !hiddenTerrainLabels.has(shape.name)).map(shape => ({ x: shape.label.x, y: shape.label.y + 28, text: shape.name }))], ...lakeLabelPositions.map(lake=>({x:lake.x,y:lake.y,text:lake.name}))].map(label => ({ left: label.x - label.text.length * 3.5 - 3, right: label.x + label.text.length * 3.5 + 3, top: label.y - 10, bottom: label.y + 4 }));
+for (const [text,point] of [['BONNEVILLE SALT FLATS',[-113.88,40.765]]] as const) {
   const p = projectRoadPoint([point[0], point[1]]), width = text.length * 3.5 + 3;
   fixedMapLabels.push({ left: p.x - width, right: p.x + width, top: p.y - 10, bottom: p.y + 4 });
 }
@@ -203,7 +201,7 @@ for (const seed of [...seeds].filter(seed => !seed.color).sort((a,b) => a.priori
     const x = seed.x + Math.cos(angle) * distance, y = seed.y + Math.sin(angle) * distance;
     if (x < boardBounds.x+25 || x > 890 || y < boardBounds.y+15 || y > 1080 || (seed.id === 'ogden' && y >= seed.anchorY) || ((seed.id === 'blanding' || seed.location === 'monument-valley') && x <= seed.anchorX + 17) || (seed.location === 'halls-crossing' && x >= seed.anchorX - 17) || (seed.location === 'coyote-gulch' && (x >= seed.anchorX - 17 || Math.abs(y - seed.anchorY) > 8)) || (seed.location === 'navajo-mountain' && (y >= seed.anchorY - 17 || Math.abs(x - seed.anchorX) > 8)) || (seed.location === 'hole-in-rock' && (y <= seed.anchorY + 17 || Math.abs(x - seed.anchorX) > 8))) continue;
     const candidate = { ...seed, x, y }, box = labelBox(x,y,seed.text,seed.detail), dotConflict = blackDotPositions.some(dot => box.left < dot.x + dot.r + 2 && box.right > dot.x - dot.r - 2 && box.top < dot.y + dot.r + 2 && box.bottom > dot.y - dot.r - 2);
-    if (dotConflict || (!seed.detail && intersectsRoad(box)) || fixedMapLabels.some(other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top) || placedBoxes.some(other => box.left < other.right + 2 && box.right > other.left - 2 && box.top < other.bottom + 2 && box.bottom > other.top - 2)) continue;
+    if (box.left<boardBounds.x+2 || box.right>boardBounds.x+boardBounds.width-2 || box.top<boardBounds.y+2 || box.bottom>boardBounds.y+boardBounds.height-12 || dotConflict || (!seed.detail && intersectsRoad(box)) || fixedMapLabels.some(other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top) || placedBoxes.some(other => box.left < other.right + 2 && box.right > other.left - 2 && box.top < other.bottom + 2 && box.bottom > other.top - 2)) continue;
     const score=distance+(seed.detail&&intersectsRoad(box)?8:0);
     if (!best || score < best.score) best = { label: candidate, box, score };
   }
@@ -215,7 +213,7 @@ for (const seed of [...seeds].filter(seed => !seed.color).sort((a,b) => a.priori
 // newly collision-aware automatic layout rather than covering a star with text.
 export function resolveMapLabelPosition(label: MapLabel, saved?: {x: number; y: number}, otherSaved?: Record<string,{x:number;y:number}>): {x: number; y: number} {
   if (!saved) return {x: label.x, y: label.y};
-  if (!label.color) return saved.x>=boardBounds.x+15&&saved.x<=boardBounds.x+boardBounds.width-15&&saved.y>=boardBounds.y+8&&saved.y<=boardBounds.y+boardBounds.height-8?saved:{x:label.x,y:label.y};
+  if (!label.color) { const box=labelBox(saved.x,saved.y,label.text,label.detail); return box.left>=boardBounds.x+2&&box.right<=boardBounds.x+boardBounds.width-2&&box.top>=boardBounds.y+2&&box.bottom<=boardBounds.y+boardBounds.height-8?saved:{x:label.x,y:label.y}; }
   const box = destinationLabelBox(saved.x,saved.y,label.text);
   const gap = Math.hypot(Math.max(0,box.left-label.anchorX,label.anchorX-box.right),Math.max(0,box.top-label.anchorY,label.anchorY-box.bottom));
   const conflicts = displayMarkerSeeds.some(marker => {

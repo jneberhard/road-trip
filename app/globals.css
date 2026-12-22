@@ -46,3 +46,6 @@
 @media(pointer:coarse){.map-navigation-hint{display:none}}
 
 .map-place-names .town-place-name{font-size:5px;font-weight:600}
+
+.lake-label{fill:#357581;font-size:7px;font-weight:750;letter-spacing:.7px;paint-order:stroke;stroke:#c9e0e3;stroke-width:1.5px;stroke-linejoin:round}
+.play-map:not(.shows-destinations) .lake-label{display:none}
