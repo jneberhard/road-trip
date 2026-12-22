@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {boardJunctionIds,displayJunctionIds,neighbors,roadMapSegments,spaces,createGame,hydrateGame} from '../lib/game';
+import {boardJunctionIds,displayJunctionIds,neighbors,roadMapSegments,createGame,hydrateGame} from '../lib/game';
 import {blackDotLocationIds,paintedRoadSegments,roadColors} from '../lib/map-display';
 import audit from '../lib/us191-board-spans.json';
 assert.equal(displayJunctionIds.size,0);

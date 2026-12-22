@@ -21,7 +21,7 @@ assert.ok(destinationHubs(30).includes('nephi-salina-1'));
 assert.ok(spaces['nephi-salina-1']);
 const nephi=spaces.nephi;
 const near=[...displayJunctionIds].filter(id=>Math.hypot(spaces[id].x-nephi.x,spaces[id].y-nephi.y)<16);
-assert.deepEqual(near,['nephi']);
+assert.deepEqual(near,[]);assert.ok(boardJunctionIds.has('nephi'));
 const dot531='interstate-access-nephi--nephi-goshen-1--2';
 assert.equal(numberedBlackDots.get('space:'+dot531)?.number,531);
 assert.ok(blackDotLocationIds.has(dot531));
