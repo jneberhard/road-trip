@@ -75,7 +75,7 @@ for (let pass = 0; pass < 150; pass++) {
 // True geographic anchors and movement never change. Pick the closest free
 // half-unit position, with a 10.5-unit circle clearance to every road space
 // and the existing 17.2-unit separation between destination stars.
-const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley'];
+const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','cherry-hill','lagoon'];
 const southeasternRoadDots=Object.values(spaces).filter(s=>!destinationHubIds.has(s.id));
 for(const id of southeasternClearanceIds){
   const marker=displayMarkerSeeds.find(m=>m.hub===id)!;
@@ -86,7 +86,11 @@ for(const id of southeasternClearanceIds){
   for(let dx=-30;dx<=30;dx+=.5)for(let dy=-30;dy<=30;dy+=.5){
     const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
     if(best&&distance>=best.distance)continue;
-    if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<10.5))continue;
+    if(id==='cherry-hill'&&(dx<13||Math.abs(dy)>6||Math.hypot(x-spaces.lagoon.x,y-spaces.lagoon.y)<17.25))continue;
+    if(id==='hill-aerospace-museum'&&dx>0)continue;
+    if(id==='weber-state'&&dx<0)continue;
+    if(id==='lagoon'&&distance>3)continue;
+    if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<(id==='lagoon'?9:10.5)))continue;
     if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<8*2+1.25))continue;
     best={x,y,distance};
   }
@@ -178,7 +182,7 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 // Retain useful town names even though their adjacent destination star
 // is now the single playable marker.
-for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield']]){
+for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){
  const point=spaces[location];
  seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:detailedTownIds.has(id)?3:2,detail:detailedTownIds.has(id)});
 }
@@ -236,14 +240,15 @@ function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
 }
 // Reserve nearby labels for requested crowded Wasatch Front towns before
 // packing destination names, rather than pushing their names far away.
-const nearbyTownIds=new Set(['lehi','fairfield']);
-for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id))){
-  const candidates=[7,10,12,15,18,21].flatMap(distance=>Array.from({length:16},(_,i)=>{
+const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville']);
+for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id)).sort((a,b)=>a.priority-b.priority)){
+  const northTown=['brigham-city','ogden','layton','farmington','kaysville'].includes(townSeed.id);
+  const candidates=(northTown?[7,10,12,15,18,21,24,27]:[7,10,12,15,18,21]).flatMap(distance=>Array.from({length:16},(_,i)=>{
     const angle=i*Math.PI/8,label={...townSeed,x:townSeed.anchorX+Math.cos(angle)*distance,y:townSeed.anchorY+Math.sin(angle)*distance};
-    const box=labelBox(label.x,label.y,label.text,true);
+    const box=labelBox(label.x,label.y,label.text,label.detail);
     const dotConflicts=blackDotPositions.filter(dot=>overlaps(box,{left:dot.x-dot.r,right:dot.x+dot.r,top:dot.y-dot.r,bottom:dot.y+dot.r},1)).length;
     const fixedConflicts=fixedMapLabels.filter(other=>overlaps(box,other)).length;
-    const score=dotConflicts*10000+fixedConflicts*100+placedBoxes.filter(other=>overlaps(box,other)).length*100000+distance+Number(intersectsRoad(box))*5;
+    const score=dotConflicts*10000+fixedConflicts*100+placedBoxes.filter(other=>overlaps(box,other)).length*100000+distance+Number(intersectsRoad(box))*5+(northTown?Math.abs(label.y-townSeed.anchorY)*1.2:0);
     return {label,box,score};
   })).sort((a,b)=>a.score-b.score);
   placedMapLabels.push(candidates[0].label);placedBoxes.push(candidates[0].box);

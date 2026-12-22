@@ -1,3 +1,4 @@
+import ogdenCorridor from './ogden-corridor.json';
 import goosenecksAccess from './goosenecks-us163.json';
 import greatBasinAccess from './great-basin-access.json';
 import sr95Audit from './sr95-board-spans.json';
@@ -1744,6 +1745,51 @@ for(const s of roadMapSegments.filter(s=>s.a===kayentaDuplicate||s.b===kayentaDu
  slcRemoveSegment(s);slcAddSegment(a,b,s.road,s.points,s.estimatedMinutes??0);
 }
 repairRetire([kayentaDuplicate],['kayenta']);
+
+// Northern Wasatch Front: follow the audited interstate centerlines and
+// consolidate the overlapping destination approaches into one road graph.
+const northOgdenExit='interstate-access-ogden--ogden-logan-1--1';
+const northI84='interstate-access-ogden--ogden-park-city-1--1';
+const wasatchUS89='ogden-park-city-1';
+const northMid='ogden-logan-1',eastMid='ogden-echo-2';
+const northData=ogdenCorridor.points,northPaths=ogdenCorridor.paths;
+const northRetired=['layton','interstate-access-farmington--cherry-hill--1','interstate-access-ogden--hill-aerospace-museum--1','interstate-access-ogden-logan-1--ogden-logan-2--1','ogden-echo-1','ogden-park-city-2','ogden-park-city-3','ogden-park-city-4'];
+const northPairs=[['kaysville','lagoon'],['junction-i15-sr108','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['ogden',northOgdenExit],[northOgdenExit,northMid],['ogden',northI84],[northI84,wasatchUS89],[eastMid,'echo']];
+const coalvilleApproach=repairSegment('ogden-park-city-4','ogden-park-city-5','Freeway');
+const loganAnchor={x:spaces['ogden-logan-2'].x,y:spaces['ogden-logan-2'].y};
+const [northBrighamUS91]=splitAtPoint(projectPath(northPaths.brighamUS91 as LonLat[]),loganAnchor);
+for(const segment of roadMapSegments.filter(s=>northRetired.includes(s.a)||northRetired.includes(s.b)||northPairs.some(([a,b])=>edgeKey(a,b)===edgeKey(s.a,s.b))))slcRemoveSegment(segment);
+function wasatchPoint(id:string,name:string,point:LonLat){
+ const p=projectRoadPoint(point);slcMakeNode(id,name,p);
+ const i=hubs.findIndex(([hub])=>hub===id);if(i>=0){const original=hubs[i];hubs[i]=[original[0],original[1],p.x,p.y];}
+}
+wasatchPoint('brigham-city','Brigham City · I-15 / US-91',northData.brigham as LonLat);
+wasatchPoint(northOgdenExit,'Ogden · I-15 exit',northData.ogdenExit as LonLat);
+wasatchPoint(northI84,'I-15 / I-84 · South Ogden junction',northData.i84 as LonLat);
+wasatchPoint(wasatchUS89,'I-84 / US-89 · Weber Canyon',northData.us89 as LonLat);
+wasatchPoint(northMid,'I-15 · Ogden–Brigham City',northData.northMid as LonLat);
+wasatchPoint('kaysville','Kaysville · I-15 exit 328',northData.kaysville as LonLat);
+wasatchPoint(eastMid,'I-84 · Weber Canyon',northData.eastMid as LonLat);
+wasatchPoint('cherry-hill','Cherry Hill Water Park, Kaysville',northData.cherry as LonLat);
+for(const [a,b,path,minutes,ref] of [
+ ['lagoon','kaysville',northPaths.lagoonKaysville,6,15],
+ ['kaysville','junction-i15-sr108',northPaths.kaysvilleSR108,8,15],
+ ['junction-i15-sr108',northI84,northPaths.sr108I84,9,15],
+ [northI84,northOgdenExit,northPaths.i84Ogden,6,15],
+ [northOgdenExit,northMid,northPaths.ogdenMid,15,15],
+ [northMid,'brigham-city',northPaths.midBrigham,10,15],
+ ['brigham-city','tremonton',northPaths.brighamTremonton,19,15],
+ [northI84,wasatchUS89,northPaths.i84US89,8,84],
+ [wasatchUS89,eastMid,northPaths.i84East1,17,84],
+ [eastMid,'echo',northPaths.i84East2,17,84]
+] as [string,string,number[][],number,InterstateNumber][])slcAddSegment(a,b,'Freeway',projectPath(path as LonLat[]),minutes,ref);
+slcAddSegment('brigham-city','ogden-logan-2','Highway',northBrighamUS91,13);
+slcAddSegment('ogden',northOgdenExit,'County road',projectPath(northPaths.ogdenAccess as LonLat[]),4);
+slcAddSegment('ogden',wasatchUS89,'Highway',projectPath(northPaths.ogdenUS89 as LonLat[]),10);
+slcAddSegment(northI84,'hill-aerospace-museum','County road',projectPath(northPaths.hill as LonLat[]),7);
+slcAddSegment('kaysville','cherry-hill','County road',projectPath(northPaths.cherry as LonLat[]),7);
+slcAddSegment('coalville','ogden-park-city-5','Freeway',coalvilleApproach.points,coalvilleApproach.estimatedMinutes??17,80);
+repairRetire(northRetired,['junction-i15-sr108','kaysville','lagoon','cherry-hill',northI84,northOgdenExit,'ogden','brigham-city',wasatchUS89,eastMid,'echo','coalville']);
 
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
