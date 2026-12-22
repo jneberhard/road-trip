@@ -1184,6 +1184,25 @@ const mytonHub=hubs.findIndex(([id])=>id===mytonDot);
 if(mytonHub>=0)hubs[mytonHub]=[mytonDot,'Myton',mytonPoint.x,mytonPoint.y];
 delete spaces[oldMyton];knownBlackDotLocations.delete(oldMyton);verifiedJunctionIds.delete(oldMyton);
 verifiedJunctionIds.add(mytonDot);
+// The last westbound SR-95 dot (#474) is less than a minute from
+// the genuine SR-95/SR-276 junction (#564). Collapse the duplicate into
+// the actual junction while preserving both highway directions and the
+// Halls Crossing spur, and recover any saved driver or cone on #474.
+const nearHalls='hanksville-natural-bridges-7',hallsJunction='junction-sr95-sr276-halls-crossing';
+const nearHallsWest=roadMapSegments.find(s=>s.b===nearHalls&&s.road==='State road')!;
+const nearHallsEast=roadMapSegments.find(s=>s.a===nearHalls&&s.b===hallsJunction)!;
+if(!nearHallsWest||!nearHallsEast)throw Error('Missing SR-95 Halls Crossing approach');
+spikeLegacyPoints.set(nearHalls,{x:spaces[nearHalls].x,y:spaces[nearHalls].y});
+retargetedRoadDots.set(nearHalls,hallsJunction);
+for(const segment of [nearHallsWest,nearHallsEast]){
+ const key=edgeKey(segment.a,segment.b);
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ retargetedRoadDots.set(key,edgeKey(nearHallsWest.a,hallsJunction));
+ edges.splice(edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+addGunnisonSegment(nearHallsWest.a,hallsJunction,'State road',[...nearHallsWest.points,...nearHallsEast.points.slice(1)],(nearHallsWest.estimatedMinutes??0)+(nearHallsEast.estimatedMinutes??0));
+delete spaces[nearHalls];knownBlackDotLocations.delete(nearHalls);verifiedJunctionIds.delete(nearHalls);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1200,7 +1219,7 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // A full diamond there obscures that requested ordinary dot.
 // Also respect requested ordinary-dot displays at #245 and #347; the
 // real turnoffs remain fully connected and road-change cards still apply.
-const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff']);
+const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff','kayenta',hallsJunction]);
 export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},

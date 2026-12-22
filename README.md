@@ -187,3 +187,8 @@ eastward to Colorado and a separate green monument spur. Vernal #5 is round.
 Myton #56 is the single round red-road through space at the actual town
 turnoff, replacing nearby duplicate #561. Requested city dots 5, 8, 9,
 10, 12, 30 and Goblin Valley turnoff #218 are circular.
+
+Natural Bridges and the neighboring southeastern destination stars are
+visually separated from individual road dots while keeping real road
+anchors. The redundant SR-95 dot 474 merges into the actual SR-95/SR-276
+junction 564. Kayenta #60 and junction #564 are round.

@@ -15,10 +15,10 @@ for(const id of ['junction-i15-us6','junction-us6-spanish-fork']){
 console.log('Passed: Lehi label nearby; Spanish Fork shows one diamond while both real access nodes stay playable.');
 
 assert.equal(numberedBlackDots.get('hub:myton')?.number,56);
-assert.equal(neighbors('myton').length,1);
+assert.equal(neighbors('myton').length,2);
 assert.ok(!displayJunctionIds.has('myton'));
 assert.ok(!displayJunctionIds.has('junction-us40-myton'),'Adjacent highway split should not obscure dot 56 with a diamond');
-assert.equal(neighbors('junction-us40-myton').length,3);
+assert.ok(!spaces['junction-us40-myton'],'The overlapping highway access has been merged into dot 56');
 
 for(const [id,number] of [['price-scofield-2',245],['price-nine-mile-canyon-1',347]] as const){
  assert.equal(numberedBlackDots.get('space:'+id)?.number,number);

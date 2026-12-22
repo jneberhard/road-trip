@@ -68,6 +68,28 @@ for (let pass = 0; pass < 150; pass++) {
   }
   if (!moved) break;
 }
+// Enlarge the dense southeastern destination clusters schematically so
+// neither a star nor its hit target obscures a separate numbered road dot.
+// True geographic anchors and movement never change. Pick the closest free
+// half-unit position, with a 10.5-unit circle clearance to every road space
+// and the existing 17.2-unit separation between destination stars.
+const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley'];
+const southeasternRoadDots=Object.values(spaces).filter(s=>!destinationHubIds.has(s.id));
+for(const id of southeasternClearanceIds){
+  const marker=displayMarkerSeeds.find(m=>m.hub===id)!;
+  const anchor=spaces[id];
+  const localDots=southeasternRoadDots.filter(p=>Math.abs(p.x-anchor.x)<=41&&Math.abs(p.y-anchor.y)<=41);
+  const otherMarkers=displayMarkerSeeds.filter(m=>m.hub!==id&&Math.abs(m.x-anchor.x)<=48&&Math.abs(m.y-anchor.y)<=48);
+  let best:{x:number;y:number;distance:number}|undefined;
+  for(let dx=-30;dx<=30;dx+=.5)for(let dy=-30;dy<=30;dy+=.5){
+    const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
+    if(best&&distance>=best.distance)continue;
+    if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<10.5))continue;
+    if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<destinationStarRadius*2+1.25))continue;
+    best={x,y,distance};
+  }
+  if(best){marker.x=best.x;marker.y=best.y;}
+}
 export const destinationMarkerPositions = new Map(displayMarkerSeeds.map(marker => [marker.hub, marker]));
 // Paint the actual road course with cartographic spacing enlarged locally at
 // Bonneville only; the branch visibly ends at the same purple destination
