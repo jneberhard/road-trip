@@ -1,0 +1,59 @@
+{
+  "source": "UDOT Functional Class 0095PM official centerline, sampled on board at 0.35 map units and matched within 0.28 units.",
+  "spans": {
+    "monticello-bears-ears-3>monticello-bears-ears-4": [
+      [
+        0,
+        1
+      ]
+    ],
+    "monticello-bears-ears-4>monticello-bears-ears-5": [
+      [
+        0,
+        1
+      ]
+    ],
+    "monticello-bears-ears-5>monticello-bears-ears-6": [
+      [
+        0,
+        0.9629629629629629
+      ]
+    ],
+    "natural-bridges>natural-bridges-rainbow-bridge-1": [
+      [
+        0.43137254901960786,
+        0.6666666666666666
+      ]
+    ],
+    "blanding-dark-canyon-1>blanding-dark-canyon-2": [
+      [
+        0,
+        1
+      ]
+    ],
+    "blanding-dark-canyon-2>blanding-dark-canyon-3": [
+      [
+        0,
+        1
+      ]
+    ],
+    "blanding-dark-canyon-3>blanding-dark-canyon-4": [
+      [
+        0,
+        1
+      ]
+    ],
+    "us191-junction-natural-bridges-blanding-2--blanding--1>monticello-bears-ears-3": [
+      [
+        0,
+        1
+      ]
+    ],
+    "us191-junction-natural-bridges-blanding-2--blanding--1>blanding-dark-canyon-1": [
+      [
+        0,
+        1
+      ]
+    ]
+  }
+}

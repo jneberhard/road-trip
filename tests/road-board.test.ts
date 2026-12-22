@@ -8,7 +8,7 @@ const junction='junction-crescent';
 const outbound=neighbors(junction).find(edge=>edge.road==='Highway')!;
 assert.ok(outbound);
 assert.equal(neighbors(junction).filter(edge=>edge.road==='Freeway').length,2);
-for(const id of ['junction-i15-i70','junction-i70-cove-fort','junction-us191-sr211','junction-i15-us6','junction-i15-sr108']){
+for(const id of ['junction-i15-i70','junction-us191-sr211','junction-i15-us6','junction-i15-sr108']){
   assert.ok(boardJunctionIds.has(id),id);
   assert.ok(neighbors(id).length>=3,id);
   for(const edge of neighbors(id)){
@@ -87,7 +87,7 @@ console.log('Passed: junction geometry, road colors, drive-time spacing, old pos
 for (const [a, b] of [
   ['ogden-park-city-1', 'ogden-park-city-2'], // I-84 in Weber Canyon
   ['park-city-salt-lake-city-1', 'park-city-salt-lake-city-2'], // I-80 in Parleys Canyon
-  ['richfield-cove-fort-1', 'richfield-cove-fort-2'], // I-70 west of Richfield
+  ['junction-i15-i70', 'cove-fort-salina-1'], // I-70 west of Richfield
   ['salt-lake-city-spanish-fork-1', 'junction-i15-sr154'], // I-15
   ['salt-lake-city-snowbird-1','interstate-access-salt-lake-city-snowbird-1--salt-lake-city-snowbird-2--1'], // I-215/I-15
 ]) {

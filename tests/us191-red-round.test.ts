@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {boardJunctionIds,displayJunctionIds,neighbors,roadMapSegments,createGame,hydrateGame} from '../lib/game';
+import {boardJunctionIds,displayJunctionIds,neighbors,roadMapSegments,createGame,hydrateGame,spaces} from '../lib/game';
 import {blackDotLocationIds,paintedRoadSegments,roadColors} from '../lib/map-display';
 import audit from '../lib/us191-board-spans.json';
 assert.equal(displayJunctionIds.size,0);
@@ -7,6 +7,9 @@ assert.ok(boardJunctionIds.size>50);
 assert.equal(roadColors.Highway,'#d44444');
 for(const [key,spans] of Object.entries(audit.spans)){
  const [a,b]=key.split('>');
+ // Shared US-163 approaches near Bluff now use one red corridor instead
+ // of the retired copies. Their US-191 overlap is represented by a single edge.
+ if(!spaces[a]||!spaces[b]){assert.ok(a==='bluff'&&/^bluff-(valley-of-the-gods|goosenecks|navajo-mountain)-1$/.test(b),key);assert.ok(neighbors('us191-junction-bluff--bluff-monument-valley-1--1').some(e=>e.to==='us191-junction-bluff--bluff-monument-valley-1--2'&&e.road==='Highway'));continue;}
  const direct=roadMapSegments.find(s=>s.a===a&&s.b===b);
  if(spans.length===1&&spans[0][0]===0&&spans[0][1]===1){
   assert.ok(direct&&direct.road==='Highway',key);
