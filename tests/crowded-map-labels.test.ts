@@ -35,3 +35,32 @@ assert.equal(numberedBlackDots.get('space:spanish-fork-nephi-1')?.number,116);
 assert.ok(!displayJunctionIds.has('spanish-fork-nephi-1'));
 assert.ok(boardJunctionIds.has('spanish-fork-nephi-1'));
 assert.ok(displayJunctionIds.has('nephi')&&displayJunctionIds.has('spanish-fork'));
+
+for(const id of ['junction-i15-i70','junction-i70-cove-fort']){
+ assert.ok(boardJunctionIds.has(id));
+ assert.ok(!displayJunctionIds.has(id));
+ assert.ok(neighbors(id).length>=3);
+}
+
+assert.equal(numberedBlackDots.get('space:junction-us89-sr20')?.number,556);
+assert.ok(boardJunctionIds.has('junction-us89-sr20')&&!displayJunctionIds.has('junction-us89-sr20'));
+assert.equal(neighbors('junction-us89-sr20').length,3);
+
+assert.equal(numberedBlackDots.get('space:junction-us89-sr12')?.number,555);
+assert.ok(boardJunctionIds.has('junction-us89-sr12')&&!displayJunctionIds.has('junction-us89-sr12'));
+assert.ok(!displayJunctionIds.has('parowan'));
+
+assert.equal(numberedBlackDots.get('hub:hurricane')?.number,52);
+assert.ok(boardJunctionIds.has('hurricane')&&!displayJunctionIds.has('hurricane'));
+
+assert.equal(numberedBlackDots.get('space:junction-us89-hancock')?.number,557);
+assert.ok(boardJunctionIds.has('junction-us89-hancock')&&!displayJunctionIds.has('junction-us89-hancock'));
+
+assert.equal(numberedBlackDots.get('space:junction-us89-house-rock')?.number,558);
+assert.ok(boardJunctionIds.has('junction-us89-house-rock')&&!displayJunctionIds.has('junction-us89-house-rock'));
+
+assert.equal(numberedBlackDots.get('hub:enterprise')?.number,53);
+assert.ok(boardJunctionIds.has('enterprise')&&!displayJunctionIds.has('enterprise'));
+
+assert.equal(numberedBlackDots.get('hub:delta')?.number,7);
+assert.ok(boardJunctionIds.has('delta')&&!displayJunctionIds.has('delta'));

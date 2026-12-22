@@ -26,7 +26,7 @@ for(const [id,point,road] of branches){
  beginRoadChange(game,branch[0].to,road);confirmRoadChange(game,true);assert.ok(game.players[0].roadCardDue);
 }
 const paths=[
- ['kanab','kanab-page-1','kanab-page-2','junction-us89-house-rock','kanab-page-3','kanab-page-4','glen-canyon-dam','page'],
+ ['kanab','kanab-page-1','kanab-page-2','junction-us89-house-rock','kanab-page-3','kanab-page-4','glen-canyon-dam'],
  ['kanab','junction-us89-hancock','panguitch-kanab-4','panguitch-kanab-3','panguitch-kanab-2','panguitch-kanab-1','junction-us89-sr12','panguitch','junction-us89-sr20','panguitch-circleville-1','circleville']
 ];
 for(const path of paths){
@@ -47,4 +47,4 @@ for(const obsolete of ['kanab-the-wave-1','kanab-the-wave-2','kanab-the-wave-3',
 }
 const seen=new Set(['kanab']);for(const from of seen)for(const e of neighbors(from))seen.add(e.to);
 assert.equal(seen.size,Object.keys(spaces).length);
-console.log('Passed: red US-89 from Kanab to Page and Circleville, four actual red/green or red/charcoal shared junctions, mandatory turnoff cards, exact branch joins, old-save recovery, and all spaces connected.');
+console.log('Passed: red US-89 from Kanab to Glen Canyon Dam and Circleville, four actual red/green or red/charcoal shared junctions, mandatory turnoff cards, exact branch joins, old-save recovery, and all spaces connected.');

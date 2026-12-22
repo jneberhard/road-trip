@@ -159,3 +159,12 @@ Starvation Reservoir now has a single green SR-311 movement from Duchesne
 to the actual boat ramp. Fairfield's name stays near Fairfield, and the
 requested Myton/Price/Scofield/Nine Mile and Nephi–Spanish Fork marker
 shapes are round dots without changing legal road connections.
+
+The closely adjacent Goshen town and movie-set stop, Page and Glen Canyon
+Dam, and Scofield town/access have been consolidated into their destination
+stars to avoid redundant game moves. Real road approaches and saved
+positions/cones are preserved or migrated. Scipio–Salina now shows one
+US-50 midpoint and two approximately 17-minute moves. The overlapping
+Parowan I-15/SR-20 board paths share one blue mainline with actual
+interchange points 537 and 28; redundant access dots are retired.
+Requested individual diamonds render as ordinary round travel dots.

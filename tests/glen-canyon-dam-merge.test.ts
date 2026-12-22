@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {createGame,hydrateGame,destinationHubs,neighbors,roadMapSegments,spaces,hubs,allowed,move,roll,edgeKey,projectRoadPoint} from '../lib/game';
+import {blackDotLocationIds,numberedBlackDots,destinationMarkerPositions} from '../lib/map-display';
+const dam='glen-canyon-dam';
+assert.equal(spaces.page,undefined);
+assert.ok(!hubs.some(([id])=>id==='page'));
+assert.ok(!numberedBlackDots.has('hub:page')&&!blackDotLocationIds.has('page'));
+assert.deepEqual(destinationHubs(68),[dam]);
+assert.ok(neighbors(dam).every(e=>e.road==='Highway'));
+assert.deepEqual(neighbors(dam).map(e=>e.to).sort(),['kanab-page-4','page-grand-canyon-south-rim-1','page-kayenta-1','page-monument-valley-1']);
+const marker=destinationMarkerPositions.get(dam)!;
+assert.equal(marker.x,spaces[dam].x);assert.equal(marker.y,spaces[dam].y);
+const oldPage=projectRoadPoint([-111.454654,36.914723]);
+for(const segment of roadMapSegments.filter(s=>s.a===dam&&s.b.startsWith('page-'))){
+ assert.ok(segment.points.some(p=>Math.hypot(p.x-oldPage.x,p.y-oldPage.y)<1.5));
+ assert.ok(segment.estimatedMinutes!>=19&&segment.estimatedMinutes!<22);
+ assert.equal(segment.road,'Highway');
+}
+const game=createGame(2,0);
+game.players[0].pos='page';game.players[0].cones=['page',edgeKey('page',dam)];
+hydrateGame(game,blackDotLocationIds);
+assert.equal(game.players[0].pos,dam);
+assert.equal(new Set(game.players[0].cones).size,2);
+assert.ok(game.players[0].cones.every(id=>blackDotLocationIds.has(id)));
+game.players[0].cones=[];
+game.players[0].pos='kanab-page-4';game.players[0].road='Highway';game.players[0].cards=[];game.phase='roll';roll(game,6);
+assert.ok(allowed(game).some(e=>e.to===dam));move(game,dam);
+assert.equal(game.left,5);
+assert.ok(allowed(game).some(e=>e.to==='page-kayenta-1'));move(game,'page-kayenta-1');
+assert.equal(game.left,4);
+console.log('Passed: dot #372 removed; Dam card #68 is the through star, actual Page road geometry, one move per connection and migrated old driver/cones.');
