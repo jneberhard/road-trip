@@ -218,3 +218,5 @@ Click a home-base name in the itinerary, active-driver panel, or crew list to fo
 A playable US-160 shortcut connects the real AZ-98 junction (#325) via Tuba City to US-89 just south of #179. Dot 326 now marks the actual turnoff toward Rainbow Bridge access, sharing the green AZ-98 road and avoiding parallel duplicate dots.
 
 Dot 362 marks the actual US-163/Navajo Mountain Road turnoff, consolidating nearby shared-highway duplicate dots.
+
+Home-base cities use ordinary black dots rather than permanent yellow markers; clicking their names still highlights them.
