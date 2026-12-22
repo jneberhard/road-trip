@@ -86,7 +86,7 @@ export function projectRoadPoint([longitude,latitude]:[number,number]){
  const mercatorY=Math.log(Math.tan(Math.PI/4+latitude*Math.PI/360));
  return {x:18+(longitude-longitudeMin)/(longitudeMax-longitudeMin)*884,y:18+(mercatorMax-mercatorY)/(mercatorMax-mercatorMin)*1010};
 }
-export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
+export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='duchesne'?[-110.403085,40.163424]:id==='spiral-jetty'?goldenSpikeAccess.spiralParking:id==='golden-spike'?goldenSpikeAccess.goldenVisitor:id==='halls-crossing'?hallsCrossingAccess.terminal:id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
 const boundaryData=(roadMap as unknown as {stateBoundaries:{name:string;rings:[number,number][][]}[]}).stateBoundaries;
 export const stateBoundaryShapes=boundaryData.map(state=>({name:state.name,rings:state.rings.map(ring=>ring.map(point=>projectRoadPoint(point)))}));
 export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.74,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
@@ -333,6 +333,64 @@ if(damHighwayDot!=='glen-canyon-dam'){
  retargetedRoadDots.set(damHighwayDot,'glen-canyon-dam');delete spaces[damHighwayDot];
  verifiedJunctionIds.delete(damHighwayDot);knownBlackDotLocations.delete(damHighwayDot);
 }
+// US-40 is a continuous red highway through the Uintah Basin. The old
+// Duchesne geocode was 13 km north of the city, producing a doubled-back
+// route to an unrelated location. Use the signed downtown US-191 junction
+// and eliminate separate green/charcoal copies of the US-40 mainline.
+// UDOT: https://udot.utah.gov/projectpages/TIGSOWNER.gf?f=App+F+-+UBETS+Final+Report+April+2013+-+Rev+1.pdf
+// Geometry follows the existing routed road-map data, with junctions confirmed
+// by OSRM (Heber–Duchesne US-40, Duchesne–Roosevelt US-40/191).
+const uintahLegs:[string,string][]=[
+ ['heber-city','duchesne'],['duchesne','roosevelt'],['price','duchesne'],
+ ['myton','duchesne'],['roosevelt','starvation-reservoir'],
+ ['heber-city','soldier-hollow'],['heber-city','heber-valley-railroad']
+];
+const uintahOldDots=new Map<string,MapPoint>(),uintahLegacyPoints=new Map<string,MapPoint>();
+for(const [a,b] of uintahLegs){
+ const prefix=a+'-'+b+'-',belongs=(id:string)=>id===a||id===b||id.startsWith(prefix);
+ for(const seg of roadMapSegments.filter(seg=>belongs(seg.a)&&belongs(seg.b))){
+  uintahLegacyPoints.set(edgeKey(seg.a,seg.b),seg.points[Math.floor(seg.points.length/2)]);
+  edges.splice(edges.findIndex(e=>e.a===seg.a&&e.b===seg.b&&e.road===seg.road),1);
+  roadMapSegments.splice(roadMapSegments.indexOf(seg),1);
+ }
+ for(const id of Object.keys(spaces).filter(id=>id.startsWith(prefix))){
+  uintahOldDots.set(id,spaces[id]);delete spaces[id];knownBlackDotLocations.delete(id);
+ }
+}
+const heberDuchesne=routeCoords('heber-city','duchesne');
+const duchesneRoosevelt=routeCoords('duchesne','roosevelt');
+const priceDuchesne=routeCoords('price','duchesne');
+const heberJunction='junction-us40-us189',starvationJunction='junction-us40-starvation',
+ mytonJunction='junction-us40-myton';
+function createUintahJunction(id:string,name:string,point:LonLat){
+ spaces[id]={id,name,...projectRoadPoint(point),hub:false};verifiedJunctionIds.add(id);knownBlackDotLocations.add(id);
+}
+const heberTurn:LonLat=[-111.413646,40.492909];
+const starvationTurn:LonLat=[-110.412715,40.163469];
+const duchesneCenter:LonLat=[-110.403085,40.163424];
+const mytonTurn:LonLat=[-110.075083,40.193353];
+createUintahJunction(heberJunction,'US-40 / US-189 · Heber City',heberTurn);
+createUintahJunction(starvationJunction,'US-40 · Starvation Reservoir turnoff',starvationTurn);
+createUintahJunction(mytonJunction,'US-40 · Myton town access',mytonTurn);
+addRoute('heber-city',heberJunction,'Highway',[...heberDuchesne.slice(0,3),heberTurn],2);
+addRoute(heberJunction,starvationJunction,'Highway',[heberTurn,...heberDuchesne.slice(3,203),starvationTurn],78,'heber-city-duchesne');
+addRoute(starvationJunction,'duchesne','Highway',[starvationTurn,duchesneCenter],1);
+const mytonIndex=duchesneRoosevelt.findIndex(p=>p[0]===-110.095369);
+addRoute('duchesne',mytonJunction,'Highway',[duchesneCenter,...duchesneRoosevelt.slice(28,mytonIndex+1),mytonTurn],20.76,'duchesne-roosevelt');
+addRoute(mytonJunction,'roosevelt','Highway',[mytonTurn,...duchesneRoosevelt.slice(mytonIndex+1)],11.14);
+addRoute('price','duchesne','Highway',priceDuchesne.slice(0,275),75.9);
+addRoute(mytonJunction,'myton','County road',routeCoords('myton','duchesne').slice(0,5).reverse(),2);
+addRoute(starvationJunction,'starvation-reservoir','County road',routeCoords('roosevelt','starvation-reservoir').slice(37),10);
+for(const destination of ['soldier-hollow','heber-valley-railroad']){
+ const route=routeCoords('heber-city',destination);
+ addRoute(heberJunction,destination,'County road',route.slice(2),undefined,'heber-city-'+destination);
+}
+const uintahCandidates=[...new Set(roadMapSegments.filter(s=>[s.a,s.b].some(id=>[heberJunction,starvationJunction,mytonJunction,'duchesne','heber-city','roosevelt','price','myton','starvation-reservoir'].includes(id)||uintahLegs.some(([a,b])=>id.startsWith(a+'-'+b+'-')))).flatMap(s=>[s.a,s.b]))];
+for(const [id,old] of uintahOldDots){
+ if(spaces[id]){if((blackDotNumberIds as Array<[string,number]>).some(([numbered])=>numbered==='space:'+id))knownBlackDotLocations.add(id);continue;}
+ uintahLegacyPoints.set(id,old);
+ retargetedRoadDots.set(id,uintahCandidates.reduce((best,other)=>Math.hypot(spaces[other].x-old.x,spaces[other].y-old.y)<Math.hypot(spaces[best].x-old.x,spaces[best].y-old.y)?other:best));
+}
 // SR-28 and US-89 physically meet in downtown Gunnison (Utah Code 72-4-108).
 // Reuse numbered dot 343 as the junction rather than leaving it east on US-89.
 // The original Nephi–Salina route follows I-15/US-50; do not recolor or move
@@ -510,7 +568,7 @@ for(const id of Object.keys(spaces))if(id.startsWith('tremonton-golden-spike-')|
 // Obsolete points (including the deleted #298/#299 pair and old audited
 // interstate access point) recover to real nearby travel dots, not home.
 const spikeRecoveryCandidates=Object.keys(spaces).filter(id=>knownBlackDotLocations.has(id));
-const spikeLegacyPoints=new Map<string,MapPoint>();
+const spikeLegacyPoints=new Map<string,MapPoint>(uintahLegacyPoints);
 function closestSpikeDot(point:MapPoint){
  return spikeRecoveryCandidates.reduce((best,id)=>Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?id:best);
 }

@@ -113,3 +113,8 @@ map preview with localized labels. Click the preview or the county area
 to lock the regular playable map at detail zoom; the Exit SLC control
 restores the previous zoom and center. The SLC detail button supplies
 the same action for touch and keyboard users.
+
+US-40 is continuous red from Heber City through Duchesne and Roosevelt
+to Vernal. Duchesne is anchored at the actual downtown US-40/US-191
+junction; shared highway portions of the previous local/state paths
+are joined at their real turnoffs rather than painted a second color.
