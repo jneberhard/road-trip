@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {DestinationStar,destinationStarColor} from '../components/destination-star';
+
+for (const state of [{}, {highlight:'#e26b40'}, {highlight:'#1769aa'}, {home:true}]) {
+  const markup=renderToStaticMarkup(<svg><DestinationStar x={20} y={30} {...state}/></svg>);
+  assert.match(markup, /translate\(20,30\)/);
+  assert.match(markup, /data-destination-star="true"/);
+  assert.equal(destinationStarColor,'#7737b6');
+  assert.match(markup, /fill="#7737b6"/);
+  const points=markup.match(/<polygon[^>]+points="([^"]+)"/)?.[1];
+  assert.equal(points?.split(' ').length,10);
+  if ('highlight' in state) assert.ok(markup.includes(`stroke="${state.highlight}"`));
+}
+console.log('Passed: five-point purple star remains purple when reachable, switching road colors, or home.');
