@@ -212,3 +212,5 @@ Daybreak/11800 South to the existing Bingham Canyon Mine approach.
 I-84/SR-30 dot 16 uses the official interchange, replacing the redundant
 state-line dot 15 and duplicated access; Malad dot 18 is at the real I-15
 exit, removing the downtown loop. Tremonton 14 and Preston 20 are circular.
+
+Click a home-base name in the itinerary, active-driver panel, or crew list to focus and highlight it on the appropriate board map, without taking a move.
