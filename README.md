@@ -45,3 +45,16 @@ and the matching Interstate numbers. Original dots stay put; changes of
 class inside a leg get an access dot. These are board-scale approximations,
 not turn-by-turn navigation. Freeways are painted last so parallel destination
 routes and their outlines cannot cover them.
+
+### Board relief and hydrography
+
+The illustrated mountain symbols follow generalized range locations, including
+USGS GNIS Landform mapped coordinates in `lib/utah-mountain-ranges.json`.
+Canyon symbols use documented NPS/BLM/USGS locations in `lib/canyon-features.json`;
+their artwork and dimensions are schematic, not measured canyon boundaries.
+Bear Lake's shoreline is generalized from OpenStreetMap waterbody relation
+19626553. Lake Powell uses a generalized USGS National Hydrography Dataset
+mapped shoreline, not a live reservoir-level boundary. The San Juan River
+centerline derives from USGS NLDI/NHDPlus mainstem flowlines. The source data
+and citations are in the corresponding JSON files. These graphic layers do
+not create, block or modify road spaces.

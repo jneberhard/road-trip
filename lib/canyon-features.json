@@ -1,0 +1,123 @@
+[
+  {
+    "id": "zion-canyon",
+    "name": "Zion Canyon",
+    "center": [-112.957, 37.266],
+    "angle": 68,
+    "length": 20,
+    "width": 9,
+    "kind": "gorge",
+    "source": "https://www.nps.gov/zion/planyourvisit/traildescriptions.htm",
+    "locationNote": "Representative central Virgin River canyon north of NPS Zion Canyon Visitor Center; not the broader park centroid."
+  },
+  {
+    "id": "kolob-canyons",
+    "name": "Kolob Canyons",
+    "center": [-113.201934, 37.435511],
+    "angle": -22,
+    "length": 14,
+    "width": 7,
+    "kind": "gorge",
+    "source": "https://www.nps.gov/planyourvisit/event-details.htm?id=5A3C9A7C-D939-68CE-FBD7D14CC30FBADD",
+    "locationNote": "Official NPS guided hike coordinates in the Kolob Canyons district."
+  },
+  {
+    "id": "bryce-amphitheater",
+    "name": "Bryce Amphitheater",
+    "center": [-112.159, 37.622186],
+    "angle": 75,
+    "length": 17,
+    "width": 9,
+    "kind": "amphitheater",
+    "source": "https://www.nps.gov/planyourvisit/event-details.htm?id=EF81B7D7-E4DB-3EE9-6DAFFABF220439EC",
+    "locationNote": "Immediately east of the documented Sunset Point rim, centered in the erosional amphitheater rather than implying a river gorge."
+  },
+  {
+    "id": "nine-mile-canyon",
+    "name": "Nine Mile Canyon",
+    "center": [-110.1666944, 39.78546111],
+    "angle": -10,
+    "length": 26,
+    "width": 8,
+    "kind": "gorge",
+    "source": "https://www.blm.gov/visit/daddy-canyon-trailhead",
+    "locationNote": "BLM exact coordinates at the Daddy Canyon trailhead in Nine Mile Canyon."
+  },
+  {
+    "id": "little-grand-canyon",
+    "name": "Little Grand Canyon",
+    "center": [-110.7494222, 39.09594722],
+    "angle": -10,
+    "length": 21,
+    "width": 9,
+    "kind": "gorge",
+    "source": "https://www.blm.gov/visit/wedge",
+    "locationNote": "BLM exact Wedge Overlook coordinates above the San Rafael River canyon."
+  },
+  {
+    "id": "canyonlands-confluence",
+    "name": "Canyonlands River Canyons",
+    "center": [-109.883102416992, 38.2717704772949],
+    "angle": 65,
+    "length": 30,
+    "width": 14,
+    "kind": "gorge",
+    "source": "https://npgallery.nps.gov/AssetDetail/d92c5d14-d904-4ee7-a72c-fe5cdc003bef",
+    "locationNote": "NPS georeferenced Green and Colorado river confluence photograph; use distinctive converging-wall icon if practical."
+  },
+  {
+    "id": "grand-wash",
+    "name": "Grand Wash",
+    "center": [-111.192494, 38.278218],
+    "angle": 28,
+    "length": 17,
+    "width": 7,
+    "kind": "gorge",
+    "source": "https://www.nps.gov/planyourvisit/event-details.htm?id=AA7AA276-9DFF-06CD-C85BC9038462EF0A",
+    "locationNote": "Official NPS trailhead coordinates where the Grand Wash canyon opens onto Highway 24."
+  },
+  {
+    "id": "glen-canyon",
+    "name": "Glen Canyon",
+    "center": [-110.7718311, 37.51841301],
+    "angle": 38,
+    "length": 24,
+    "width": 11,
+    "kind": "gorge",
+    "source": "https://www.nps.gov/articles/parks-in-space.htm",
+    "locationNote": "NPS representative Glen Canyon National Recreation Area coordinates associated with its winding canyon waterways."
+  },
+  {
+    "id": "buckskin-gulch",
+    "name": "Buckskin Gulch",
+    "center": [-112.0001136, 37.06608971],
+    "angle": 35,
+    "length": 15,
+    "width": 6,
+    "kind": "slot",
+    "source": "https://www.blm.gov/visit/buckskin-gulch-day-use",
+    "locationNote": "BLM trailhead at upper Buckskin Gulch."
+  },
+  {
+    "id": "grand-canyon",
+    "name": "Grand Canyon",
+    "center": [-112.6836024, 36.17280161],
+    "angle": -15,
+    "length": 51,
+    "width": 17,
+    "kind": "gorge",
+    "source": "https://www.nps.gov/articles/parks-in-space.htm",
+    "locationNote": "NPS representative Grand Canyon river-gorge coordinates west of the main rim visitor gateways; entirely within the current Arizona map extent."
+  },
+  {
+    "id": "spanish-fork-canyon",
+    "name": "Spanish Fork Canyon",
+    "center": [-111.547970498541, 40.0496781159097],
+    "angle": 30,
+    "length": 20,
+    "width": 8,
+    "kind": "gorge",
+    "source": "https://waterdata.usgs.gov/monitoring-location/USGS-10150500/statistics/",
+    "locationNote": "USGS exact Spanish Fork River at Castilla coordinates on US-6 canyon corridor."
+  }
+]

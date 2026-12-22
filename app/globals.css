@@ -38,3 +38,14 @@
  .play-map-controls{margin:0;max-width:100%;flex-wrap:wrap}
  .play-map-toolbar{align-items:flex-start;flex-direction:column;gap:6px;padding:8px}
 }
+
+/* Keep marker names compact when automatic destination details appear. */
+.play-map.shows-destinations .map-place-names .destination-place-name{font-size:4.3px;font-weight:700}
+.play-map .map-scroll{user-select:none}
+.map-navigation-hint{font-size:10px;color:#65715f;line-height:1.3}
+@media(pointer:coarse){.map-navigation-hint{display:none}}
+
+.map-place-names .town-place-name{font-size:5px;font-weight:600}
+
+.lake-label{fill:#357581;font-size:7px;font-weight:750;letter-spacing:.7px;paint-order:stroke;stroke:#c9e0e3;stroke-width:1.5px;stroke-linejoin:round}
+.play-map:not(.shows-destinations) .lake-label{display:none}

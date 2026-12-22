@@ -1,9 +1,17 @@
 import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
 import roadMap from './road-map-data.json';
+import mesquiteLasVegas from './mesquite-las-vegas.json';
+import i70Colorado from './i70-colorado.json';
+import bonnevilleAccess from './bonneville-access.json';
+import bearLakeShoreline from './bear-lake-shoreline.json';
+import lakePowellShoreline from './lake-powell-shoreline.json';
+import sanJuanRiver from './san-juan-river.json';
 import interstateBoardSpans from './interstate-board-spans.json';
 import verifiedRoadLinks from './verified-road-links.json';
 import blackDotNumberIds from './black-dot-number-ids.json';
+import nineMileCanyonSpur from './nine-mile-canyon-spur.json';
+import evanstonBearLakeRoad from './evanston-bear-lake-road.json';
 export type Road = 'Freeway' | 'Highway' | 'State road' | 'County road';
 export type StopType='easy'|'hard'|'education';
 export type StopMix=Record<StopType,number>;
@@ -19,7 +27,7 @@ const sourceHubs = [
  ['zion','Springdale / Zion',143,1039],['st-george','St. George',168,1077],['kanab','Kanab',342,1046],['monument-valley','Monument Valley',781,1030],
  ['blanding','Blanding',751,970],['goblin-valley','Goblin Valley',599,698],['flaming-gorge','Flaming Gorge',683,168],['evanston','Evanston, WY',558,166],
  ['fillmore','Fillmore',340,819],['bluff','Bluff',748,1022],
- ['brigham-city','Brigham City',374,142],['tremonton','Tremonton',358,91],['i84-idaho-border','I-84 · Idaho line',334,24],['i84-sr30-junction','I-84 / SR-30',290,53],['boise','Boise, ID',124,185],['malad-city','Malad City, ID',385,66],['pocatello','Pocatello, ID',400,116],['preston','Preston, ID',355,55],['garden-city','Garden City',425,96],
+ ['brigham-city','Brigham City',374,142],['tremonton','Tremonton',358,91],['i84-idaho-border','I-84 · Idaho line',334,24],['i84-sr30-junction','I-84 / SR-30',290,53],['malad-city','Malad City, ID',385,66],['pocatello','Pocatello, ID',400,116],['preston','Preston, ID',355,55],['garden-city','Garden City',425,96],
  ['coalville','Coalville',517,257],['echo','Echo',503,232],['rock-springs','Rock Springs, WY',827,167],['tooele','Tooele',261,329],
  ['grantsville','Grantsville',236,349],['farmington','Farmington',364,220],['kaysville','Kaysville',373,205],['layton','Layton',377,190],
  ['antelope-island','Antelope Island',305,205],['slc-airport','Salt Lake City Airport',340,239],['sandy','Sandy',352,295],['draper','Draper',359,315],
@@ -55,6 +63,8 @@ const sourceHubs = [
  ['rainbow-bridge','Rainbow Bridge - NM',612,1058],['hovenweep','Hovenweep - NM',812,1010],['san-rafael-swell','San Rafael Swell',499,658],
  ['wilberg-mine','Wilberg Mine',470,652],['dead-horse-point','Dead Horse Point',777,757],['utah-fairgrounds','Utah State Fairgrounds',343,266],
  ['bonneville-salt-flats','Bonneville Salt Flats',96,278],['utah-olympic-park','Utah Olympic Park',458,310],['heber-valley-railroad','Heber Valley Railroad',528,354],
+ ['las-vegas','Las Vegas, NV',139,1012],
+ ['grand-junction','Grand Junction, CO',893,622],
 ] as const;
 const mapPoints = Object.values(roadMap.locations) as [number,number][];
 const mapLongitudes = mapPoints.map(([longitude])=>longitude);
@@ -65,22 +75,20 @@ export function projectRoadPoint([longitude,latitude]:[number,number]){
  const mercatorY=Math.log(Math.tan(Math.PI/4+latitude*Math.PI/360));
  return {x:18+(longitude-longitudeMin)/(longitudeMax-longitudeMin)*884,y:18+(mercatorMax-mercatorY)/(mercatorMax-mercatorMin)*1010};
 }
-export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
+export const hubs=sourceHubs.map(([id,name,oldX,oldY])=>{const point=id==='bonneville-salt-flats'?bonnevilleAccess.parking:id==='las-vegas'?mesquiteLasVegas.lasVegas:id==='nine-mile-canyon'?nineMileCanyonSpur.destination:id==='grand-junction'?i70Colorado.grandJunction:(roadMap.locations as Record<string,number[]>)[id];const projected=point?.length===2?projectRoadPoint([point[0],point[1]]):{x:oldX,y:oldY};return [id,name,projected.x,projected.y] as const;});
 const boundaryData=(roadMap as unknown as {stateBoundaries:{name:string;rings:[number,number][][]}[]}).stateBoundaries;
 export const stateBoundaryShapes=boundaryData.map(state=>({name:state.name,rings:state.rings.map(ring=>ring.map(point=>projectRoadPoint(point)))}));
-export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.48,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
+export const stateLabels=[['NEVADA',[-114.35,39.55]],['IDAHO',[-112.15,42.3]],['WYOMING',[-109.55,41.65]],['COLORADO',[-108.74,38.85]],['ARIZONA',[-111.15,36.12]],['UTAH',[-111.5,39.6]]].map(([name,point])=>({name:name as string, ...projectRoadPoint(point as [number,number])}));
 const geoLine=(points:[number,number][])=>points.map(point=>projectRoadPoint(point));
 // Generalized landform outlines in lon/lat, positioned against the same projection as roads.
 export const lakeShapes=[
+ {name:'Bear Lake',rings:bearLakeShoreline.rings},
  {name:'Great Salt Lake',rings:[[[-112.0895,41.335],[-112.105,41.38],[-112.12,41.43],[-112.12,41.49],[-112.105,41.53],[-112.095,41.57],[-112.10,41.60],[-112.14,41.63],[-112.20,41.65],[-112.30,41.66],[-112.40,41.65],[-112.49,41.62],[-112.59,41.58],[-112.66,41.50],[-112.68,41.40],[-112.71,41.36],[-112.76,41.40],[-112.82,41.47],[-112.89,41.56],[-112.97,41.64],[-113.06,41.71],[-113.15,41.75],[-113.21,41.72],[-113.22,41.64],[-113.20,41.55],[-113.17,41.46],[-113.145,41.335],[-113.16,41.27],[-113.18,41.14],[-113.17,41.02],[-113.10,40.92],[-112.96,40.86],[-112.78,40.81],[-112.59,40.79],[-112.40,40.80],[-112.27,40.84],[-112.19,40.90],[-112.15,41.00],[-112.12,41.11],[-112.10,41.22],[-112.09,41.33],[-112.0895,41.335]]] },
- {name:'Lake Powell',rings:[
-  [[-110.43,37.90],[-110.39,37.87],[-110.36,37.83],[-110.32,37.78],[-110.34,37.73],[-110.29,37.69],[-110.31,37.64],[-110.25,37.60],[-110.28,37.54],[-110.22,37.49],[-110.26,37.44],[-110.19,37.40],[-110.22,37.34],[-110.16,37.29],[-110.17,37.24],[-110.11,37.18],[-110.13,37.12],[-110.08,37.06],[-110.12,37.00],[-110.19,36.95],[-110.29,36.92],[-110.42,36.92],[-110.55,36.93],[-110.68,36.94],[-110.82,36.97],[-110.92,36.97],[-111.01,36.91],[-111.12,36.90],[-111.23,36.92],[-111.37,36.92],[-111.48,36.97],[-111.48,37.02],[-111.41,37.07],[-111.32,37.11],[-111.22,37.16],[-111.12,37.20],[-111.03,37.24],[-110.96,37.29],[-110.89,37.31],[-110.84,37.35],[-110.80,37.40],[-110.77,37.45],[-110.75,37.51],[-110.75,37.56],[-110.71,37.61],[-110.67,37.65],[-110.64,37.70],[-110.60,37.74],[-110.56,37.78],[-110.53,37.82],[-110.48,37.87],[-110.43,37.90]],
-  [[-111.62,37.75],[-111.57,37.71],[-111.54,37.67],[-111.48,37.63],[-111.43,37.60],[-111.39,37.55],[-111.35,37.51],[-111.29,37.48],[-111.25,37.44],[-111.19,37.42],[-111.13,37.42],[-111.08,37.44],[-111.00,37.45],[-110.92,37.44],[-110.84,37.41],[-110.77,37.40],[-110.82,37.44],[-110.91,37.48],[-111.00,37.50],[-111.08,37.50],[-111.13,37.49],[-111.19,37.51],[-111.24,37.55],[-111.29,37.58],[-111.35,37.62],[-111.41,37.66],[-111.47,37.70],[-111.54,37.76],[-111.62,37.75]],
-  [[-110.20,37.42],[-110.12,37.40],[-110.06,37.36],[-109.99,37.33],[-109.92,37.31],[-109.85,37.28],[-109.79,37.26],[-109.76,37.22],[-109.81,37.20],[-109.87,37.22],[-109.94,37.24],[-110.01,37.26],[-110.07,37.29],[-110.13,37.31],[-110.18,37.34],[-110.23,37.37],[-110.20,37.42]]]},
+ {name:'Lake Powell',rings:lakePowellShoreline.rings},
  {name:'Utah Lake',rings:[[[-111.91,40.28],[-111.84,40.34],[-111.75,40.34],[-111.69,40.31],[-111.66,40.23],[-111.68,40.15],[-111.73,40.08],[-111.82,40.07],[-111.89,40.12],[-111.92,40.20],[-111.91,40.28]]]}
 ];
 export const islandShapes=[{name:'Antelope Island',points:geoLine([[-112.27,41.15],[-112.22,41.17],[-112.17,41.16],[-112.12,41.13],[-112.10,41.09],[-112.12,41.05],[-112.10,41.01],[-112.11,40.97],[-112.14,40.93],[-112.16,40.89],[-112.21,40.87],[-112.26,40.90],[-112.29,40.95],[-112.30,41.00],[-112.32,41.05],[-112.31,41.10],[-112.27,41.15]])}];
-export const mappedLakes=lakeShapes.filter(lake=>lake.name!=='Lake Powell').map(lake=>({...lake,rings:lake.rings.map(ring=>geoLine(ring.map(([lon,lat])=>[lon,lat])))}));
+export const mappedLakes=lakeShapes.map(lake=>({...lake,rings:lake.rings.map(ring=>geoLine(ring.map(([lon,lat])=>[lon,lat])))}));
 const landform=(name:string,ring:[number,number][],label:[number,number],angle=0)=>({name,points:geoLine(ring),label:projectRoadPoint(label),angle});
 export const mountainShapes=[
  landform('Uinta Mountains',[[-111.72,40.55],[-111.48,40.64],[-111.24,40.72],[-111.02,40.69],[-110.81,40.77],[-110.61,40.79],[-110.41,40.76],[-110.19,40.83],[-109.98,40.89],[-109.75,40.91],[-109.56,40.82],[-109.75,40.72],[-109.98,40.67],[-110.20,40.62],[-110.42,40.63],[-110.64,40.59],[-110.86,40.60],[-111.08,40.55],[-111.31,40.51],[-111.52,40.48],[-111.72,40.55]],[-110.55,40.68],-4),
@@ -92,21 +100,26 @@ export const mountainShapes=[
 // Bonneville Salt Flats outline around the Speedway, just north of I-80 and east of the Nevada line.
 export const saltFlatsShape=geoLine([[-113.88,40.765],[-113.85,40.79],[-113.80,40.83],[-113.76,40.86],[-113.72,40.88],[-113.70,40.89],[-113.68,40.88],[-113.71,40.86],[-113.73,40.81],[-113.75,40.81],[-113.75,40.775],[-113.78,40.775],[-113.78,40.758],[-113.94,40.755],[-113.92,40.77],[-113.88,40.765]]);
 export const riverShapes=[
+ {name:sanJuanRiver.name,points:geoLine(sanJuanRiver.coordinates as LonLat[])},
  {name:'Green River',points:geoLine([[-109.43,40.91],[-109.57,40.76],[-109.64,40.58],[-109.59,40.39],[-109.68,40.19],[-109.80,40.02],[-109.76,39.80],[-109.84,39.61],[-109.93,39.41],[-110.02,39.20],[-110.16,38.995],[-110.18,38.79],[-110.15,38.57],[-110.05,38.38],[-109.96,38.22],[-110.00,38.18]])},
  {name:'Colorado River',points:geoLine([[-109.04,39.45],[-109.17,39.30],[-109.33,39.13],[-109.52,38.97],[-109.60,38.78],[-109.57,38.59],[-109.56,38.48],[-109.63,38.35],[-109.76,38.27],[-109.90,38.22],[-110.00,38.18],[-110.04,38.02],[-110.10,37.82],[-110.16,37.61],[-110.58,37.56],[-110.76,37.50],[-110.84,37.44],[-110.84,37.36],[-110.75,37.28],[-110.70,37.10],[-110.87,37.00],[-111.04,36.94],[-111.19,36.93],[-111.31,36.98],[-111.40,36.98],[-111.483,36.936]])},
  {name:'Sevier River',points:geoLine([[-112.50,37.51],[-112.43,37.72],[-112.30,37.95],[-112.25,38.18],[-112.16,38.40],[-112.12,38.64],[-112.08,38.77],[-111.96,38.91],[-111.86,39.02],[-111.78,39.17],[-111.86,39.31],[-112.04,39.38],[-112.28,39.36],[-112.52,39.32],[-112.75,39.27],[-112.96,39.15],[-113.03,39.10]])},
 ];
-export const riverLabels=[['Green River',[-110.38,39.12]]].map(([name,point])=>({name:name as string,...projectRoadPoint(point as [number,number])}));
+export const riverLabels=[['Green River',[-110.38,39.12]],[sanJuanRiver.name,sanJuanRiver.label]].map(([name,point])=>({name:name as string,...projectRoadPoint(point as [number,number])}));
 export const sevierLakeShape=geoLine([[-113.17,39.16],[-113.04,39.22],[-112.89,39.20],[-112.78,39.14],[-112.78,39.06],[-112.88,39.01],[-113.04,39.00],[-113.17,39.06],[-113.17,39.16]]);
 export const bookCliffsShape=landform('Book Cliffs',[[-110.30,39.28],[-110.28,39.35],[-110.21,39.34],[-110.06,39.35],[-109.82,39.32],[-109.56,39.28],[-109.38,39.22],[-109.48,39.15],[-109.75,39.18],[-110.00,39.20],[-110.25,39.18],[-110.32,39.19],[-110.31,39.22],[-110.30,39.28]],[-109.88,39.265],0);
 export type Space={id:string;name:string;x:number;y:number;hub:boolean};
 export type Edge={a:string;b:string;road:Road;barrel:boolean};
 export const spaces: Record<string,Space> = Object.fromEntries(hubs.map(([id,name,x,y])=>[id,{id,name,x,y,hub:true}]));
-const knownBlackDotLocations=new Set<string>((blackDotNumberIds as Array<[string,number]>).map(([id])=>id.slice(id.indexOf(':')+1)).filter(id=>id!=='monument-valley-kayenta-1'));
+// Removed Boise's branch but kept the original projection so old saved
+// label overrides and all remaining road IDs retain their coordinates.
+const isRetiredBoiseLocation=(id:string)=>id==='boise'||id.startsWith('i84-idaho-border-boise-')||id.startsWith('boise-i84-idaho-border-');
+const isRetiredBoiseCone=(id:string)=>id.split('|').some(isRetiredBoiseLocation);
+const knownBlackDotLocations=new Set<string>((blackDotNumberIds as Array<[string,number]>).map(([id])=>id.slice(id.indexOf(':')+1)).filter(id=>id!=='monument-valley-kayenta-1'&&!isRetiredBoiseLocation(id)));
 export const edges:Edge[]=[];
 const routeDefinitions:[string,string,Road][]=[
  // Interstates and interstate connectors
- ['st-george','mesquite','Freeway'],['st-george','cedar-city','Freeway'],['cedar-city','beaver','Freeway'],['beaver','fillmore','Freeway'],['fillmore','nephi','Freeway'],['nephi','payson','Freeway'],['payson','spanish-fork','Freeway'],['spanish-fork','provo','Freeway'],['provo','orem','Freeway'],['orem','lehi','Freeway'],['lehi','draper','Freeway'],['draper','sandy','Freeway'],['sandy','salt-lake-city','Freeway'],['salt-lake-city','farmington','Freeway'],['farmington','kaysville','Freeway'],['kaysville','layton','Freeway'],['layton','ogden','Freeway'],['ogden','brigham-city','Freeway'],['brigham-city','tremonton','Freeway'],['tremonton','i84-idaho-border','Freeway'],['i84-idaho-border','i84-sr30-junction','Freeway'],['i84-sr30-junction','park-valley','State road'],['park-valley','oasis','State road'],['oasis','west-wendover','Freeway'],['i84-idaho-border','boise','Freeway'],['tremonton','malad-city','Freeway'],['malad-city','pocatello','Freeway'],['tremonton','preston','Highway'],
+ ['st-george','mesquite','Freeway'],['st-george','cedar-city','Freeway'],['cedar-city','beaver','Freeway'],['beaver','fillmore','Freeway'],['fillmore','nephi','Freeway'],['nephi','payson','Freeway'],['payson','spanish-fork','Freeway'],['spanish-fork','provo','Freeway'],['provo','orem','Freeway'],['orem','lehi','Freeway'],['lehi','draper','Freeway'],['draper','sandy','Freeway'],['sandy','salt-lake-city','Freeway'],['salt-lake-city','farmington','Freeway'],['farmington','kaysville','Freeway'],['kaysville','layton','Freeway'],['layton','ogden','Freeway'],['ogden','brigham-city','Freeway'],['brigham-city','tremonton','Freeway'],['tremonton','i84-idaho-border','Freeway'],['i84-idaho-border','i84-sr30-junction','Freeway'],['i84-sr30-junction','park-valley','State road'],['park-valley','oasis','State road'],['oasis','west-wendover','Freeway'],['tremonton','malad-city','Freeway'],['malad-city','pocatello','Freeway'],['tremonton','preston','Highway'],
  ['salt-lake-city','tooele','Freeway'],['salt-lake-city','grantsville','Freeway'],['tooele','grantsville','Highway'],['grantsville','west-wendover','Freeway'],['salt-lake-city','echo','Freeway'],['ogden','echo','Freeway'],['echo','coalville','Freeway'],['coalville','evanston','Freeway'],['evanston','rock-springs','Freeway'],
  ['cove-fort','salina','Freeway'],['salina','green-river','Freeway'],['green-river','cisco','Freeway'],
  // US highways
@@ -120,13 +133,14 @@ const routeDefinitions:[string,string,Road][]=[
  ['ogden','park-city','State road'],['park-city','salt-lake-city','State road'],['nephi','delta','State road'],['delta','milford','State road'],['milford','baker','State road'],['richfield','cove-fort','State road'],
  ['richfield','loa','State road'],['loa','torrey','State road'],['torrey','hanksville','State road'],['hanksville','green-river','State road'],['torrey','boulder','State road'],['boulder','escalante','State road'],['escalante','cannonville','State road'],['cannonville','bryce-canyon','State road'],['bryce-canyon','panguitch','State road'],['panguitch','circleville','Highway'],['panguitch','parowan','State road'],['parowan','cedar-city','State road'],
  ['hanksville','natural-bridges','State road'],['natural-bridges','blanding','State road'],['bluff','monument-valley','State road'],['monument-valley','kayenta','State road'],['moab','arches','State road'],['moab','canyonlands','State road'],['green-river','goblin-valley','State road'],['price','scofield','State road'],['price','duchesne','State road'],['vernal','flaming-gorge','State road'],['flaming-gorge','manila','State road'],['manila','dutch-john','State road'],['dutch-john','mountain-view','County road'],
- ['west-wendover','bonneville-salt-flats','County road'],['logan','bear-lake','County road'],['park-city','utah-olympic-park','County road'],['heber-city','heber-valley-railroad','County road'],['heber-city','mirror-lake','County road'],['mirror-lake','evanston','State road'],['salt-lake-city','utah-fairgrounds','County road'],['spanish-fork','camp-floyd','County road'],['natural-bridges','halls-crossing','State road'],
+ ['logan','bear-lake','County road'],['park-city','utah-olympic-park','County road'],['heber-city','heber-valley-railroad','County road'],['heber-city','mirror-lake','County road'],['mirror-lake','evanston','State road'],['salt-lake-city','utah-fairgrounds','County road'],['spanish-fork','camp-floyd','County road'],['natural-bridges','halls-crossing','State road'],
  ['salt-lake-city','antelope-island','County road'],['salt-lake-city','slc-airport','County road'],['tooele','dugway','State road'],['vernon','simpson-springs','County road'],['goshen','vernon','County road'],['camp-floyd','vernon','State road'],['delta','topaz-mountain','County road'],['nephi','jericho','County road'],['nephi','goshen','County road'],['spanish-fork','fairfield','County road'],['park-city','soldier-hollow','County road'],['heber-city','soldier-hollow','County road'],
- ['salt-lake-city','snowbird','County road'],['sandy','living-planet-aquarium','County road'],['farmington','lagoon','County road'],['ogden','hill-aerospace-museum','County road'],['salt-lake-city','hogle-zoo','County road'],['salt-lake-city','temple-square','County road'],['salt-lake-city','this-is-the-place','County road'],['ogden','weber-state','County road'],['salt-lake-city','uofu','County road'],['provo','byu','County road'],['orem','uvu','County road'],['logan','usu','County road'],['ephraim','snow-college','County road'],['cedar-city','suu','County road'],['st-george','utah-tech','County road'],['spanish-fork','timpanogos-cave','County road'],['spanish-fork','mount-timpanogos','County road'],['salt-lake-city','bingham-canyon-mine','County road'],['tooele','spiral-jetty','County road'],['roosevelt','starvation-reservoir','County road'],['preston','lava-hot-springs','County road'],['nephi','yuba-i15-exit','Freeway'],['yuba-i15-exit','yuba-state-park','County road'],['yuba-state-park','salina','State road'],['fillmore','meadow','County road'],['salina','meadow-lava-tubes','County road'],['richfield','fremont-indian','County road'],['torrey','capitol-reef','County road'],['cortez','mesa-verde','County road'],['monticello','bears-ears','County road'],['escalante','grand-staircase','County road'],['kanab','fort-kanab','County road'],['natural-bridges','rainbow-bridge','County road'],['blanding','hovenweep','County road'],['green-river','san-rafael-swell','County road'],['ephraim','wilberg-mine','County road'],['price','wilberg-mine','State road'],['moab','dead-horse-point','County road'],['blanding','edge-of-cedars','County road'],['blanding','newspaper-rock','County road'],['page','glen-canyon-dam','County road'],['cedar-city','enterprise','State road'],['enterprise','mountain-meadows','State road'],['st-george','hurricane','State road'],['salina','ephraim','Highway'],['price','scofield-reservoir','County road'],['goshen','goshen-movie-set','County road'],['farmington','cherry-hill','County road'],['tremonton','golden-spike','County road'],['price','nine-mile-canyon','State road'],['nephi','little-sahara','County road'],['parowan','cedar-breaks','County road'],['coyote-gulch','hole-in-rock','County road'],['kanab','the-wave','County road'],['hurricane','zion','State road'],['st-george','snow-canyon','County road'],['escalante','coyote-gulch','County road'],['blanding','dark-canyon','County road'],['bluff','valley-of-the-gods','County road'],['bluff','navajo-mountain','County road'],['bluff','goosenecks','County road'],['kanab','coral-pink-sand-dunes','County road'],['vernal','dinosaur-nm','County road'],['myton','duchesne','County road'],['ephraim','manti','Highway'],['hurricane','enterprise','State road'],['page','monument-valley','Highway']
+ ['salt-lake-city','snowbird','County road'],['sandy','living-planet-aquarium','County road'],['farmington','lagoon','County road'],['ogden','hill-aerospace-museum','County road'],['salt-lake-city','hogle-zoo','County road'],['salt-lake-city','temple-square','County road'],['salt-lake-city','this-is-the-place','County road'],['ogden','weber-state','County road'],['salt-lake-city','uofu','County road'],['provo','byu','County road'],['orem','uvu','County road'],['logan','usu','County road'],['ephraim','snow-college','County road'],['cedar-city','suu','County road'],['st-george','utah-tech','County road'],['spanish-fork','timpanogos-cave','County road'],['spanish-fork','mount-timpanogos','County road'],['salt-lake-city','bingham-canyon-mine','County road'],['tooele','spiral-jetty','County road'],['roosevelt','starvation-reservoir','County road'],['preston','lava-hot-springs','County road'],['nephi','yuba-i15-exit','Freeway'],['yuba-i15-exit','yuba-state-park','County road'],['yuba-state-park','salina','State road'],['fillmore','meadow','County road'],['salina','meadow-lava-tubes','County road'],['richfield','fremont-indian','County road'],['torrey','capitol-reef','County road'],['cortez','mesa-verde','County road'],['monticello','bears-ears','County road'],['escalante','grand-staircase','County road'],['kanab','fort-kanab','County road'],['natural-bridges','rainbow-bridge','County road'],['blanding','hovenweep','County road'],['green-river','san-rafael-swell','County road'],['ephraim','wilberg-mine','County road'],['price','wilberg-mine','State road'],['moab','dead-horse-point','County road'],['blanding','edge-of-cedars','County road'],['blanding','newspaper-rock','County road'],['page','glen-canyon-dam','County road'],['cedar-city','enterprise','State road'],['enterprise','mountain-meadows','State road'],['st-george','hurricane','State road'],['salina','ephraim','Highway'],['price','scofield-reservoir','County road'],['goshen','goshen-movie-set','County road'],['farmington','cherry-hill','County road'],['tremonton','golden-spike','County road'],['nephi','little-sahara','County road'],['parowan','cedar-breaks','County road'],['coyote-gulch','hole-in-rock','County road'],['kanab','the-wave','County road'],['hurricane','zion','State road'],['st-george','snow-canyon','County road'],['escalante','coyote-gulch','County road'],['blanding','dark-canyon','County road'],['bluff','valley-of-the-gods','County road'],['bluff','navajo-mountain','County road'],['bluff','goosenecks','County road'],['kanab','coral-pink-sand-dunes','County road'],['vernal','dinosaur-nm','County road'],['myton','duchesne','County road'],['ephraim','manti','Highway'],['hurricane','enterprise','State road'],['page','monument-valley','Highway'],
+ ['mesquite','las-vegas','Freeway']
 ];
 type LonLat=[number,number];
 type MapPoint={x:number;y:number};
-const routeData=roadMap.routes as unknown as Record<string,LonLat[]>;
+const routeData={...roadMap.routes,'mesquite|las-vegas':mesquiteLasVegas.coordinates} as unknown as Record<string,LonLat[]>;
 const routeCoords=(a:string,b:string)=>{
  const path=routeData[`${a}|${b}`]??routeData[`${b}|${a}`]?.slice().reverse();
  if(!path||path.length<2)throw new Error(`Missing road geometry for ${a} → ${b}`);
@@ -139,7 +153,7 @@ function kilometers([lonA,latA]:LonLat,[lonB,latB]:LonLat){
  const h=Math.sin(radians(latB-latA)/2)**2+Math.cos(radians(latA))*Math.cos(radians(latB))*Math.sin(radians(lonB-lonA)/2)**2;
  return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));
 }
-const reviewedDurations:Readonly<Record<string,number>>=verifiedRoadLinks.routeMinutes;
+const reviewedDurations:Readonly<Record<string,number>>={...verifiedRoadLinks.routeMinutes,'mesquite|las-vegas':mesquiteLasVegas.durationMinutes};
 export function roadDotCount(minutes:number){
  // Balance whole moves around 17.5 min and avoid long intervals where possible.
  // A short connection to an actual junction or destination still gets one move.
@@ -156,7 +170,7 @@ function addRoute(a:string,b:string,road:Road,coords:LonLat[],duration?:number){
  const minutes=duration??reviewedDurations[`${a}|${b}`]??reviewedDurations[`${b}|${a}`]??length/averageRoadSpeedKmh[road]*60;
  // Keep every existing named/numbered dot; add intervals rather than deleting save positions.
  const oldCount=Math.round(length/averageRoadSpeedKmh[road]*60/20);
- const steps=Math.max(roadDotCount(minutes),oldCount,a==='price'&&b==='nine-mile-canyon'?2:1);
+ const steps=Math.max(roadDotCount(minutes),oldCount);
  const timePoint=(distance:number)=>{
   const j=cumulative.findIndex((d,i)=>i>0&&d>=distance);if(j<1)return points.at(-1)!;
   const t=(distance-cumulative[j-1])/(cumulative[j]-cumulative[j-1]||1),p=points[j-1],q=points[j];
@@ -176,6 +190,8 @@ for(const [a,b,road] of routeDefinitions){
  if((a==='cisco'&&b==='moab')||(a==='salt-lake-city'&&b==='antelope-island'))continue; // Replaced by routes from their actual exits.
  addRoute(a,b,road,routeCoords(a,b));
 }
+// The extended freeway remains eligible for normal construction-cone play.
+for(const id of Object.keys(spaces))if(id==='las-vegas'||id.startsWith('mesquite-las-vegas-'))knownBlackDotLocations.add(id);
 // A real junction is a shared game node at a known interchange, not a
 // visual crossing (which can be a bridge or nonconnecting carriageways).
 export const verifiedJunctionIds=new Set<string>();
@@ -213,11 +229,60 @@ function insertJunction(id:string,name:string,coords:LonLat,routeA:string,routeB
  const edge=edges[edgeIndex];edges.splice(edgeIndex,1,{...edge,b:id},{...edge,a:id});
  return id;
 }
+// The old destination pin was on US-6 in Wellington. Keep that road's
+// through connection, reuse its old duplicate-route dot ID at the actual
+// junction for saved games, and follow the county road into the canyon.
+const nineMileTurnoff=insertJunction('price-nine-mile-canyon-1','US-6 / Nine Mile Canyon Road · Wellington turnoff',nineMileCanyonSpur.turnoff as LonLat,'price','green-river');
+addRoute(nineMileTurnoff,'nine-mile-canyon','County road',nineMileCanyonSpur.road as LonLat[],nineMileCanyonSpur.minutes);
+// Join the detailed turnoff geometry to the shared highway node exactly.
+const nineMileEntry=roadMapSegments.find(segment=>segment.a===nineMileTurnoff&&segment.road==='County road')!;
+nineMileEntry.points[0]={x:spaces[nineMileTurnoff].x,y:spaces[nineMileTurnoff].y};
+for(const id of Object.keys(spaces))if(id.startsWith(nineMileTurnoff+'-nine-mile-canyon-'))knownBlackDotLocations.add(id);
+// WY-89/UT-16/UT-30 make a continuous state-road corridor from Evanston
+// to Garden City. Access Bear Lake on the existing US-89/local marina roads.
+const evanstonGardenCityPath=evanstonBearLakeRoad.stateRoad as LonLat[];
+addRoute('evanston','garden-city','State road',[(roadMap.locations.evanston as LonLat),...evanstonGardenCityPath.slice(1,-1),(roadMap.locations['garden-city'] as LonLat)],evanstonBearLakeRoad.stateMinutes);
+for(const id of Object.keys(spaces))if(id.startsWith('evanston-garden-city-'))knownBlackDotLocations.add(id);
+const marinaAccess=insertJunction('junction-us89-bear-lake-marina','US-89 / Bear Lake marina access',evanstonBearLakeRoad.marinaTurnoff as LonLat,'garden-city','preston');
+const marinaLegacy=insertJunction('junction-bear-lake-marina-legacy','US-89 / Bear Lake marina access',evanstonBearLakeRoad.marinaTurnoff as LonLat,'logan','bear-lake');
+// The two pre-existing board routes meet at the real US-89 marina turnoff.
+// Join them at one playable node rather than drawing another parallel road.
+if(marinaLegacy!==marinaAccess){
+ if(marinaLegacy!=='junction-bear-lake-marina-legacy')throw Error('Unexpected pre-existing marina junction dot');
+ for(const edge of edges){if(edge.a===marinaLegacy)edge.a=marinaAccess;if(edge.b===marinaLegacy)edge.b=marinaAccess;}
+ const anchor={x:spaces[marinaAccess].x,y:spaces[marinaAccess].y};
+ for(const segment of roadMapSegments){
+  if(segment.a===marinaLegacy){segment.a=marinaAccess;segment.points[0]=anchor;}
+  if(segment.b===marinaLegacy){segment.b=marinaAccess;segment.points[segment.points.length-1]=anchor;}
+ }
+ delete spaces[marinaLegacy];verifiedJunctionIds.delete(marinaLegacy);knownBlackDotLocations.delete(marinaLegacy);
+}
 const coveFort15=insertJunction('junction-i15-i70','I‑15 / I‑70 · Cove Fort interchange',verifiedRoadLinks.coveFort.i15 as LonLat,'beaver','fillmore');
 const coveFort70=insertJunction('junction-i70-cove-fort','I‑70 · Cove Fort access',verifiedRoadLinks.coveFort.i70 as LonLat,'cove-fort','salina');
 addRoute(coveFort15,coveFort70,'Freeway',verifiedRoadLinks.coveFort.ramp as LonLat[],2);
 const crescent=insertJunction('junction-crescent','I‑70 / US‑191 · Crescent Junction',verifiedRoadLinks.crescentJunction.turnoff as LonLat,'green-river','cisco');
 addRoute(crescent,'moab','Highway',verifiedRoadLinks.crescentJunction.toMoab as LonLat[],verifiedRoadLinks.crescentJunction.minutes);
+// Continue I-70 from the actual mainline at Exit 204, rather than routing
+// freeway traffic down to Cisco town and back. Preserve that local spur and
+// its existing playable/save IDs, changing only its road class.
+const ciscoExit=insertJunction('junction-i70-cisco','I‑70 · Cisco Exit 204',i70Colorado.freewayExit as LonLat,'green-river','cisco');
+let ciscoAccessDot=ciscoExit;
+while(ciscoAccessDot!=='cisco'){
+ const segment=roadMapSegments.find(s=>s.a===ciscoAccessDot&&(s.b==='cisco'||s.b.startsWith('green-river-cisco-')));
+ if(!segment)throw new Error('Missing Cisco access road from interchange');
+ const edge=edges.find(e=>e.a===segment.a&&e.b===segment.b);
+ if(!edge)throw new Error('Missing Cisco access edge from interchange');
+ segment.road='County road';edge.road='County road';ciscoAccessDot=segment.b;
+}
+addRoute(ciscoExit,'grand-junction','Freeway',i70Colorado.coordinates as LonLat[],i70Colorado.durationMinutes);
+for(const id of Object.keys(spaces))if(id==='grand-junction'||id.startsWith(ciscoExit+'-grand-junction-'))knownBlackDotLocations.add(id);
+// BLM directs Bonneville visitors to I-80 Exit 4, then the paved
+// access road to the speedway parking area. Leave through traffic on I-80.
+const bonnevilleExit=insertJunction('junction-i80-bonneville','I‑80 · Bonneville Exit 4',bonnevilleAccess.freewayExit as LonLat,'grantsville','west-wendover');
+addRoute(bonnevilleExit,'bonneville-salt-flats','County road',bonnevilleAccess.coordinates as LonLat[],bonnevilleAccess.durationMinutes);
+// An older save may have placed a driver or cone on the audited but incorrect
+// interstate access dot. Recover to the actual freeway junction instead.
+retargetedRoadDots.set('interstate-access-west-wendover--bonneville-salt-flats--1',bonnevilleExit);
 const antelopeExit=insertJunction('junction-i15-sr108','I‑15 / SR‑108 · Antelope Drive interchange',verifiedRoadLinks.antelopeIsland.exit as LonLat,'layton','ogden');
 const causeway='antelope-causeway-entrance';
 spaces[causeway]={id:causeway,name:'Antelope Island Causeway entrance',...projectRoadPoint(verifiedRoadLinks.antelopeIsland.causewayStart as LonLat),hub:false};
@@ -344,8 +409,9 @@ for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]
 for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.to)).size>=3)boardJunctionIds.add(id);
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
+ {route:'15',legs:[['mesquite','las-vegas']]},
  {route:'70',legs:[['cove-fort','salina'],['salina','green-river'],['green-river','cisco']]},
- {route:'84',legs:[['boise','i84-idaho-border'],['i84-idaho-border','tremonton']]},
+ {route:'84',legs:[['i84-idaho-border','tremonton']]},
  {route:'84',legs:[['i84-idaho-border','i84-sr30-junction']]},
 ];
 const routeNodePath=(from:string,to:string)=>{
@@ -365,6 +431,18 @@ for(const corridor of interstateCorridors){
   usedPositions.push(position);interstateRouteMarkers.push({route:corridor.route,a,b,offsetX:dy/length*12,offsetY:-dx/length*12});
  }
 }
+// The short Las Vegas extension does not reach the regular 10-space shield interval.
+const vegasSegments=roadMapSegments.filter(segment=>segment.a.startsWith('mesquite-las-vegas-')||segment.b.startsWith('mesquite-las-vegas-'));
+const vegasShield=vegasSegments[Math.floor(vegasSegments.length/2)];
+if(vegasShield)interstateRouteMarkers.push({route:'15',a:vegasShield.a,b:vegasShield.b,offsetX:7,offsetY:-10});
+// Mark the eastbound I-70 continuation; its independent three-space leg is
+// shorter than the board's regular ten-space route-shield interval.
+const coloradoFreeway=roadMapSegments.filter(s=>s.road==='Freeway'&&(s.a===ciscoExit||s.a.startsWith(ciscoExit+'-grand-junction-'))&&(s.b==='grand-junction'||s.b.startsWith(ciscoExit+'-grand-junction-')));
+for(const segment of [...coloradoFreeway,...roadMapSegments.filter(s=>s.b===ciscoExit&&s.road==='Freeway')])interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
+const coloradoShield=coloradoFreeway[Math.floor(coloradoFreeway.length/2)];
+if(coloradoShield)interstateRouteMarkers.push({route:'70',a:coloradoShield.a,b:coloradoShield.b,offsetX:4,offsetY:-10});
+// Both halves of the newly split I-80 mainline retain freeway identity.
+for(const segment of roadMapSegments.filter(s=>s.road==='Freeway'&&(s.a===bonnevilleExit||s.b===bonnevilleExit)))interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
 // Mark the previously unlabelled eastern corridors and the Salt Lake belt route.
 for(const route of [80,84,215] as const){
  const center=route===80?projectRoadPoint([-111.69,40.735]):route===84?projectRoadPoint([-111.66,41.03]):projectRoadPoint([-112.01,40.83]);
@@ -421,12 +499,29 @@ export function createGame(humans:number,bots:number,name='You',online=false,sto
 }
 export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(!Array.isArray(game.players)||game.players.length===0)throw new Error('This saved game is incomplete. Start a new game to continue.');
- let recoveredPosition=false;
- game.players.forEach(player=>{player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(id=>splitInterstateEdges.get(id)??retargetedRoadDots.get(id)??id);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
+ let recoveredPosition=false,recoveredBoisePosition=false;
+ game.players.forEach(player=>{if(isRetiredBoiseLocation(player.pos)){player.pos='i84-idaho-border';recoveredBoisePosition=true;}player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(id=>splitInterstateEdges.get(id)??retargetedRoadDots.get(id)??id);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
+ // Recover cones from the removed Boise spur without changing existing cones.
+ // Reuse the nearest unused playable dot, keeping the normal two-cone setup.
+ let recoveredBoiseCone=false;
+ if(game.players.some(player=>player.cones.some(isRetiredBoiseCone))){
+  const occupied=new Set(game.players.flatMap(player=>player.cones.filter(cone=>!isRetiredBoiseCone(cone)).flatMap(cone=>cone.split('|'))));
+  const border=spaces['i84-idaho-border'];
+  const replacements=Array.from(validBlackDots??knownBlackDotLocations).filter(id=>!!spaces[id]&&!occupied.has(id))
+   .sort((a,b)=>Math.hypot(spaces[a].x-border.x,spaces[a].y-border.y)-Math.hypot(spaces[b].x-border.x,spaces[b].y-border.y)||a.localeCompare(b));
+  for(const player of game.players)player.cones=player.cones.flatMap(cone=>{
+   if(!isRetiredBoiseCone(cone))return [cone];
+   const next=replacements.shift();recoveredBoiseCone=true;
+   if(game.coneToMove===cone){game.coneToMove=next??null;if(!next&&game.phase==='relocate')game.phase='move';}
+   return next?[next]:[];
+  });
+ }
+ if(game.coneToMove&&isRetiredBoiseCone(game.coneToMove)){game.coneToMove=null;if(game.phase==='relocate')game.phase='move';}
  if(game.coneToMove)game.coneToMove=splitInterstateEdges.get(game.coneToMove)??game.coneToMove;
  if(validBlackDots){const occupied=new Set<string>(),replacements=new Map<string,string>();for(const player of game.players)player.cones=player.cones.map(cone=>{if(!cone.includes('|')){occupied.add(cone);return cone;}const [a,b]=cone.split('|'),replacement=[a,b].find(id=>validBlackDots.has(id)&&!occupied.has(id));if(!replacement)return cone;occupied.add(replacement);replacements.set(cone,replacement);return replacement;});if(game.coneToMove&&replacements.has(game.coneToMove))game.coneToMove=replacements.get(game.coneToMove)!;}
  if(!Number.isInteger(game.turn)||game.turn<0||game.turn>=game.players.length)game.turn=0;
  game.log??=[];if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);
+ if(recoveredBoisePosition||recoveredBoiseCone)game.log=['The Boise road was retired. Drivers on that road returned to the Idaho line, and affected construction cones were reassigned.',...game.log].slice(0,40);
  game.pendingQuestion??=game.pending===null?null:cards.find(c=>c.id===game.pending)?.questions[0]??null;
  game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
  if(game.roadChoicePending&&!neighbors(game.players[game.turn].pos).some(edge=>edge.to===game.roadChangeDot&&edge.road===game.roadChangeType)){

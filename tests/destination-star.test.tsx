@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
+import {destinationStarRadius} from '../lib/destination-marker';
 import {DestinationStar,destinationStarColor} from '../components/destination-star';
 
 for (const state of [{}, {highlight:'#e26b40'}, {highlight:'#1769aa'}, {home:true}]) {
@@ -10,6 +11,8 @@ for (const state of [{}, {highlight:'#e26b40'}, {highlight:'#1769aa'}, {home:tru
   assert.match(markup, /fill="#7737b6"/);
   const points=markup.match(/<polygon[^>]+points="([^"]+)"/)?.[1];
   assert.equal(points?.split(' ').length,10);
+  assert.equal(destinationStarRadius,8,'approximately double the former 4.2-unit radius');
+  assert.ok(points?.includes('0.000,-8.000'));
   if ('highlight' in state) assert.ok(markup.includes(`stroke="${state.highlight}"`));
 }
 console.log('Passed: five-point purple star remains purple when reachable, switching road colors, or home.');
