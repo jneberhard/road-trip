@@ -33,6 +33,31 @@ const us89Paths=us89Reference.paths.map(path=>path.map(point=>projectRoadPoint(p
 const us89Label=projectRoadPoint([-111.894,40.69]);
 const countyDestinations=destinations.flatMap(d=>destinationHubs(d).map(id=>({id,card:d.id,type:d.type}))).filter(d=>saltLakeRegionalIds.has(d.id));
 const regionDots=Object.values(spaces).filter(s=>saltLakeRegionalIds.has(s.id)&&!destinationHubIds.has(s.id));
+// Keep road shields readable next to their precise official anchors.
+// The regional place names/stars do not move in response to labels.
+type ShieldBox={left:number;right:number;top:number;bottom:number};
+const shieldBox=(x:number,y:number,w:number,h:number):ShieldBox=>({left:x-w/2,right:x+w/2,top:y-h/2,bottom:y+h/2});
+const shieldOverlap=(a:ShieldBox,b:ShieldBox)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+const reservedShieldBoxes:ShieldBox[]=[
+ ...[...saltLakeRegionalLabels.values()].map(label=>shieldBox(label.x,label.y,Math.max(8,label.text.length*label.fontSize*.56+2),label.fontSize+1.7)),
+ ...countyDestinations.map(({id})=>{const p=saltLakeRegionalPoint(id);return shieldBox(p.x,p.y,7.2,7.2)}),
+ ...regionDots.map(s=>shieldBox(s.x,s.y,3.5,3.5)),
+ shieldBox(us89Label.x,us89Label.y,7,4),
+];
+const regionalHighwayShields=([
+ {ref:'I-15',anchors:slcBelt.shields.i15,color:roadColors.Freeway},
+ {ref:'I-215',anchors:slcBelt.shields.i215,color:roadColors.Freeway},
+ {ref:'SR-154',anchors:[slcBangerter.shield],color:roadColors['State road']}
+]).flatMap(({ref,anchors,color})=>anchors.map((anchor,index)=>{
+ const p=projectRoadPoint(anchor as [number,number]);let best:{x:number;y:number;score:number;box:ShieldBox}|undefined;
+ for(const radius of [4,6,8,10,12,15])for(let i=0;i<16;i++){
+  const angle=i*Math.PI/8,x=Math.max(region.x+4.5,Math.min(region.x+region.width-4.5,p.x+Math.cos(angle)*radius)),y=Math.max(region.y+2.5,Math.min(region.y+region.height-2.5,p.y+Math.sin(angle)*radius));
+  const box=shieldBox(x,y,8.8,4.7),score=radius+reservedShieldBoxes.reduce((n,b)=>n+200*shieldOverlap(box,b),0);
+  if(!best||score<best.score)best={x,y,score,box};
+ }
+ const position=best!;reservedShieldBoxes.push(position.box);
+ return {key:ref+index,ref,p,x:position.x,y:position.y,color};
+}));
 const keyAction=(event:React.KeyboardEvent,action:()=>void)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();action();}};
 
 /** A dedicated regional illustration, using the exact same game-space IDs and
@@ -91,13 +116,12 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
     {/* These labels sit on verified UDOT centerlines, not generated
         endpoint midpoints that can drift onto the wrong highway. */}
     <g aria-label="Salt Lake interstate and Bangerter route shields" pointerEvents="none">
-      {([{ref:'I-15',anchors:slcBelt.shields.i15,color:roadColors.Freeway},{ref:'I-215',anchors:slcBelt.shields.i215,color:roadColors.Freeway},{ref:'SR-154',anchors:[slcBangerter.shield],color:roadColors['State road']}]).flatMap(({ref,anchors,color})=>anchors.map((anchor,index)=>{
-        const p=projectRoadPoint(anchor as [number,number]),dx=ref==='I-15'?-3.8:ref==='SR-154'?0:3.8,dy=ref==='SR-154'?3.5:index===1?3:-2.6;
-        return <g key={ref+index} data-regional-interstate-shield={ref} data-road-anchor-x={p.x} data-road-anchor-y={p.y}>
-          <line x1={p.x} y1={p.y} x2={p.x+dx} y2={p.y+dy} stroke={color} strokeWidth=".4"/>
-          <g transform={`translate(${p.x+dx},${p.y+dy})`}><rect x="-3.9" y="-1.85" width="7.8" height="3.7" rx=".7" fill={color} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.8" fill="#fff">{ref}</text></g>
-        </g>;
-      }))}
+      {regionalHighwayShields.map(({key,ref,p,x,y,color})=>
+        <g key={key} data-regional-interstate-shield={ref} data-road-anchor-x={p.x} data-road-anchor-y={p.y}>
+          <line x1={p.x} y1={p.y} x2={x} y2={y} stroke={color} strokeWidth=".4"/>
+          <g transform={`translate(${x},${y})`}><rect x="-3.9" y="-1.85" width="7.8" height="3.7" rx=".7" fill={color} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.8" fill="#fff">{ref}</text></g>
+        </g>
+      )}
     </g>
     <RoadRouteMarkerLayer visible regional/>
     <g aria-label="Playable travel spaces">
