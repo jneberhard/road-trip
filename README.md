@@ -197,4 +197,4 @@ Southern Utah University, Fort Kanab and Grand Staircase replace the
 overlapping town dots 437, 438 and 439, retaining city names, road
 approaches and normal destination behavior.
 
-Grantsville #42 and Tooele #23 use ordinary round dots.
+Heber City #4, Grantsville #42 and Tooele #23 use ordinary round dots.
