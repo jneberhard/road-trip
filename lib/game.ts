@@ -7,6 +7,7 @@ import i70Colorado from './i70-colorado.json';
 import bonnevilleAccess from './bonneville-access.json';
 import hallsCrossingAccess from './halls-crossing-access.json';
 import bearLakeShoreline from './bear-lake-shoreline.json';
+import greatSaltLakeShoreline from './great-salt-lake-shoreline.json';
 import lakePowellShoreline from './lake-powell-shoreline.json';
 import sanJuanRiver from './san-juan-river.json';
 import coloradoRiver from './colorado-river.json';
@@ -16,6 +17,7 @@ import priceRiver from './price-river.json';
 import sevierRiver from './sevier-river.json';
 import sevierLake from './sevier-lake.json';
 import interstateBoardSpans from './interstate-board-spans.json';
+import santaquinGoshenUS6 from './santaquin-goshen-us6.json';
 import verifiedRoadLinks from './verified-road-links.json';
 import blackDotNumberIds from './black-dot-number-ids.json';
 import nineMileCanyonSpur from './nine-mile-canyon-spur.json';
@@ -92,11 +94,10 @@ const geoLine=(points:[number,number][])=>points.map(point=>projectRoadPoint(poi
 export const lakeShapes=[
  {name:'Bear Lake',rings:bearLakeShoreline.rings},
  {name:flamingGorgeShoreline.name,rings:flamingGorgeShoreline.rings},
- {name:'Great Salt Lake',rings:[[[-112.0895,41.335],[-112.105,41.38],[-112.12,41.43],[-112.12,41.49],[-112.105,41.53],[-112.095,41.57],[-112.10,41.60],[-112.14,41.63],[-112.20,41.65],[-112.30,41.66],[-112.40,41.65],[-112.49,41.62],[-112.59,41.58],[-112.66,41.50],[-112.68,41.40],[-112.71,41.36],[-112.76,41.40],[-112.82,41.47],[-112.89,41.56],[-112.97,41.64],[-113.06,41.71],[-113.15,41.75],[-113.21,41.72],[-113.22,41.64],[-113.20,41.55],[-113.17,41.46],[-113.145,41.335],[-113.16,41.27],[-113.18,41.14],[-113.17,41.02],[-113.10,40.92],[-112.96,40.86],[-112.78,40.81],[-112.59,40.79],[-112.40,40.80],[-112.27,40.84],[-112.19,40.90],[-112.15,41.00],[-112.12,41.11],[-112.10,41.22],[-112.09,41.33],[-112.0895,41.335]]] },
+ {name:greatSaltLakeShoreline.name,rings:greatSaltLakeShoreline.rings},
  {name:'Lake Powell',rings:lakePowellShoreline.rings},
  {name:'Utah Lake',rings:[[[-111.91,40.28],[-111.84,40.34],[-111.75,40.34],[-111.69,40.31],[-111.66,40.23],[-111.68,40.15],[-111.73,40.08],[-111.82,40.07],[-111.89,40.12],[-111.92,40.20],[-111.91,40.28]]]}
 ];
-export const islandShapes=[{name:'Antelope Island',points:geoLine([[-112.27,41.15],[-112.22,41.17],[-112.17,41.16],[-112.12,41.13],[-112.10,41.09],[-112.12,41.05],[-112.10,41.01],[-112.11,40.97],[-112.14,40.93],[-112.16,40.89],[-112.21,40.87],[-112.26,40.90],[-112.29,40.95],[-112.30,41.00],[-112.32,41.05],[-112.31,41.10],[-112.27,41.15]])}];
 export const mappedLakes=lakeShapes.map(lake=>({...lake,rings:lake.rings.map(ring=>geoLine(ring.map(([lon,lat])=>[lon,lat])))}));
 const landform=(name:string,ring:[number,number][],label:[number,number],angle=0)=>({name,points:geoLine(ring),label:projectRoadPoint(label),angle});
 export const mountainShapes=[
@@ -563,6 +564,52 @@ for(let index=roadMapSegments.length-1;index>=0;index--){
  }
  edges.splice(edgeIndex,1,...newEdges);roadMapSegments.splice(index,1,...newSegments);
 }
+// Dot 116 used to be an arbitrary point on I-15 south of Santaquin.
+// Move the existing numbered ID along its original, audited freeway to
+// the actual nearby Exit 244. Preserve both freeway paths and their total
+// estimated travel time; no road is allowed to leave a mid-freeway point.
+const santaquinExit='spanish-fork-nephi-1';
+const santaquinExitPoint=projectRoadPoint(santaquinGoshenUS6.freewayExit as LonLat);
+const santaquinNorth=roadMapSegments.find(segment=>segment.b===santaquinExit&&segment.road==='Freeway')!;
+const santaquinSouth=roadMapSegments.find(segment=>segment.a===santaquinExit&&segment.road==='Freeway')!;
+if(!santaquinNorth||!santaquinSouth)throw Error('Missing audited I-15 edges for Dot 116');
+let santaquinSplit:{index:number;distance:number}|undefined;
+for(let i=1;i<santaquinNorth.points.length;i++){
+ const a=santaquinNorth.points[i-1],b=santaquinNorth.points[i],dx=b.x-a.x,dy=b.y-a.y;
+ const t=Math.min(1,Math.max(0,((santaquinExitPoint.x-a.x)*dx+(santaquinExitPoint.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+ const distance=Math.hypot(santaquinExitPoint.x-a.x-t*dx,santaquinExitPoint.y-a.y-t*dy);
+ if(!santaquinSplit||distance<santaquinSplit.distance)santaquinSplit={index:i,distance};
+}
+if(!santaquinSplit||santaquinSplit.distance>.4)throw Error('Santaquin Exit 244 did not match the mapped I-15 carriageway');
+const santaquinBefore=[...santaquinNorth.points.slice(0,santaquinSplit.index),santaquinExitPoint];
+const santaquinRemainder=[santaquinExitPoint,...santaquinNorth.points.slice(santaquinSplit.index)];
+const santaquinLength=(path:MapPoint[])=>path.slice(1).reduce((length,point,i)=>length+Math.hypot(point.x-path[i].x,point.y-path[i].y),0);
+const santaquinFraction=santaquinLength(santaquinBefore)/(santaquinLength(santaquinBefore)+santaquinLength(santaquinRemainder));
+if(santaquinNorth.estimatedMinutes!==undefined&&santaquinSouth.estimatedMinutes!==undefined){
+ const southTransfer=santaquinNorth.estimatedMinutes*(1-santaquinFraction);
+ santaquinNorth.estimatedMinutes-=southTransfer;santaquinSouth.estimatedMinutes+=southTransfer;
+}
+santaquinNorth.points=santaquinBefore;
+santaquinSouth.points=[...santaquinRemainder,...santaquinSouth.points.slice(1)];
+spaces[santaquinExit]={...spaces[santaquinExit],...santaquinExitPoint,name:'I-15 / US-6 · Santaquin Exit 244'};
+verifiedJunctionIds.add(santaquinExit);
+// The existing northbound I-15 board route also passes the interchange.
+// Split it at the real exit and share the same graph node with Dot 116.
+const santaquinParallel=insertJunction('junction-i15-santaquin-parallel','I-15 / US-6 · Santaquin Exit 244',santaquinGoshenUS6.freewayExit as LonLat,'nephi','payson');
+if(santaquinParallel!=='junction-i15-santaquin-parallel')throw Error('Unexpected existing interchange on the Nephi–Payson route');
+for(const edge of edges){if(edge.a===santaquinParallel)edge.a=santaquinExit;if(edge.b===santaquinParallel)edge.b=santaquinExit;}
+for(const segment of roadMapSegments){
+ if(segment.a===santaquinParallel){segment.a=santaquinExit;segment.points[0]=santaquinExitPoint;auditedInterstateEdges.set(edgeKey(segment.a,segment.b),[15]);}
+ if(segment.b===santaquinParallel){segment.b=santaquinExit;segment.points[segment.points.length-1]=santaquinExitPoint;auditedInterstateEdges.set(edgeKey(segment.a,segment.b),[15]);}
+}
+delete spaces[santaquinParallel];verifiedJunctionIds.delete(santaquinParallel);knownBlackDotLocations.delete(santaquinParallel);
+splitInterstateEdges.set(edgeKey('nephi','payson'),edgeKey('nephi',santaquinExit));
+addRoute(santaquinExit,'goshen','Highway',santaquinGoshenUS6.road as LonLat[],santaquinGoshenUS6.minutes);
+const santaquinGoshen=roadMapSegments.find(segment=>segment.a===santaquinExit&&segment.b==='goshen');
+if(!santaquinGoshen)throw Error('Expected the short US-6 connection to fit in one move');
+// The geocoder point for Goshen differs by a few meters from the snapped
+// lane. End the road at the existing playable hub; no new hub is created.
+santaquinGoshen.points[santaquinGoshen.points.length-1]={x:spaces.goshen.x,y:spaces.goshen.y};
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){

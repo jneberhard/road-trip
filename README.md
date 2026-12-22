@@ -89,3 +89,12 @@ State Park spur joining at its real turnoff. The old interstate-route
 spaces and destination IDs are retained. A black diamond now denotes a
 playable split with three or more distinct connected spaces; two-edge
 road-color transitions such as dot 531 are still playable circular dots.
+
+Dots 116 and 443 join via the real I-15 Exit 244 at Santaquin and US-6
+to Goshen. The former freeway-midpoint #116 is now the interchange;
+the connector is one red highway move, approximately 11.7 minutes.
+
+Great Salt Lake uses the generalized official UGRC/USGS Utah Lakes NHD
+average mapped shoreline, including both arms, bays and islands; not
+the lake's live water level. The old schematic Antelope Island overlay
+is removed because the mapped water polygon already preserves island land.

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {
+  allowed,beginRoadChange,boardJunctionIds,confirmRoadChange,createGame,hydrateGame,
+  isInterstateSegment,move,neighbors,displayJunctionIds,projectRoadPoint,roadChangeOptions,roadMapSegments,roll,spaces,
+} from '../lib/game';
+import {numberedBlackDots} from '../lib/map-display';
+import data from '../lib/santaquin-goshen-us6.json';
+
+const a='spanish-fork-nephi-1',b='goshen';
+assert.ok(boardJunctionIds.has(a));
+assert.ok(displayJunctionIds.has(a));
+assert.ok(numberedBlackDots.get('space:'+a)?.number===116,'Preserve old Dot 116, now at the real interchange');
+assert.ok(numberedBlackDots.get('hub:'+b)?.number===443,'Preserve Dot 443 at Goshen');
+const exit=projectRoadPoint(data.freewayExit as [number,number]);
+assert.deepEqual({x:spaces[a].x,y:spaces[a].y},exit);
+const highways=neighbors(a).filter(edge=>edge.to===b);
+assert.equal(highways.length,1);assert.equal(highways[0].road,'Highway');
+assert.equal(neighbors(b).filter(edge=>edge.to===a).length,1);
+const freeway=neighbors(a).filter(edge=>edge.road==='Freeway');
+assert.ok(freeway.some(edge=>edge.to==='nephi'));assert.ok(freeway.some(edge=>edge.to==='payson'));
+assert.equal(freeway.length,4,'Share actual exit with both existing I-15 board routes');
+for(const edge of freeway) assert.ok(isInterstateSegment(a,edge.to));
+assert.ok(!spaces['junction-i15-santaquin-parallel']);
+const road=roadMapSegments.find(segment=>segment.a===a&&segment.b===b)!;
+assert.equal(road.road,'Highway');assert.equal(road.estimatedMinutes,data.minutes);
+assert.ok(road.estimatedMinutes!>10&&road.estimatedMinutes!<15);
+assert.deepEqual(road.points[0],{x:spaces[a].x,y:spaces[a].y});
+assert.deepEqual(road.points.at(-1),{x:spaces[b].x,y:spaces[b].y});
+for(const edge of freeway){
+ const segment=roadMapSegments.find(item=>item.a===edge.a&&item.b===edge.b)!;
+ assert.deepEqual(segment.a===a?segment.points[0]:segment.points.at(-1),{x:spaces[a].x,y:spaces[a].y});
+}
+const game=createGame(2,0);const driver=game.players[0];game.phase='roll';driver.pos=a;driver.road='Freeway';roll(game,6);
+assert.ok(!allowed(game).some(edge=>edge.to===b));
+assert.ok(roadChangeOptions(game).some(edge=>edge.to===b&&edge.road==='Highway'));
+beginRoadChange(game,b,'Highway');confirmRoadChange(game,true);
+assert.equal(driver.road,'Highway');assert.ok(driver.reservedRoadCard&&driver.roadCardDue);
+const collect=createGame(1,0);const g=collect.players[0];g.pos=a;g.road='Highway';collect.phase='roll';roll(collect,4);move(collect,b);assert.equal(g.pos,b);assert.equal(collect.left,3);
+const legacy=createGame(1,0);legacy.players[0].pos=a;legacy.players[0].cones=[a,'nephi|payson'];hydrateGame(legacy);
+assert.equal(legacy.players[0].pos,a);assert.equal(legacy.players[0].cones[0],a);assert.equal(legacy.players[0].cones[1],['nephi',a].sort().join('|'));
+console.log('Passed: Dot 116 real Exit 244, Dot 443 Goshen, one red US-6 segment, connected blue I-15 paths, road-card and save behavior preserved.');

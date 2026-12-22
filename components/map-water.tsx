@@ -6,7 +6,7 @@ export const MapLakePolygons=memo(function MapLakePolygons() {
   const lakes=[...mappedLakes,{name:'Sevier Lake',rings:[sevierLakeShape]}];
   return <g aria-label="Lakes and reservoirs" pointerEvents="none">
     {lakes.map(lake=><g key={lake.name} data-lake={lake.name}>
-      <title>{lake.name==='Sevier Lake'?'Sevier Lake · intermittent terminal playa; mapped lakebed':`${lake.name} · generalized mapped shoreline`}</title>
+      <title>{lake.name==='Sevier Lake'?'Sevier Lake · intermittent terminal playa; mapped lakebed':lake.name==='Great Salt Lake'?'Great Salt Lake · mapped historical average shoreline; water level varies':`${lake.name} · generalized mapped shoreline`}</title>
       <path d={lake.rings.map(ring=>ring.length?'M'+ring.map(point=>`${point.x},${point.y}`).join('L')+'Z':'').join(' ')}
         fill={lake.name==='Sevier Lake'?'#d8e0df':'#a9d2dd'} fillRule="evenodd" stroke={lake.name==='Sevier Lake'?'#9eacad':'#6ca8b9'} strokeWidth=".9" strokeLinejoin="round" opacity="1"/>
     </g>)}

@@ -1,9 +1,10 @@
 import {projectRoadPoint} from './game';
+import greatSaltLake from './great-salt-lake-shoreline.json';
 import sevierLake from './sevier-lake.json';
 import flamingGorgeShoreline from './flaming-gorge-shoreline.json';
 
 const centers: {name:string; center:[number,number]; words:string[]}[] = [
-  {name:'Great Salt Lake',center:[-112.57,41.19],words:['GREAT','SALT LAKE']},
+  {name:'Great Salt Lake',center:greatSaltLake.labelCenter as [number,number],words:['GREAT','SALT LAKE']},
   {name:'Utah Lake',center:[-111.78,40.19],words:['UTAH','LAKE']},
   {name:'Bear Lake',center:[-111.33,41.99],words:['BEAR','LAKE']},
   {name:flamingGorgeShoreline.name,center:flamingGorgeShoreline.labelCenter as [number,number],words:['FLAMING','GORGE']},
