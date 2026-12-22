@@ -178,3 +178,12 @@ not the normal one-space movement or destination trivia rules.
 Dot 334 marks the shared SR-29/SR-57 Wilberg Mine turnoff; the mine
 is a single green-road spur rather than two overlapping approaches.
 San Rafael Swell replaces dot 499; dots 38, 41 and 512 remain round road junctions.
+
+Flaming Gorge replaces Dutch John dot 444 and the duplicate roads that
+retraced the same Manila corridor. Mountain View connects at Manila.
+Dot 366 is at the US-40/SR-149 turnoff, with red US-40 continuing
+eastward to Colorado and a separate green monument spur. Vernal #5 is round.
+
+Myton #56 is the single round red-road through space at the actual town
+turnoff, replacing nearby duplicate #561. Requested city dots 5, 8, 9,
+10, 12, 30 and Goblin Valley turnoff #218 are circular.

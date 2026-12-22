@@ -1104,6 +1104,86 @@ for(const segment of [swellApproach,swellAccess]){
 }
 addGunnisonSegment(swellApproach.a,swellStar,'County road',[...swellApproach.points,...swellAccess.points.slice(1)],(swellApproach.estimatedMinutes??0)+(swellAccess.estimatedMinutes??0));
 delete spaces[oldSwellDot];knownBlackDotLocations.delete(oldSwellDot);verifiedJunctionIds.delete(oldSwellDot);
+// Dutch John #444 overlaps the Flaming Gorge destination. The mapped Manila
+// to Dutch John and Dutch John to Mountain View routes both retrace the
+// existing Manila–Flaming Gorge state-road corridor. Keep that corridor
+// once and connect the northbound Wyoming road at its real Manila junction.
+const oldDutch='dutch-john',gorgeStar='flaming-gorge';
+const oldGorgeDots=Object.keys(spaces).filter(id=>id===oldDutch||id.startsWith('manila-dutch-john-')||/^dutch-john-mountain-view-[1-4]$/.test(id));
+const oldGorgeSet=new Set(oldGorgeDots);
+const wyomingFirst='dutch-john-mountain-view-5';
+const wyomingLast=roadMapSegments.find(s=>s.a==='dutch-john-mountain-view-4'&&s.b===wyomingFirst)!;
+const wyomingBefore=roadMapSegments.find(s=>s.b==='dutch-john-mountain-view-4')!;
+if(!wyomingLast||!wyomingBefore)throw Error('Missing Manila–Mountain View route');
+const manilaJunction=projectRoadPoint([-109.722751,40.988272]);
+const [,wyomingPath]=splitAtPoint([...wyomingBefore.points,...wyomingLast.points.slice(1)],manilaJunction);
+const wyomingMinutes=((wyomingBefore.estimatedMinutes??0)+(wyomingLast.estimatedMinutes??0))*segmentLength(wyomingPath)/(segmentLength(wyomingBefore.points)+segmentLength(wyomingLast.points));
+const gorgeRetained=['manila','flaming-gorge-manila-2','flaming-gorge-manila-1',gorgeStar];
+for(const id of oldGorgeDots){
+ const point=spaces[id];
+ spikeLegacyPoints.set(id,{x:point.x,y:point.y});
+ retargetedRoadDots.set(id,id===oldDutch?gorgeStar:gorgeRetained.reduce((best,other)=>Math.hypot(spaces[other].x-point.x,spaces[other].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?other:best));
+}
+for(const segment of roadMapSegments.filter(s=>oldGorgeSet.has(s.a)||oldGorgeSet.has(s.b))){
+ const key=edgeKey(segment.a,segment.b);
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ edges.splice(edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+for(const id of oldGorgeDots){delete spaces[id];knownBlackDotLocations.delete(id);verifiedJunctionIds.delete(id);}
+const dutchHub=hubs.findIndex(([id])=>id===oldDutch);
+if(dutchHub>=0)hubs.splice(dutchHub,1);
+addGunnisonSegment('manila',wyomingFirst,'County road',wyomingPath,wyomingMinutes);
+// #366 belongs at US-40/SR-149, not on an overlapping county-road
+// representation of US-40. Reuse the dot as the actual junction and
+// keep the entire through highway red; the northern state road is a spur.
+const dinoFork='vernal-dinosaur-nm-1',dinoStar='dinosaur-nm',dinoMain='vernal-dinosaur-1';
+const dinoPoint=projectRoadPoint([-109.345591,40.369839]);
+const dinoMainStart=roadMapSegments.find(s=>s.a==='vernal'&&s.b===dinoMain)!;
+const dinoBranchStart=roadMapSegments.find(s=>s.a==='vernal'&&s.b===dinoFork)!;
+const dinoBranchEnd=roadMapSegments.find(s=>s.a===dinoFork&&s.b===dinoStar)!;
+if(!dinoMainStart||!dinoBranchStart||!dinoBranchEnd)throw Error('Missing Dinosaur National Monument road');
+const [dinoMainWest,dinoMainEast]=splitAtPoint(dinoMainStart.points,dinoPoint);
+const [,dinoSpur]=splitAtPoint([...dinoBranchStart.points,...dinoBranchEnd.points.slice(1)],dinoPoint);
+const dinoMainMinutes=dinoMainStart.estimatedMinutes??0;
+const dinoMainWestMinutes=dinoMainMinutes*segmentLength(dinoMainWest)/(segmentLength(dinoMainWest)+segmentLength(dinoMainEast));
+const dinoSpurGeo=routeCoords('vernal','dinosaur-nm').slice(13);
+const dinoSpurMinutes=dinoSpurGeo.slice(1).reduce((km,p,i)=>km+kilometers(dinoSpurGeo[i],p),0)/averageRoadSpeedKmh['State road']*60;
+for(const segment of [dinoMainStart,dinoBranchStart,dinoBranchEnd]){
+ spikeLegacyPoints.set(edgeKey(segment.a,segment.b),segment.points[Math.floor(segment.points.length/2)]);
+ edges.splice(edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road),1);
+ roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+}
+spaces[dinoFork]={...spaces[dinoFork],...dinoPoint,name:'US-40 / SR-149 · Dinosaur National Monument turnoff'};
+verifiedJunctionIds.add(dinoFork);knownBlackDotLocations.add(dinoFork);
+addGunnisonSegment('vernal',dinoFork,'Highway',dinoMainWest,dinoMainWestMinutes);
+addGunnisonSegment(dinoFork,dinoMain,'Highway',dinoMainEast,dinoMainMinutes-dinoMainWestMinutes);
+addGunnisonSegment(dinoFork,dinoStar,'State road',dinoSpur,dinoSpurMinutes);
+// Myton town #56 and US-40 access #561 are only 1.5 map units apart.
+// Keep #56, move it to the real highway junction and remove the redundant
+// two-minute local spur. Preserve both red through directions.
+const oldMyton='junction-us40-myton',mytonDot='myton';
+const mytonPoint={x:spaces[oldMyton].x,y:spaces[oldMyton].y};
+const mytonAccess=roadMapSegments.find(s=>s.a===oldMyton&&s.b===mytonDot)!;
+if(!mytonAccess)throw Error('Missing Myton town access');
+spikeLegacyPoints.set(oldMyton,mytonPoint);
+spikeLegacyPoints.set(edgeKey(oldMyton,mytonDot),mytonPoint);
+retargetedRoadDots.set(oldMyton,mytonDot);
+for(const [old,target] of retargetedRoadDots)if(target===oldMyton)retargetedRoadDots.set(old,mytonDot);
+edges.splice(edges.findIndex(e=>e.a===oldMyton&&e.b===mytonDot),1);
+roadMapSegments.splice(roadMapSegments.indexOf(mytonAccess),1);
+for(const segment of roadMapSegments.filter(s=>s.a===oldMyton||s.b===oldMyton)){
+ const key=edgeKey(segment.a,segment.b);
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ const edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+ if(segment.a===oldMyton){segment.a=mytonDot;edge.a=mytonDot;}else{segment.b=mytonDot;edge.b=mytonDot;}
+ retargetedRoadDots.set(key,edgeKey(segment.a,segment.b));
+}
+spaces[mytonDot]={...spaces[mytonDot],...mytonPoint};
+const mytonHub=hubs.findIndex(([id])=>id===mytonDot);
+if(mytonHub>=0)hubs[mytonHub]=[mytonDot,'Myton',mytonPoint.x,mytonPoint.y];
+delete spaces[oldMyton];knownBlackDotLocations.delete(oldMyton);verifiedJunctionIds.delete(oldMyton);
+verifiedJunctionIds.add(mytonDot);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1120,7 +1200,7 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // A full diamond there obscures that requested ordinary dot.
 // Also respect requested ordinary-dot displays at #245 and #347; the
 // real turnoffs remain fully connected and road-change cards still apply.
-const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo']);
+const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff']);
 export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
