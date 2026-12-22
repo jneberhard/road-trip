@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {createGame,chooseDestination,submitTriviaAnswer,answer,hydrateGame,destinations,triviaAnswerMaxLength} from '../lib/game';
+import {TriviaQuestionDialog} from '../components/trivia-question-dialog';
+import cards from '../lib/cards.json';
+let count=0;
+for(const card of cards){assert.ok(card.questions.length>0,card.name);for(const q of card.questions){assert.ok(typeof q==='string'&&q.trim().length>0,card.name);count++;}}
+const initial=()=>{const g=createGame(2,0);const id=g.players[0].cards[0];g.players[0].pos=destinations.find(d=>d.id===id)!.hub;g.phase='destination-choice';g.pendingDestination=id;g.destinationChoiceReturnPhase='move';chooseDestination(g,true);return g};
+const g=initial(),id=g.pending!,deadline=g.questionDeadline!;
+assert.ok(deadline>Date.now());
+assert.throws(()=>submitTriviaAnswer(g,'  '),/Enter an answer/);
+assert.throws(()=>submitTriviaAnswer(g,'a'.repeat(triviaAnswerMaxLength+1)),/Enter an answer/);
+assert.equal(g.questionDeadline,deadline);
+submitTriviaAnswer(g,'  The Great Salt Lake  ');
+assert.equal(g.submittedTriviaAnswer,'The Great Salt Lake');assert.equal(g.questionDeadline,null);
+assert.throws(()=>submitTriviaAnswer(g,'Changed it'),/already been submitted/);
+const restored=hydrateGame(JSON.parse(JSON.stringify(g)));assert.equal(restored.submittedTriviaAnswer,'The Great Salt Lake');assert.equal(restored.questionDeadline,null);
+answer(restored,true);assert.ok(restored.players[0].visited.includes(id));assert.equal(restored.pending,null);assert.equal(restored.submittedTriviaAnswer,null);
+const incorrect=initial();const incorrectId=incorrect.pending!;submitTriviaAnswer(incorrect,'Wrong answer');answer(incorrect,false);assert.ok(!incorrect.players[0].visited.includes(incorrectId));assert.equal(incorrect.submittedTriviaAnswer,null);
+const expired=initial();expired.questionDeadline=Date.now()-1;assert.throws(()=>submitTriviaAnswer(expired,'Late answer'),/expired/);const expiredId=expired.pending!;answer(expired,true);assert.ok(!expired.players[0].visited.includes(expiredId));
+const legacy=initial();delete (legacy as Partial<typeof legacy>).submittedTriviaAnswer;assert.equal(hydrateGame(legacy).submittedTriviaAnswer,null);assert.ok(legacy.questionDeadline);
+const props={destinationName:'Example',question:'What is this place?',secondsLeft:60,driverName:'Jim',mine:true,busy:false,onSubmit:()=>{},onGrade:()=>{}};
+const enter=renderToStaticMarkup(<TriviaQuestionDialog {...props} submittedAnswer={null}/>);
+assert.match(enter,/<label for="trivia-answer">Your answer<\/label>/);assert.match(enter,/<textarea id="trivia-answer"/);assert.match(enter,/Submit answer/);assert.ok(!enter.includes('Correct —'));
+const guest=renderToStaticMarkup(<TriviaQuestionDialog {...props} mine={false} submittedAnswer={null}/>);assert.ok(!guest.includes('<textarea'));assert.match(guest,/Waiting for Jim to submit/);
+const review=renderToStaticMarkup(<TriviaQuestionDialog {...props} submittedAnswer="A typed answer"/>);assert.match(review,/A typed answer/);assert.match(review,/Correct — collect/);assert.ok(!review.includes('<textarea'));
+const other=renderToStaticMarkup(<TriviaQuestionDialog {...props} mine={false} submittedAnswer="A typed answer"/>);assert.match(other,/A typed answer/);assert.ok(!other.includes('Correct — collect'));
+console.log('Validated '+count+' trivia prompts from '+cards.length+' cards; answer input, submit, persisted shared answer, paused timer, group grading, wrong answer and timeout verified.');

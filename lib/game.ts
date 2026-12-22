@@ -1,3 +1,4 @@
+import templeSquareNorth from './temple-square-north.json';
 import moabShared from './moab-shared-corridor.json';
 import sr95Shared from './sr95-shared-corridor.json';
 import ogdenCorridor from './ogden-corridor.json';
@@ -1955,6 +1956,17 @@ mergeDuplicateJunction('bluff-navajo-mountain-6','natural-bridges-rainbow-bridge
 mergeDuplicateJunction('interstate-access-hurricane--hurricane-enterprise-1--1','st-george-hurricane-1');
 mergeDuplicateJunction('interstate-access-hurricane--hurricane-enterprise-1--1','hurricane-enterprise-1');
 
+// Temple Square previously had only its southbound downtown access. Add
+// a northern exit along real local streets, SR-268 and the 600 North
+// northbound I-15 entrance; split the existing freeway at the actual merge.
+const templeNorthStreet='junction-slc-400w-sr268',templeNorthFreeway='junction-i15-sr268';
+slcMakeNode(templeNorthStreet,'400 West / SR-268 · 600 North',projectRoadPoint(templeSquareNorth.state[0] as LonLat));
+slcMakeNode(templeNorthFreeway,'I-15 / SR-268 · 600 North',projectRoadPoint(templeSquareNorth.freeway[0] as LonLat));
+slcSplitFreeway('salt-lake-city',slcNorth,templeNorthFreeway,15);
+const templeLocalPath=projectPath(templeSquareNorth.local as LonLat[]);
+templeLocalPath[0]={x:spaces['temple-square'].x,y:spaces['temple-square'].y};
+slcAddSegment('temple-square',templeNorthStreet,'County road',templeLocalPath,4.5);
+slcAddSegment(templeNorthStreet,templeNorthFreeway,'State road',projectPath(templeSquareNorth.state as LonLat[]),2);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -2038,7 +2050,7 @@ export function destinationHubs(destination:number|typeof destinations[number]){
 export const homeBases=['st-george','richfield','blanding','provo','fillmore','salt-lake-city','ogden','logan'] as const;
 export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
 export type CardReveal={id:string;ownerSeat:number;recipientSeat:number;cardId:string};
-export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;questionDeadline:number|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
+export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;submittedTriviaAnswer:string|null;questionDeadline:number|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
 export function edgeKey(a:string,b:string){return [a,b].sort().join('|')}
 export function isConstruction(g:Game,e:Edge){const key=edgeKey(e.a,e.b),to=(e as Edge & {to?:string}).to;return e.barrel||g.players.some(p=>p.cones.includes(key)||(!!to&&p.cones.includes(to)))}
 export function die(){return 1+Math.floor(Math.random()*6)}
@@ -2057,7 +2069,7 @@ export function createGame(humans:number,bots:number,name='You',online=false,sto
  }
  const stock=[...pools.easy,...pools.hard,...pools.education];
  const scenarioDeck=scenarioCards.map(c=>c.id);for(let j=scenarioDeck.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[scenarioDeck[j],scenarioDeck[k]]=[scenarioDeck[k],scenarioDeck[j]];}
- return {players,turn:0,round:1,roll:0,left:0,phase:online?'lobby':'cones',pending:null,pendingDestination:null,destinationChoiceReturnPhase:null,pendingQuestion:null,questionDeadline:null,pendingScenario:null,pendingRoad:null,roadChangeDot:null,roadChangeType:null,coneToMove:null,coneMovedThisTurn:false,constructionChoiceMade:false,constructionPromptDismissed:false,roadChoicePending:false,cardDrawReturnPhase:null,nextRollBonus:0,halveNextRoll:false,cardReveals:[],scenarioDeck,scenarioDiscard:[],stock,stopMix:{...stopMix},log:[`Place two construction cones each, then collect ${total} stops and return to your assigned home base.`],winner:null,humans,online,rev:0};
+ return {players,turn:0,round:1,roll:0,left:0,phase:online?'lobby':'cones',pending:null,pendingDestination:null,destinationChoiceReturnPhase:null,pendingQuestion:null,submittedTriviaAnswer:null,questionDeadline:null,pendingScenario:null,pendingRoad:null,roadChangeDot:null,roadChangeType:null,coneToMove:null,coneMovedThisTurn:false,constructionChoiceMade:false,constructionPromptDismissed:false,roadChoicePending:false,cardDrawReturnPhase:null,nextRollBonus:0,halveNextRoll:false,cardReveals:[],scenarioDeck,scenarioDiscard:[],stock,stopMix:{...stopMix},log:[`Place two construction cones each, then collect ${total} stops and return to your assigned home base.`],winner:null,humans,online,rev:0};
 }
 export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(!Array.isArray(game.players)||game.players.length===0)throw new Error('This saved game is incomplete. Start a new game to continue.');
@@ -2100,7 +2112,8 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  game.log??=[];if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);
  if(recoveredBoisePosition||recoveredBoiseCone)game.log=['The Boise road was retired. Drivers on that road returned to the Idaho line, and affected construction cones were reassigned.',...game.log].slice(0,40);
  game.pendingQuestion??=game.pending===null?null:cards.find(c=>c.id===game.pending)?.questions[0]??null;
- game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
+ game.submittedTriviaAnswer??=null;if(game.phase!=='question')game.submittedTriviaAnswer=null;
+ game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];if(game.submittedTriviaAnswer)game.questionDeadline=null;else game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
  if(game.roadChangeDot===oldGoshen)game.roadChangeDot=goshenStar;
  if(game.roadChangeDot===oldEphraim)game.roadChangeDot=snowStar;
  if(game.roadChoicePending&&!neighbors(game.players[game.turn].pos).some(edge=>edge.to===game.roadChangeDot&&edge.road===game.roadChangeType)){
@@ -2191,7 +2204,7 @@ export function cancelScenario(g:Game,cardId:string){
  if(!card||card.effect!=='cancel-event'||!p.hand.includes(cardId))throw Error('Choose a held birthday or Christmas card.');
  p.hand.splice(p.hand.indexOf(cardId),1);discardScenario(g,cardId);discardScenario(g,g.pendingScenario);log(g,`${p.name} cancelled the event with ${card.title}.`);g.pendingScenario=null;g.pendingRoad=null;g.phase=resumeAfterCard(g);
 }
-function startQuestion(g:Game,id:number){const card=cards.find(c=>c.id===id)!;g.pending=id;g.pendingDestination=null;g.destinationChoiceReturnPhase=null;g.pendingQuestion=card.questions[Math.floor(Math.random()*card.questions.length)]||'Share one thing you know about this place.';g.questionDeadline=Date.now()+60000;g.phase='question';g.left=0;log(g,`${g.players[g.turn].name} chose to play ${card.name}. Trivia starts now: 60 seconds.`)}
+function startQuestion(g:Game,id:number){const card=cards.find(c=>c.id===id)!;g.pending=id;g.pendingDestination=null;g.destinationChoiceReturnPhase=null;g.submittedTriviaAnswer=null;g.pendingQuestion=card.questions[Math.floor(Math.random()*card.questions.length)]||'Share one thing you know about this place.';g.questionDeadline=Date.now()+60000;g.phase='question';g.left=0;log(g,`${g.players[g.turn].name} chose to play ${card.name}. Trivia starts now: 60 seconds.`)}
 function askToPlayDestination(g:Game,id:number,returnPhase:'move'|'roll'|'end'){g.pendingDestination=id;g.destinationChoiceReturnPhase=returnPhase;g.phase='destination-choice';}
 function distanceOnRoad(from:string,to:string,road:Road){if(from===to)return 0;const queue:[string,number][]=[[from,0]],seen=new Set([from]);for(let i=0;i<queue.length;i++){const [id,n]=queue[i];for(const e of neighbors(id).filter(edge=>edge.road===road)){if(e.to===to)return n+1;if(!seen.has(e.to)){seen.add(e.to);queue.push([e.to,n+1]);}}}return Infinity}
 function maybeQuestionAtCurrentSpace(g:Game,returnPhase:'move'|'roll'|'end'='move'){const p=g.players[g.turn],id=p.cards.find(cardId=>!p.visited.includes(cardId)&&destinationHubs(cardId).includes(p.pos));if(id!==undefined){askToPlayDestination(g,id,returnPhase);return true}return false}
@@ -2300,6 +2313,16 @@ export function move(g:Game,to:string,consumeSavedPass=true){
  if(to===p.homeBase&&p.visited.length===p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
  if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length))endTurn(g);
 }
+export const triviaAnswerMaxLength=500;
+export function submitTriviaAnswer(g:Game,response:string){
+ if(g.phase!=='question'||g.pending===null)throw Error('No destination question is waiting.');
+ if(g.submittedTriviaAnswer!==null)throw Error('Your answer has already been submitted.');
+ if(g.questionDeadline===null||Date.now()>=g.questionDeadline)throw Error('The trivia timer has expired.');
+ if(typeof response!=='string'||!response.trim()||response.length>triviaAnswerMaxLength)throw Error('Enter an answer of 1–500 characters.');
+ // Record the answer before stopping the clock so it is visible to the group
+ // and preserved when the room is rejoined. The supplied cards have no key.
+ g.submittedTriviaAnswer=response.trim();g.questionDeadline=null;
+}
 export function answer(g:Game,correct:boolean){
  if(g.phase!=='question'||g.pending===null)throw Error('No destination question is waiting.');
  const p=g.players[g.turn],id=g.pending;if(g.questionDeadline!==null&&Date.now()>=g.questionDeadline)correct=false;
@@ -2313,7 +2336,7 @@ export function answer(g:Game,correct:boolean){
   }else log(g,`${p.name} missed the question. No matching destination cards are left, so this stop stays on the itinerary for another try.`);
  }
 
- g.pending=null;g.pendingQuestion=null;g.questionDeadline=null;
+ g.pending=null;g.pendingQuestion=null;g.submittedTriviaAnswer=null;g.questionDeadline=null;
  if(p.pos===p.homeBase&&p.visited.length===p.cards.length&&p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
  endTurn(g);
 }

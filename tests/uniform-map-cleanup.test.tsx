@@ -4,7 +4,7 @@ import {roadDotLabel,roadDotPreviewAt,RoadDotHoverCard} from '../components/road
 import {spaces,neighbors,roadMapSegments,createGame,hydrateGame} from '../lib/game';
 import {blackDotLocationIds,destinationMarkerPositions,paintedRoadSegments,numberedBlackDots,roadDotRadius,roadDotColor} from '../lib/map-display';
 import {destinationStarRadius} from '../lib/destination-marker';
-assert.equal(roadDotRadius,1.3);assert.equal(roadDotColor,'#17221c');assert.equal(destinationStarRadius,7.2);
+assert.equal(roadDotRadius,1.45);assert.equal(roadDotColor,'#17221c');assert.equal(destinationStarRadius,7.2);
 const h=roadDotPreviewAt('fillmore',100,200,800,600)!;
 assert.equal(h.heading,'Home base');
 const dot=roadDotPreviewAt('milford-baker-6',100,200,800,600)!;

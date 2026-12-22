@@ -4,7 +4,7 @@ import {useMemo} from 'react';
 import cards from '../lib/cards.json';
 import us89Reference from '../lib/slc-us89-reference.json';
 import {colors,displayJunctionIds,destinations,destinationHubs,homeBases,interstateRouteMarkers,mappedLakes,projectRoadPoint,roadMapSegments,spaces,type Edge,type Game,type Road} from '../lib/game';
-import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadDotRadius,roadDotColor,connectRoadEndpoints} from '../lib/map-display';
+import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadStrokeWidth,availableMoveColor,availableMoveOutline,roadDotRadius,roadDotColor,connectRoadEndpoints} from '../lib/map-display';
 import {saltLakeDetailArea,saltLakeRegionalBounds,saltLakeRegionalIds,saltLakeRegionalLabels,saltLakeRegionalPoint,saltLakeRegionalViewBox,saltLakePortalContainsLocation} from '../lib/slc-detail';
 import {DestinationStar,destinationStarColorForType} from './destination-star';
 import {RoadRouteMarkerLayer} from './road-route-marker-layer';
@@ -28,7 +28,6 @@ const nearbyRoads=roadMapSegments.filter(segment=>{
   return right>=region.x&&left<=region.x+region.width&&bottom>=region.y&&top<=region.y+region.height;
 });
 export const regionalRoads=(['County road','State road','Highway','Freeway'] as Road[]).flatMap(road=>nearbyRoads.filter(segment=>segment.road===road)).map(segment=>connectRoadEndpoints(segment,saltLakeRegionalIds.has(segment.a)?saltLakeRegionalPoint(segment.a):spaces[segment.a],saltLakeRegionalIds.has(segment.b)?saltLakeRegionalPoint(segment.b):spaces[segment.b]));
-const widths:Record<Road,number>={Freeway:1.3,Highway:1.05,'State road':.85,'County road':.65};
 const us89Paths=us89Reference.paths.map(path=>path.map(point=>projectRoadPoint(point as [number,number])));
 const us89Label=projectRoadPoint([-111.894,40.69]);
 const countyDestinations=destinations.flatMap(d=>destinationHubs(d).map(id=>({id,card:d.id,type:d.type}))).filter(d=>saltLakeRegionalIds.has(d.id));
@@ -81,11 +80,11 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
   }
   function renderDot(space:typeof regionDots[number]){
         const {id}=space,{x,y}=saltLakeRegionalPoint(id),{selectable,reachable,other,active}=markerState(id),base=homeBases.includes(id as typeof homeBases[number]),number=numberedBlackDots.get(`${space.hub?'hub':'space'}:${id}`)?.number;
-        const fill=reachable?'#d85f3c':other?roadColors[other]:selectable?'#fff5d4':roadDotColor;
+        const fill=reachable||other?availableMoveColor:selectable?'#fff5d4':roadDotColor;
         const label=selectable?`Place cone at ${space.name}`:reachable?`Drive to ${space.name}`:other?`Switch to ${other} toward ${space.name}`:`${number?'Dot '+number+': ':''}${space.name}`;
-        return <g key={id} data-map-location={id} data-regional-location={id} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={label} onKeyDown={event=>{if(active)keyAction(event,()=>markerAction(id));}} onClick={()=>markerAction(id)} style={{cursor:active?'pointer':'default'}}>
+        return <g key={id} data-map-location={id} data-regional-location={id} data-move-target={reachable||other?id:undefined} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={label} onKeyDown={event=>{if(active)keyAction(event,()=>markerAction(id));}} onClick={()=>markerAction(id)} style={{cursor:active?'pointer':'default'}}>
           <circle cx={x} cy={y} r={active?2.5:1.75} fill="transparent" pointerEvents="all"/>
-          {displayJunctionIds.has(id)&&!active&&!base?<rect x="-1.15" y="-1.15" width="2.3" height="2.3" rx=".18" transform={`translate(${x},${y}) rotate(45)`} fill={fill} stroke="#fffdf8" strokeWidth=".25" pointerEvents="none"/>:<circle cx={x} cy={y} data-regular-road-dot={active?undefined:'true'} r={active?1.6:roadDotRadius} fill={fill} stroke={selectable?'#d85f3c':active?'#fffdf8':'none'} strokeWidth={active ? .42 : 0} pointerEvents="none"/>}
+          {displayJunctionIds.has(id)&&!active&&!base?<rect x="-1.15" y="-1.15" width="2.3" height="2.3" rx=".18" transform={`translate(${x},${y}) rotate(45)`} fill={fill} stroke="#fffdf8" strokeWidth=".25" pointerEvents="none"/>:<circle cx={x} cy={y} data-regular-road-dot={active?undefined:'true'} data-move-dot={reachable||other?'true':undefined} r={active?1.7:roadDotRadius} fill={fill} stroke={selectable?'#d85f3c':reachable?availableMoveOutline:other?roadColors[other]:'none'} strokeWidth={active ? .32 : 0} pointerEvents="none"/>}
         </g>;
       }
   return <svg data-salt-lake-regional-map="true" role="group" aria-label="Interactive Salt Lake County road map" viewBox={saltLakeRegionalViewBox} className="slc-regional-svg" style={{width:`${zoom*100}%`,maxWidth:'none'}}>
@@ -100,16 +99,16 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       <text x={region.x+2} y={region.y+region.height-1.3} fontSize="1.55" fontWeight="650" fill="#805b43">Dashed US-89 = reference, not a playable road</text>
     </g>
     <g aria-label="Real road centerlines">
-      <g data-road-casings="true" pointerEvents="none">{regionalRoads.map((segment,i)=><polyline key={i} data-road-casing="true" points={segment.points.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#fffdf6" strokeWidth={widths[segment.road]+.6} strokeLinejoin="round" strokeLinecap="round"/>)}</g>
+      <g data-road-casings="true" pointerEvents="none">{regionalRoads.map((segment,i)=><polyline key={i} data-road-casing="true" points={segment.points.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#fffdf6" strokeWidth={roadStrokeWidth(segment,true)+.6} strokeLinejoin="round" strokeLinecap="round"/>)}</g>
       {regionalRoads.map((segment,i)=>{
-        const points=segment.points.map(p=>`${p.x},${p.y}`).join(' '),width=widths[segment.road];
+        const points=segment.points.map(p=>`${p.x},${p.y}`).join(' '),width=roadStrokeWidth(segment,true);
         return <g key={`${segment.a}-${segment.b}-${i}`} data-regional-road={segment.road} data-road-from={segment.a} data-road-to={segment.b} pointerEvents="none">
-          <polyline data-road-centerline="true" data-road-from={segment.a} data-road-to={segment.b} points={points} fill="none" stroke={roadColors[segment.road]} strokeWidth={width} strokeLinejoin="round" strokeLinecap="round"/>
+          <polyline data-road-centerline="true" data-road-type={segment.road} data-road-from={segment.a} data-road-to={segment.b} points={points} fill="none" stroke={roadColors[segment.road]} strokeWidth={width} strokeLinejoin="round" strokeLinecap="round"/>
         </g>;
       })}
       {interstateRouteMarkers.filter(m=>m.route!=='15'&&m.route!=='215'&&saltLakeRegionalIds.has(m.a)&&saltLakeRegionalIds.has(m.b)).map((m,i)=>{
         const a=spaces[m.a],b=spaces[m.b],x=(a.x+b.x)/2+m.offsetX*.5,y=(a.y+b.y)/2+m.offsetY*.5;
-        return <g key={i} transform={`translate(${x},${y})`} pointerEvents="none"><rect x="-3.3" y="-1.9" width="6.6" height="3.8" rx=".7" fill="#1769aa" stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.9" fill="#fff">I-{m.route}</text></g>;
+        return <g key={i} transform={`translate(${x},${y})`} pointerEvents="none"><rect x="-3.3" y="-1.9" width="6.6" height="3.8" rx=".7" fill={roadColors.Freeway} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.9" fill="#fff">I-{m.route}</text></g>;
       })}
     </g>
     {/* These labels sit on verified UDOT centerlines, not generated
@@ -129,10 +128,10 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
     <g aria-label="Destination stars">
       {countyDestinations.map(({id,card,type})=>{
         const a=spaces[id],p=saltLakeRegionalPoint(id),{reachable,other,active}=markerState(id),name=cards.find(c=>c.id===card)?.name??a.name;
-        return <g key={`${id}-${card}`} data-map-location={id} data-regional-location={id} role="button" tabIndex={0} aria-label={reachable?`Drive to ${name}`:other?`Switch road toward ${name}`:name} onClick={()=>markerAction(id,card)} onKeyDown={event=>keyAction(event,()=>markerAction(id,card))} style={{cursor:'pointer'}}>
+        return <g key={`${id}-${card}`} data-map-location={id} data-regional-location={id} data-move-target={reachable||other?id:undefined} role="button" tabIndex={0} aria-label={reachable?`Drive to ${name}`:other?`Switch road toward ${name}`:name} onClick={()=>markerAction(id,card)} onKeyDown={event=>keyAction(event,()=>markerAction(id,card))} style={{cursor:'pointer'}}>
           {Math.hypot(p.x-a.x,p.y-a.y)>.4&&<line x1={a.x} y1={a.y} x2={p.x} y2={p.y} stroke={destinationStarColorForType(type,card)} strokeWidth=".45" opacity=".8" pointerEvents="none"/>}
           <circle cx={p.x} cy={p.y} r={active?3.6:3.25} fill="transparent" pointerEvents="all"/>
-          <g transform={`translate(${p.x},${p.y}) scale(.39)`} pointerEvents="none"><DestinationStar x={0} y={0} type={type} destinationId={card} highlight={reachable?'#d85f3c':other?roadColors[other]:undefined}/></g>
+          <g transform={`translate(${p.x},${p.y}) scale(.39)`} pointerEvents="none"><DestinationStar x={0} y={0} type={type} destinationId={card} highlight={reachable||other?availableMoveColor:undefined}/></g>
           <title>{name}</title>
         </g>;
       })}
@@ -145,7 +144,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       <text x={region.x+2} y={region.y+3} fontSize="1.65" fill="#637d81" fontWeight="700">GREAT SALT LAKE</text>
     </g>
     <g pointerEvents="none" aria-label="Player cones and cars">
-      {game?.players.flatMap((p,i)=>p.cones.filter(id=>saltLakeRegionalIds.has(id)).map(id=>{const {x,y}=spaces[id];return <g key={`${i}-${id}`} transform={`translate(${x},${y})`}><circle r="1.65" fill="#d96132" stroke="#fffdf6" strokeWidth=".3"/><path d="M0-1.1 L.9 .9 H-.9Z" fill="#fff9ec"/></g>}))}
+      {game?.players.flatMap((p,i)=>p.cones.filter(id=>saltLakeRegionalIds.has(id)).map(id=>{const {x,y}=saltLakeRegionalPoint(id);return <g key={`${i}-${id}`} transform={`translate(${x},${y})`}><circle r="1.65" fill="#d96132" stroke="#fffdf6" strokeWidth=".3"/><path d="M0-1.1 L.9 .9 H-.9Z" fill="#fff9ec"/></g>}))}
       {game?.players.flatMap((p,i)=>p.cones.filter(id=>id.includes('|')).map(id=>{const [a,b]=id.split('|');if(!spaces[a]||!spaces[b]||!saltLakeRegionalIds.has(a)&&!saltLakeRegionalIds.has(b))return null;const x=(spaces[a].x+spaces[b].x)/2,y=(spaces[a].y+spaces[b].y)/2;return <g key={`${i}-${id}`} transform={`translate(${x},${y})`}><circle r="1.65" fill="#d96132" stroke="#fffdf6" strokeWidth=".3"/><path d="M0-1.1 L.9 .9 H-.9Z" fill="#fff9ec"/></g>}))}
       {game?.players.map((p,i)=>{if(!saltLakeRegionalIds.has(p.pos))return null;const point=saltLakeRegionalPoint(p.pos),current=game.turn===i,offset=(i-(game.players.length-1)/2)*.8;return <g key={i} data-regional-driver={i} transform={`translate(${point.x+offset},${point.y})`}><title>{p.name}: {spaces[p.pos].name}</title>{current&&<circle r="2.65" fill="#fffdf8" stroke={colors[i%colors.length]} strokeWidth=".38" opacity=".95"/>}<rect x="-1.1" y="-1.7" width="2.2" height="3.4" rx=".55" fill={colors[i%colors.length]} stroke="#fffdf8" strokeWidth=".35"/><rect x="-.65" y="-.75" width="1.3" height="1.2" rx=".2" fill="#fffdf8"/><path d="M-1.2-1V1 M1.2-1V1" stroke="#182823" strokeWidth=".35"/></g>})}
     </g>

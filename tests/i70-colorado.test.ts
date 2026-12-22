@@ -8,7 +8,7 @@ const west=neighbors(route[0]).find(e=>e.road==='Freeway'&&!route.includes(e.to)
 assert.ok(west,'Existing I-70 remains connected');
 assert.ok(isInterstateSegment(route[0],west.to));
 assert.equal(neighbors(route[0]).find(e=>e.to==='cisco')?.road,'County road','Cisco access leaves freeway');
-assert.equal(roadColors.Freeway,'#1769aa');
+assert.equal(roadColors.Freeway,'#287fbe');
 for(let i=1;i<route.length;i++){
  const [a,b]=[route[i-1],route[i]];
  const seg=roadMapSegments.find(s=>s.a===a&&s.b===b);
