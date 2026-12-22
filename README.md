@@ -168,3 +168,9 @@ US-50 midpoint and two approximately 17-minute moves. The overlapping
 Parowan I-15/SR-20 board paths share one blue mainline with actual
 interchange points 537 and 28; redundant access dots are retired.
 Requested individual diamonds render as ordinary round travel dots.
+
+The nearby Ephraim stop is consolidated into Snow College's destination
+star, retaining all four road approaches and saved-game recovery.
+Educational destination cards (73–80) use blue stars in both maps;
+other destinations stay purple. Star colors change appearance only,
+not the normal one-space movement or destination trivia rules.

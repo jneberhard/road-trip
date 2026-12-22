@@ -16,3 +16,9 @@ for (const state of [{}, {highlight:'#e26b40'}, {highlight:'#1769aa'}, {home:tru
   if ('highlight' in state) assert.ok(markup.includes(`stroke="${state.highlight}"`));
 }
 console.log('Passed: five-point purple star remains purple when reachable, switching road colors, or home.');
+
+for (const state of [{}, {highlight:'#e26b40'}, {highlight:'#1769aa'}, {home:true}]) {
+ const markup=renderToStaticMarkup(<svg><DestinationStar x={20} y={30} type="education" {...state}/></svg>);
+ assert.match(markup,/<polygon[^>]*fill="#2478cc"/);
+}
+console.log('Passed: educational blue stars stay blue in all movement states.');

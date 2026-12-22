@@ -4,7 +4,7 @@ import us89Reference from '../lib/slc-us89-reference.json';
 import {colors,displayJunctionIds,destinations,destinationHubs,homeBases,interstateRouteMarkers,mappedLakes,projectRoadPoint,roadMapSegments,spaces,type Edge,type Game,type Road} from '../lib/game';
 import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors} from '../lib/map-display';
 import {saltLakeDetailArea,saltLakeRegionalBounds,saltLakeRegionalIds,saltLakeRegionalLabels,saltLakeRegionalPoint,saltLakeRegionalViewBox,saltLakePortalContainsLocation} from '../lib/slc-detail';
-import {DestinationStar,destinationStarColor} from './destination-star';
+import {DestinationStar,destinationStarColorForType} from './destination-star';
 import {RoadRouteMarkerLayer} from './road-route-marker-layer';
 import {ItineraryTargetRing} from './itinerary-target-ring';
 
@@ -29,7 +29,7 @@ const regionalRoads=[...nearbyRoads.filter(segment=>segment.road!=='Freeway'),..
 const widths:Record<Road,number>={Freeway:1.3,Highway:1.05,'State road':.85,'County road':.65};
 const us89Paths=us89Reference.paths.map(path=>path.map(point=>projectRoadPoint(point as [number,number])));
 const us89Label=projectRoadPoint([-111.894,40.69]);
-const countyDestinations=destinations.flatMap(d=>destinationHubs(d).map(id=>({id,card:d.id}))).filter(d=>saltLakeRegionalIds.has(d.id));
+const countyDestinations=destinations.flatMap(d=>destinationHubs(d).map(id=>({id,card:d.id,type:d.type}))).filter(d=>saltLakeRegionalIds.has(d.id));
 const regionDots=Object.values(spaces).filter(s=>saltLakeRegionalIds.has(s.id)&&!destinationHubIds.has(s.id));
 const keyAction=(event:React.KeyboardEvent,action:()=>void)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();action();}};
 
@@ -91,12 +91,12 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       {regionDots.filter(space=>!markerState(space.id).active).map(renderDot)}
     </g>
     <g aria-label="Destination stars">
-      {countyDestinations.map(({id,card})=>{
+      {countyDestinations.map(({id,card,type})=>{
         const a=spaces[id],p=saltLakeRegionalPoint(id),{reachable,other,active}=markerState(id),name=cards.find(c=>c.id===card)?.name??a.name;
         return <g key={`${id}-${card}`} data-map-location={id} data-regional-location={id} role="button" tabIndex={0} aria-label={reachable?`Drive to ${name}`:other?`Switch road toward ${name}`:name} onClick={()=>markerAction(id,card)} onKeyDown={event=>keyAction(event,()=>markerAction(id,card))} style={{cursor:'pointer'}}>
-          {Math.hypot(p.x-a.x,p.y-a.y)>.4&&<line x1={a.x} y1={a.y} x2={p.x} y2={p.y} stroke={destinationStarColor} strokeWidth=".45" opacity=".8" pointerEvents="none"/>}
+          {Math.hypot(p.x-a.x,p.y-a.y)>.4&&<line x1={a.x} y1={a.y} x2={p.x} y2={p.y} stroke={destinationStarColorForType(type)} strokeWidth=".45" opacity=".8" pointerEvents="none"/>}
           <circle cx={p.x} cy={p.y} r={active?3.6:3.25} fill="transparent" pointerEvents="all"/>
-          <g transform={`translate(${p.x},${p.y}) scale(.39)`} pointerEvents="none"><DestinationStar x={0} y={0} highlight={reachable?'#d85f3c':other?roadColors[other]:undefined}/></g>
+          <g transform={`translate(${p.x},${p.y}) scale(.39)`} pointerEvents="none"><DestinationStar x={0} y={0} type={type} highlight={reachable?'#d85f3c':other?roadColors[other]:undefined}/></g>
           <title>{name}</title>
         </g>;
       })}

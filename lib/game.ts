@@ -1025,6 +1025,39 @@ for(const segment of roadMapSegments.filter(s=>s.a===retiredPage||s.b===retiredP
 delete spaces[retiredPage];knownBlackDotLocations.delete(retiredPage);verifiedJunctionIds.delete(retiredPage);
 const retiredPageHub=hubs.findIndex(([id])=>id===retiredPage);
 if(retiredPageHub>=0)hubs.splice(retiredPageHub,1);
+// Ephraim town center and Snow College are only six-tenths of a map
+// unit apart. Represent that combined town/campus stop with the existing
+// Snow College destination star, folding the real sub-minute local access
+// into each ordinary highway or county-road approach at board scale.
+const snowStar='snow-college',oldEphraim='ephraim';
+const snowAccess=roadMapSegments.find(s=>s.a===oldEphraim&&s.b===snowStar)!;
+if(!snowAccess)throw Error('Missing Snow College access road');
+const snowPoint={x:spaces[snowStar].x,y:spaces[snowStar].y};
+const campusPath=[...snowAccess.points.slice(0,-1),snowPoint];
+const campusMinutes=snowAccess.estimatedMinutes??0;
+spikeLegacyPoints.set(oldEphraim,{x:spaces[oldEphraim].x,y:spaces[oldEphraim].y});
+retargetedRoadDots.set(oldEphraim,snowStar);
+spikeLegacyPoints.set(edgeKey(oldEphraim,snowStar),campusPath.at(-1)!);
+const snowAccessEdge=edges.findIndex(e=>e.a===oldEphraim&&e.b===snowStar);
+if(snowAccessEdge<0)throw Error('Missing playable Snow College access');
+edges.splice(snowAccessEdge,1);roadMapSegments.splice(roadMapSegments.indexOf(snowAccess),1);
+for(const segment of roadMapSegments.filter(s=>s.a===oldEphraim||s.b===oldEphraim)){
+ const key=edgeKey(segment.a,segment.b);
+ const edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+ if(!edge)throw Error('Missing Ephraim road approach');
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ if(segment.a===oldEphraim){
+  segment.a=snowStar;edge.a=snowStar;
+  segment.points=[...campusPath.slice().reverse(),...segment.points.slice(1)];
+ }else{
+  segment.b=snowStar;edge.b=snowStar;
+  segment.points=[...segment.points,...campusPath.slice(1)];
+ }
+ segment.estimatedMinutes=(segment.estimatedMinutes??0)+campusMinutes;
+}
+delete spaces[oldEphraim];knownBlackDotLocations.delete(oldEphraim);verifiedJunctionIds.delete(oldEphraim);
+const ephraimHub=hubs.findIndex(([id])=>id===oldEphraim);
+if(ephraimHub>=0)hubs.splice(ephraimHub,1);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1176,6 +1209,7 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  game.pendingQuestion??=game.pending===null?null:cards.find(c=>c.id===game.pending)?.questions[0]??null;
  game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
  if(game.roadChangeDot===oldGoshen)game.roadChangeDot=goshenStar;
+ if(game.roadChangeDot===oldEphraim)game.roadChangeDot=snowStar;
  if(game.roadChoicePending&&!neighbors(game.players[game.turn].pos).some(edge=>edge.to===game.roadChangeDot&&edge.road===game.roadChangeType)){
   game.roadChoicePending=false;game.roadChangeDot=null;game.roadChangeType=null;
  }
