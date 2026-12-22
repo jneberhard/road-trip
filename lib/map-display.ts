@@ -158,9 +158,9 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 // Retain useful town names even though their adjacent destination star
 // is now the single playable marker.
-for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante']]){
+for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington']]){
  const point=spaces[location];
- seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:2});
+ seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:id==='farmington'?3:2,detail:id==='farmington'});
 }
 for (const destination of destinations) for (const hub of destinationHubs(destination)) {
   const point = destinationMarkerPositions.get(hub) ?? spaces[hub];

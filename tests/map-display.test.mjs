@@ -71,7 +71,7 @@ const towns=map.placedMapLabels.filter(label=>label.detail);
 assert.ok(towns.length>=27,'High zoom retains the additional towns except explicitly merged stops');
 assert.ok(!towns.some(label=>label.location==='goshen'||label.location==='scofield'||label.location==='ephraim'||label.location==='dutch-john'),'Merged town stops no longer add redundant labels');
 for(const id of ['beaver','payson','farmington','kaysville','sandy','draper','lehi','hurricane','myton']){
-  assert.ok(towns.some(label=>label.location===id),id);
+  assert.ok(towns.some(label=>label.id===id),id);
   assert.ok(!map.overviewMapLabelIds.has(id),id);
 }
 console.log(`Passed: ${towns.length} extra high-zoom town names generated.`);

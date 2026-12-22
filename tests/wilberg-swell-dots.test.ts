@@ -13,7 +13,7 @@ assert.ok(!spaces[removed]);assert.ok(![...numberedBlackDots.values()].some(x=>x
 const swellNeighbors=neighbors(swell);assert.equal(swellNeighbors.length,1);assert.equal(swellNeighbors[0].road,'County road');
 assert.equal(numberedBlackDots.get('space:'+canyonlands)?.number,512);
 assert.ok(boardJunctionIds.has(canyonlands)&&!displayJunctionIds.has(canyonlands)&&blackDotLocationIds.has(canyonlands));
-for(const [id,number] of [['duchesne',38],['echo',41],['vernal',5],['price',8],['green-river',9],['moab',10],['hanksville',30],['bluff',12],['myton',56],['grantsville',42],['tooele',23],['heber-city',4]] as const){
+for(const [id,number] of [['duchesne',38],['echo',41],['vernal',5],['price',8],['green-river',9],['moab',10],['hanksville',30],['bluff',12],['myton',56],['grantsville',42],['tooele',23],['heber-city',4],['vernon',37]] as const){
  assert.equal(numberedBlackDots.get('hub:'+id)?.number,number);
  assert.ok(!displayJunctionIds.has(id)&&blackDotLocationIds.has(id));
 }

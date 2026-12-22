@@ -1203,10 +1203,10 @@ for(const segment of [nearHallsWest,nearHallsEast]){
 }
 addGunnisonSegment(nearHallsWest.a,hallsJunction,'State road',[...nearHallsWest.points,...nearHallsEast.points.slice(1)],(nearHallsWest.estimatedMinutes??0)+(nearHallsEast.estimatedMinutes??0));
 delete spaces[nearHalls];knownBlackDotLocations.delete(nearHalls);verifiedJunctionIds.delete(nearHalls);
-// In Cedar City, Kanab and Escalante a destination is virtually at
-// the town center. Stars replace #437, #438 and #439 as the playable
+// In Cedar City, Kanab, Escalante and Farmington a destination is virtually at
+// the town center. Stars replace #437, #438, #439 and #440 as the playable
 // through spaces. Retain each real approach and its original road color.
-const consolidatedTownStars=new Map([['cedar-city','suu'],['kanab','fort-kanab'],['escalante','grand-staircase']]);
+const consolidatedTownStars=new Map([['cedar-city','suu'],['kanab','fort-kanab'],['escalante','grand-staircase'],['farmington','lagoon']]);
 for(const [town,star] of consolidatedTownStars){
  const access=roadMapSegments.find(s=>s.a===town&&s.b===star)!;
  if(!access)throw Error('Missing town destination access '+town);
@@ -1248,7 +1248,7 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // A full diamond there obscures that requested ordinary dot.
 // Also respect requested ordinary-dot displays at #245 and #347; the
 // real turnoffs remain fully connected and road-change cards still apply.
-const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff','kayenta',hallsJunction,'grantsville','tooele','heber-city']);
+const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff','kayenta',hallsJunction,'grantsville','tooele','heber-city','vernon']);
 export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
