@@ -345,6 +345,37 @@ function shareHighwayTurnoff(
 }
 shareHighwayTurnoff('junction-us89-sr12','US-89 / SR-12 · Bryce Canyon turnoff',[-112.376927,37.751101],
  'panguitch','kanab','bryce-canyon','panguitch','end');
+// SR-12 through traffic does not descend into Bryce Canyon and back.
+// NPS directions identify the SR-12/SR-63 junction and UDOT's roundabout
+// project confirms the three signed highway approaches:
+// https://www.nps.gov/brca/planyourvisit/directions.htm
+// https://www.udot.utah.gov/projectpages/TIGSOWNER.gf?f=SR+12_SR+63+Roundabout+Issues_Safety.pdf
+// Retain the original Bryce destination and numbered west-road dot; join
+// the actual SR-63 park access to both SR-12 directions at one shared node.
+const bryceTurnoff='junction-sr12-sr63',bryceRoundabout:LonLat=[-112.15245,37.69255];
+const bryceEast=routeCoords('cannonville','bryce-canyon');
+const bryceWest=routeCoords('bryce-canyon','panguitch');
+const bryceLegacyPoints=new Map<string,MapPoint>();
+for(const seg of roadMapSegments.filter(s=>
+ (s.a==='cannonville'&&s.b==='bryce-canyon')||
+ (s.a==='bryce-canyon'&&s.b.startsWith('bryce-canyon-panguitch-'))||
+ (s.a.startsWith('bryce-canyon-panguitch-')&&s.b==='junction-us89-sr12'))){
+ bryceLegacyPoints.set(edgeKey(seg.a,seg.b),seg.points[Math.floor(seg.points.length/2)]);
+ const edgeIndex=edges.findIndex(e=>e.a===seg.a&&e.b===seg.b&&e.road===seg.road);
+ if(edgeIndex<0)throw Error('Missing Bryce Canyon approach edge');
+ edges.splice(edgeIndex,1);roadMapSegments.splice(roadMapSegments.indexOf(seg),1);
+}
+spaces[bryceTurnoff]={id:bryceTurnoff,name:'SR-12 / SR-63 · Bryce Canyon turnoff',...projectRoadPoint(bryceRoundabout),hub:false};
+verifiedJunctionIds.add(bryceTurnoff);knownBlackDotLocations.add(bryceTurnoff);
+// Existing geometry follows the signed SR-12 east/west approaches and SR-63
+// south into the park. At board scale connect all branches at roundabout
+// center instead of drawing a separate roundabout lane or duplicated spur.
+// OSRM confirmed drive times of 18.3, 18.3 and 11.6 minutes respectively.
+addRoute('cannonville',bryceTurnoff,'State road',[...bryceEast.slice(0,55),bryceRoundabout],18.3);
+addRoute(bryceTurnoff,'junction-us89-sr12','State road',[bryceRoundabout,...bryceWest.slice(20,67),[-112.376927,37.751101]],18.3,'bryce-canyon-panguitch',2);
+const bryceWestJoin=roadMapSegments.find(s=>s.a==='bryce-canyon-panguitch-1'&&s.b==='junction-us89-sr12')!;
+bryceWestJoin.points[bryceWestJoin.points.length-1]={x:spaces['junction-us89-sr12'].x,y:spaces['junction-us89-sr12'].y};
+addRoute(bryceTurnoff,'bryce-canyon','State road',[bryceRoundabout,...bryceEast.slice(57)],11.6);
 shareHighwayTurnoff('junction-us89-sr20','US-89 / SR-20 · Parowan turnoff',[-112.412306,37.965202],
  'panguitch','circleville','panguitch','parowan','start');
 shareHighwayTurnoff('junction-us89-hancock','US-89 / Hancock Road · Coral Pink Sand Dunes',[-112.568316,37.14525],
@@ -601,7 +632,7 @@ for(const id of Object.keys(spaces))if(id.startsWith('tremonton-golden-spike-')|
 // Obsolete points (including the deleted #298/#299 pair and old audited
 // interstate access point) recover to real nearby travel dots, not home.
 const spikeRecoveryCandidates=Object.keys(spaces).filter(id=>knownBlackDotLocations.has(id));
-const spikeLegacyPoints=new Map<string,MapPoint>([...uintahLegacyPoints,...idahoLegacyPoints]);
+const spikeLegacyPoints=new Map<string,MapPoint>([...uintahLegacyPoints,...idahoLegacyPoints,...bryceLegacyPoints]);
 function closestSpikeDot(point:MapPoint){
  return spikeRecoveryCandidates.reduce((best,id)=>Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?id:best);
 }

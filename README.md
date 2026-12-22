@@ -108,11 +108,13 @@ Lehi's label has a reserved nearby placement. Spanish Fork's closely
 spaced verified interchange/access points stay playable, but render
 as regular small dots beside the central junction diamond.
 
-Hovering with a mouse over roughly Salt Lake County opens an enlarged
-map preview with localized labels. Click the preview or the county area
-to lock the regular playable map at detail zoom; the Exit SLC control
-restores the previous zoom and center. The SLC detail button supplies
-the same action for touch and keyboard users.
+The statewide board now displays a clickable Salt Lake County square
+covering its approximate Census county bounds. The separate interactive
+SVG county map draws the same real game road centerlines and existing
+space IDs, with smaller local markers, compact location labels, and
+padded boundary connections. The subtle dashed US-89 reference is for
+geographic context only, not a playable road. The Back to Utah control
+restores the statewide map view; touch and keyboard controls are supported.
 
 US-40 is continuous red from Heber City through Duchesne and Roosevelt
 to Vernal. Duchesne is anchored at the actual downtown US-40/US-191
@@ -131,3 +133,13 @@ blue moves of about 17.3 minutes each. The previous border overshoot is
 removed; Boise remains retired, with no new city/destination cards.
 Previously published visible dot numbers are reserved before assigning
 the new freeway dots.
+
+The Grand Canyon relief follows the real Colorado path from Glen Canyon
+Dam to the Lake Mead entrance, with layered sandstone strata and paired
+bank symbols oriented along river bends. It is illustrative terrain,
+not navigational topography, and does not change road positions or bounds.
+
+Bryce Canyon is a real park-access spur at the SR-12/SR-63 junction;
+the green SR-12 through route no longer detours via the visitor center.
+Hovering over a destination star on either map shows its location name
+and matching bundled card picture, without blocking route selection.
