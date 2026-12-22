@@ -1792,6 +1792,29 @@ slcAddSegment('cherry-hill','lagoon','County road',projectPath(northPaths.cherry
 slcAddSegment('coalville','ogden-park-city-5','Freeway',coalvilleApproach.points,coalvilleApproach.estimatedMinutes??17,80);
 repairRetire(northRetired,['junction-i15-sr108','kaysville','lagoon','cherry-hill',northI84,northOgdenExit,'ogden','brigham-city',wasatchUS89,eastMid,'echo','coalville']);
 
+// The Logan home-base circle was visually on top of the nearby USU star.
+// Move that playable dot west along the existing US-89/91 approach, not
+// off-road. Preserve the remainder of the routed streets for eastbound trips.
+const loganApproach=repairSegment('ogden-logan-2','logan','Highway');
+const loganRoute=repairOriented(loganApproach,'ogden-logan-2');
+const loganOld={x:spaces.logan.x,y:spaces.logan.y},usuPoint=spaces.usu;
+let loganWest:MapPoint|undefined;
+for(let n=loganRoute.length-1;n>0&&!loganWest;n--){
+ const a=loganRoute[n],b=loganRoute[n-1],steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/.15));
+ for(let i=0;i<=steps;i++){const t=i/steps,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};if(p.x<=loganOld.x-3&&Math.hypot(p.x-usuPoint.x,p.y-usuPoint.y)>=11.2){loganWest=p;break;}}
+}
+if(!loganWest)throw Error('Could not place Logan home base west of Utah State University');
+const [loganWestRoad,loganTownRoad]=splitAtPoint(loganRoute,loganWest);
+const loganTotal=segmentLength(loganWestRoad)+segmentLength(loganTownRoad);
+const loganTailMinutes=(loganApproach.estimatedMinutes??19)*segmentLength(loganTownRoad)/loganTotal;
+const loganOutgoing=roadMapSegments.filter(s=>s!==loganApproach&&(s.a==='logan'||s.b==='logan')).map(s=>({s,to:s.a==='logan'?s.b:s.a,points:repairOriented(s,'logan')}));
+slcRemoveSegment(loganApproach);
+for(const {s} of loganOutgoing)slcRemoveSegment(s);
+slcMakeNode('logan','Logan',loganWest);
+const loganHubIndex=hubs.findIndex(([id])=>id==='logan');hubs[loganHubIndex]=['logan','Logan',loganWest.x,loganWest.y];
+slcAddSegment('ogden-logan-2','logan','Highway',loganWestRoad,(loganApproach.estimatedMinutes??19)-loganTailMinutes);
+for(const {s,to,points} of loganOutgoing)slcAddSegment('logan',to,s.road,[...loganTownRoad,...points.slice(1)],(s.estimatedMinutes??0)+loganTailMinutes);
+
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){

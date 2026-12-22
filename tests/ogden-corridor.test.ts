@@ -25,4 +25,7 @@ const cherryLabel=placedMapLabels.find(l=>l.id==='destination-25-cherry-hill')!;
 // Former admin label position overlapped Kaysville after the destination moved.
 assert.deepEqual(resolveMapLabelPosition(cherryLabel,{x:513.958944281525,y:367.25814031872926}),{x:cherryLabel.x,y:cherryLabel.y});
 for(const id of ['golden-spike','spiral-jetty']){const marker=destinationMarkerPositions.get(id)!;for(const dot of blackDotLocationIds){const p=spaces[dot];assert.ok(Math.hypot(marker.x-p.x,marker.y-p.y)>=10.49,id+' must not obscure numbered dot '+dot);}}
+assert.ok(spaces.logan.x<spaces.usu.x-3);
+assert.ok(Math.hypot(spaces.logan.x-spaces.usu.x,spaces.logan.y-spaces.usu.y)>=11.19);
+assert.ok(neighbors('logan').some(e=>e.to==='usu'));
 console.log('Northern Wasatch Front: one I-15/I-84 corridor, red US-91 and US-89, correctly located Cherry Hill, nearby labels, and save migration.');
