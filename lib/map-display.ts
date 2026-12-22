@@ -75,7 +75,7 @@ for (let pass = 0; pass < 150; pass++) {
 // True geographic anchors and movement never change. Pick the closest free
 // half-unit position, with a 10.5-unit circle clearance to every road space
 // and the existing 17.2-unit separation between destination stars.
-const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley'];
+const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','golden-spike','spiral-jetty','blanding'];
 const southeasternRoadDots=Object.values(spaces).filter(s=>!destinationHubIds.has(s.id));
 for(const id of southeasternClearanceIds){
   const marker=displayMarkerSeeds.find(m=>m.hub===id)!;
@@ -86,35 +86,65 @@ for(const id of southeasternClearanceIds){
   for(let dx=-30;dx<=30;dx+=.5)for(let dy=-30;dy<=30;dy+=.5){
     const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
     if(best&&distance>=best.distance)continue;
+    if(id==='hill-aerospace-museum'&&dx>0)continue;
+    if(id==='weber-state'&&dx<0)continue;
     if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<10.5))continue;
     if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<8*2+1.25))continue;
     best={x,y,distance};
   }
   if(best){marker.x=best.x;marker.y=best.y;}
 }
+// Lagoon and Cherry Hill are neighboring parks. Lay out the pair together
+// so their stars are close but distinct, just above the Salt Lake County portal.
+const pairedParks=['cherry-hill','lagoon'] as const;
+const northPortal=projectRoadPoint([-112.260216,40.921848]).y;
+const parkGap=destinationStarRadius*2+1.0;
+const parkDotGap=destinationStarRadius+roadDotRadius+.55;
+const parkCandidates=pairedParks.map(id=>{
+ const anchor=spaces[id],options:{x:number;y:number;distance:number}[]=[];
+ const localDots=southeasternRoadDots.filter(p=>Math.abs(p.x-anchor.x)<35&&Math.abs(p.y-anchor.y)<35);
+ const otherStars=displayMarkerSeeds.filter(m=>!pairedParks.includes(m.hub as typeof pairedParks[number])&&Math.abs(m.x-anchor.x)<44&&Math.abs(m.y-anchor.y)<44);
+ for(let dx=-19;dx<=19;dx+=.5)for(let dy=-19;dy<=19;dy+=.5){
+  const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
+  if(distance>19||y+destinationStarRadius>northPortal-1)continue;
+  if(id==='cherry-hill'&&(x<spaces.kaysville.x+2||y<anchor.y-7))continue;
+  if(localDots.some(p=>Math.hypot(x-p.x,y-p.y)<parkDotGap))continue;
+  if(otherStars.some(m=>Math.hypot(x-m.x,y-m.y)<parkGap))continue;
+  options.push({x,y,distance});
+ }
+ return options.sort((a,b)=>a.distance-b.distance).slice(0,500);
+});
+let parkPair:{cherry:typeof parkCandidates[number][number];lagoon:typeof parkCandidates[number][number];score:number}|undefined;
+for(const cherry of parkCandidates[0])for(const lagoon of parkCandidates[1]){
+ const distance=Math.hypot(cherry.x-lagoon.x,cherry.y-lagoon.y);
+ if(distance<parkGap||distance>parkGap+3)continue;
+ const score=cherry.distance+lagoon.distance+2*(distance-parkGap)+Math.max(0,cherry.y-lagoon.y+1)*4+Math.max(0,cherry.x-lagoon.x)*.5;
+ if(!parkPair||score<parkPair.score)parkPair={cherry,lagoon,score};
+}
+if(parkPair)for(const [id,p] of [['cherry-hill',parkPair.cherry],['lagoon',parkPair.lagoon]] as const){const marker=displayMarkerSeeds.find(m=>m.hub===id)!;marker.x=p.x;marker.y=p.y;}
 export const destinationMarkerPositions = new Map(displayMarkerSeeds.map(marker => [marker.hub, marker]));
 // Paint the actual road course with cartographic spacing enlarged locally at
 // Bonneville only; the branch visibly ends at the same purple destination
 // marker rendered by both player and admin maps. Freeways still stack above
 // overlapping local road casings, so I-80 remains blue through the junction.
 type PaintedRoadSegment = RoadMapSegment & { visuallyExaggerated?: boolean };
+// Snap the visual ends to the exact playable marker center. Preserve the
+// routed road shape; only taper the short end offsets needed for continuity.
+export function connectRoadEndpoints(segment: RoadMapSegment,start:{x:number;y:number},end:{x:number;y:number}): RoadMapSegment {
+  const da={x:start.x-segment.points[0].x,y:start.y-segment.points[0].y};
+  const db={x:end.x-segment.points.at(-1)!.x,y:end.y-segment.points.at(-1)!.y};
+  if(Math.hypot(da.x,da.y)<1e-8&&Math.hypot(db.x,db.y)<1e-8)return segment;
+  const cumulative=[0];for(let i=1;i<segment.points.length;i++)cumulative.push(cumulative[i-1]+Math.hypot(segment.points[i].x-segment.points[i-1].x,segment.points[i].y-segment.points[i-1].y));
+  const length=cumulative.at(-1)??0;
+  const startSpan=Math.min(length/2,Math.max(4,Math.hypot(da.x,da.y)*1.5));
+  const endSpan=Math.min(length/2,Math.max(4,Math.hypot(db.x,db.y)*1.5));
+  const points=segment.points.map((p,i)=>{const a=i===0?1:Math.max(0,1-cumulative[i]/(startSpan||1)),b=i===segment.points.length-1?1:Math.max(0,1-(length-cumulative[i])/(endSpan||1));return{x:p.x+a*da.x+b*db.x,y:p.y+a*da.y+b*db.y}});
+  points[0]={x:start.x,y:start.y};points[points.length-1]={x:end.x,y:end.y};
+  return {...segment,points};
+}
 function legibleRoadSegment(segment: RoadMapSegment): PaintedRoadSegment {
   if (segment !== bonnevilleSpur || !bonnevilleJunction) {
-    // When a star is spread away from its geographic anchor for legibility,
-    // extend the connected road to that very same visible marker. Do not
-    // leave an unexplained gap or detached marker.
-    const start=destinationMarkerPositions.get(segment.a),end=destinationMarkerPositions.get(segment.b);
-    const da=start?{x:start.x-segment.points[0].x,y:start.y-segment.points[0].y}:{x:0,y:0};
-    const db=end?{x:end.x-segment.points.at(-1)!.x,y:end.y-segment.points.at(-1)!.y}:{x:0,y:0};
-    if(!start&&!end)return segment;
-    const cumulative=[0];for(let i=1;i<segment.points.length;i++)cumulative.push(cumulative[i-1]+Math.hypot(segment.points[i].x-segment.points[i-1].x,segment.points[i].y-segment.points[i-1].y));
-    const length=cumulative.at(-1)??0;
-    const startSpan=Math.min(length/2,Math.max(4,Math.hypot(da.x,da.y)*1.5));
-    const endSpan=Math.min(length/2,Math.max(4,Math.hypot(db.x,db.y)*1.5));
-    const points=segment.points.map((p,i)=>{const a=i===0?1:Math.max(0,1-cumulative[i]/(startSpan||1)),b=i===segment.points.length-1?1:Math.max(0,1-(length-cumulative[i])/(endSpan||1));return{x:p.x+a*da.x+b*db.x,y:p.y+a*da.y+b*db.y}});
-    if(start)points[0]={x:start.x,y:start.y};
-    if(end)points[points.length-1]={x:end.x,y:end.y};
-    return {...segment,points};
+    return connectRoadEndpoints(segment,destinationMarkerPositions.get(segment.a)??spaces[segment.a],destinationMarkerPositions.get(segment.b)??spaces[segment.b]);
   }
   const marker = destinationMarkerPositions.get(bonnevilleDestination);
   const anchor = spaces[bonnevilleDestination];
@@ -178,13 +208,13 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 // Retain useful town names even though their adjacent destination star
 // is now the single playable marker.
-for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield']]){
+for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){
  const point=spaces[location];
  seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:detailedTownIds.has(id)?3:2,detail:detailedTownIds.has(id)});
 }
 for (const destination of destinations) for (const hub of destinationHubs(destination)) {
   const point = destinationMarkerPositions.get(hub) ?? spaces[hub];
-  const name = destination.id === 30 ? 'Yuba Lake · Yuba - SP' : destination.id === 41 ? `Grand Canyon · ${hub === 'grand-canyon' ? 'North Rim' : 'South Rim'}` : cards.find(card => card.id === destination.id)?.name ?? `Destination ${destination.id}`;
+  const name = hub==='dark-canyon'?'Dark Canyon':destination.id === 30 ? 'Yuba Lake · Yuba - SP' : destination.id === 41 ? `Grand Canyon · ${hub === 'grand-canyon' ? 'North Rim' : 'South Rim'}` : cards.find(card => card.id === destination.id)?.name ?? `Destination ${destination.id}`;
   seeds.push({ id: `destination-${destination.id}-${hub}`, text: name, x: point.x, y: point.y, anchorX: point.x, anchorY: point.y, location: hub, priority: 1, color: destinationColor(destination.type) });
 }
 function intersectsRoad(box: LabelBox) {
@@ -236,14 +266,15 @@ function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
 }
 // Reserve nearby labels for requested crowded Wasatch Front towns before
 // packing destination names, rather than pushing their names far away.
-const nearbyTownIds=new Set(['lehi','fairfield']);
-for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id))){
-  const candidates=[7,10,12,15,18,21].flatMap(distance=>Array.from({length:16},(_,i)=>{
+const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper']);
+for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id)).sort((a,b)=>a.priority-b.priority || Number(b.id==='farmington')-Number(a.id==='farmington'))){
+  const northTown=['brigham-city','ogden','layton','farmington','kaysville'].includes(townSeed.id);
+  const candidates=(northTown?[7,10,12,15,18,21,24,27]:[7,10,12,15,18,21]).flatMap(distance=>Array.from({length:16},(_,i)=>{
     const angle=i*Math.PI/8,label={...townSeed,x:townSeed.anchorX+Math.cos(angle)*distance,y:townSeed.anchorY+Math.sin(angle)*distance};
-    const box=labelBox(label.x,label.y,label.text,true);
+    const box=labelBox(label.x,label.y,label.text,label.detail);
     const dotConflicts=blackDotPositions.filter(dot=>overlaps(box,{left:dot.x-dot.r,right:dot.x+dot.r,top:dot.y-dot.r,bottom:dot.y+dot.r},1)).length;
     const fixedConflicts=fixedMapLabels.filter(other=>overlaps(box,other)).length;
-    const score=dotConflicts*10000+fixedConflicts*100+placedBoxes.filter(other=>overlaps(box,other)).length*100000+distance+Number(intersectsRoad(box))*5;
+    const score=dotConflicts*10000+fixedConflicts*100+placedBoxes.filter(other=>overlaps(box,other)).length*100000+distance+Number(intersectsRoad(box))*5+(northTown?Math.abs(label.y-townSeed.anchorY)*1.2:0);
     return {label,box,score};
   })).sort((a,b)=>a.score-b.score);
   placedMapLabels.push(candidates[0].label);placedBoxes.push(candidates[0].box);
@@ -262,10 +293,11 @@ for (const seed of seeds.filter(seed => seed.color).sort((a,b) => a.text.localeC
     ];
     for (const [dx, dy] of offsets) {
       const label = { ...seed, x: seed.anchorX + dx, y: seed.anchorY + dy }, box = destinationLabelBox(label.x, label.y, label.text);
+      if(pairedParks.includes(seed.location as typeof pairedParks[number])&&box.bottom>northPortal-1)continue;
       if (box.left < boardBounds.x+2 || box.right > boardBounds.x+boardBounds.width-2 || box.top < boardBounds.y+2 || box.bottom > 1085) continue;
       const dotConflicts = blackDotPositions.filter(dot => overlaps(box, { left: dot.x - dot.r, right: dot.x + dot.r, top: dot.y - dot.r, bottom: dot.y + dot.r })).length;
       const geographyConflicts = fixedMapLabels.filter(other => overlaps(box, other)).length;
-      const preferredSide = seed.location === 'monument-valley' ? dx > 0 : seed.location === 'halls-crossing' || seed.location === 'coyote-gulch' || seed.text.startsWith('Snow College') ? dx < 0 : true;
+      const preferredSide = (seed.location === 'monument-valley'||seed.location==='dark-canyon') ? dx > 0 : seed.location === 'halls-crossing' || seed.location === 'coyote-gulch' || seed.text.startsWith('Snow College') ? dx < 0 : true;
       const score = dotConflicts * 10000 + geographyConflicts * 100 + Number(intersectsRoad(box)) * 20 + gap + Math.abs(dx) * .05 + Number(!preferredSide) * 5;
       candidates.push({ label, box, score });
     }
@@ -319,10 +351,11 @@ export function resolveMapLabelPosition(label: MapLabel, saved?: {x: number; y: 
     return Math.hypot(dx,dy) < destinationStarRadius + 1;
   });
   const conflictsWithNames = placedMapLabels.some(other => {
-    if (!other.color || other.id === label.id) return false;
-    const fallback = destinationLabelBox(other.x,other.y,other.text);
+    if (other.id === label.id || (!other.color&&!nearbyTownIds.has(other.id))) return false;
+    const otherBox=(x:number,y:number)=>other.color?destinationLabelBox(x,y,other.text):labelBox(x,y,other.text,other.detail);
+    const fallback = otherBox(other.x,other.y);
     const otherPosition = otherSaved?.[other.id];
-    return overlaps(box,fallback) || !!otherPosition && overlaps(box,destinationLabelBox(otherPosition.x,otherPosition.y,other.text));
+    return overlaps(box,fallback) || !!otherPosition && overlaps(box,otherBox(otherPosition.x,otherPosition.y));
   });
   const withinBounds=box.left>=boardBounds.x&&box.right<=boardBounds.x+boardBounds.width&&box.top>=boardBounds.y&&box.bottom<=boardBounds.y+boardBounds.height;
   return withinBounds && !conflicts && !conflictsWithNames && gap <= 26 ? saved : {x: label.x,y: label.y};

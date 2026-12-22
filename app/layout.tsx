@@ -5,8 +5,8 @@ export const metadata: Metadata = {
   title: "Tour of Utah — The Road Trip Game",
   description: "Explore Utah by car with up to eight human and computer drivers.",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: "/favicon.svg?v=2",
+    shortcut: "/favicon.svg?v=2",
   },
 };
 

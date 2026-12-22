@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {spaces,homeBases,destinations,neighbors,hydrateGame,createGame} from '../lib/game';
+import {destinationMarkerPositions,blackDotLocationIds,numberedBlackDots} from '../lib/map-display';
+const sr95='us191-junction-natural-bridges-blanding-2--blanding--1',junction='sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--1',south='sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--2';
+const road=(a:string,b:string,r:string)=>assert.ok(neighbors(a).some(e=>e.to===b&&e.road===r),a+' '+b);
+assert.ok(homeBases.includes('blanding'));
+assert.equal(destinations.find(d=>d.id===71)?.hub,'blanding');
+assert.ok(destinationMarkerPositions.has('blanding'));
+assert.ok(!blackDotLocationIds.has('blanding'));
+assert.equal(numberedBlackDots.get('space:'+sr95)?.number,610);
+assert.ok(Math.hypot(destinationMarkerPositions.get('blanding')!.x-spaces[sr95].x,destinationMarkerPositions.get('blanding')!.y-spaces[sr95].y)>=10.49);
+road('blanding',sr95,'Highway');
+road('monticello','monticello-bears-ears-1','Highway');
+road('monticello-bears-ears-1','blanding','Highway');
+road(sr95,'natural-bridges-blanding-2','State road');
+road('natural-bridges-blanding-2','natural-bridges-blanding-1','State road');
+road('natural-bridges-blanding-1',south,'State road');
+road(south,junction,'State road');
+road(junction,'junction-sr95-sr276-halls-crossing','State road');
+road(junction,'natural-bridges','State road');
+road(junction,'dark-canyon','County road');
+road(junction,'monticello-bears-ears-7','County road');
+road('bluff','us191-junction-bluff--bluff-monument-valley-1--2','Highway');
+for(const id of ['edge-of-cedars','monticello-bears-ears-2','monticello-bears-ears-3','monticello-bears-ears-4','monticello-bears-ears-5','monticello-bears-ears-6','blanding-dark-canyon-1','blanding-dark-canyon-2','blanding-dark-canyon-3','blanding-dark-canyon-4','us191-junction-bluff--bluff-monument-valley-1--1']){
+ assert.ok(!spaces[id],id);
+ const game=createGame(1,0);game.players[0].pos=id;hydrateGame(game,blackDotLocationIds);assert.ok(spaces[game.players[0].pos],id+' saved position');
+}
+const game=createGame(1,0);game.players[0].homeBase='blanding';game.players[0].pos='edge-of-cedars';hydrateGame(game,blackDotLocationIds);assert.equal(game.players[0].pos,'blanding');assert.equal(game.players[0].homeBase,'blanding');
+const archesTurn='us191-junction-moab--moab-arches-1--1',canyonTurn='us191-junction-moab-dead-horse-point-1--moab-dead-horse-point-2--1';
+assert.equal(numberedBlackDots.get('space:'+archesTurn)?.number,613);
+assert.equal(numberedBlackDots.get('space:'+canyonTurn)?.number,616);
+road('moab',archesTurn,'Highway');road(archesTurn,canyonTurn,'Highway');road(canyonTurn,'junction-crescent-moab-1','Highway');
+road(archesTurn,'arches','State road');road(canyonTurn,'moab-canyonlands-2','State road');
+for(const id of ['moab-arches-1','moab-canyonlands-1','moab-dead-horse-point-1'])assert.ok(!spaces[id]);
+console.log('Blanding start and destination share one star; single SR95 corridor with adjacent spurs; separate true SR95 and US163 junctions; old saves recover.');
