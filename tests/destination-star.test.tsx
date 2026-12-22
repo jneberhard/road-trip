@@ -25,7 +25,7 @@ assert.match(renderToStaticMarkup(<DestinationLegendIcon type="education"/>), /<
 assert.match(renderToStaticMarkup(<DestinationStar x={20} y={30} type="education"/>), /<polygon[^>]*stroke="#76550a"/);
 console.log('Passed: educational yellow stars stay yellow in all movement states and in the legend.');
 
-import {stateParkDestinationIds,destinationStarColorForType} from '../lib/destination-marker';
+import {stateParkDestinationIds,nationalParkDestinationIds,destinationStarColorForType} from '../lib/destination-marker';
 assert.equal(stateParkDestinationIds.size,15);
 for(const id of stateParkDestinationIds)for(const state of [{},{highlight:'#e26b40'},{highlight:'#1769aa'},{home:true}]){
  const markup=renderToStaticMarkup(<DestinationStar x={0} y={0} type="hard" destinationId={id} {...state}/>);
@@ -33,5 +33,16 @@ for(const id of stateParkDestinationIds)for(const state of [{},{highlight:'#e26b
 }
 assert.match(renderToStaticMarkup(<DestinationLegendIcon type="state-park"/>),/<polygon[^>]*fill="#d44444"/);
 assert.equal(destinationStarColorForType('education',73),'#ffd529');
-for(const id of [7,35,42,48,49,57,62,68])assert.equal(destinationStarColorForType('hard',id),'#7737b6');
+for(const id of [7,28,46,48,49,57,68])assert.equal(destinationStarColorForType('hard',id),'#7737b6');
 console.log('Passed: 15 state park destination stars stay red in all movement states; legend and other categories unchanged.');
+
+assert.deepEqual([...nationalParkDestinationIds],[8,35,36,37,38,39,40,41,42,43,44,45,52,61,62,63]);
+for(const id of nationalParkDestinationIds){
+ assert.ok(!stateParkDestinationIds.has(id));
+ for(const state of [{},{highlight:'#e26b40'},{highlight:'#1769aa'},{home:true}]){
+  const markup=renderToStaticMarkup(<DestinationStar x={0} y={0} type="hard" destinationId={id} {...state}/>);
+  assert.match(markup,/<polygon[^>]*fill="#27834d"/);
+ }
+}
+assert.match(renderToStaticMarkup(<DestinationLegendIcon type="national-site"/>),/<polygon[^>]*fill="#27834d"/);
+console.log('Passed: all 16 national park and monument cards stay green, including each Grand Canyon location; state parks and education retain their colors.');
