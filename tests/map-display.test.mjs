@@ -40,7 +40,7 @@ for (const start of queue) for (const {to} of map.neighbors(start)) {
 }
 assert.deepEqual(Object.keys(map.spaces).filter(id => !reachable.has(id)), [], 'Every road space must be reachable');
 for (const id of ['tooele-spiral-jetty-9', 'tooele-spiral-jetty-10']) assert.ok(!map.spaces[id]);
-const jettySegment = map.roadMapSegments.find(segment => segment.a === 'golden-spike' && segment.b === 'tooele-spiral-jetty-12');
+const jettySegment = map.roadMapSegments.find(segment => segment.a === 'golden-spike' && segment.b === 'golden-spike-spiral-jetty-1');
 assert.ok(jettySegment, 'Draw the same connection used for travel to Spiral Jetty');
 assert.equal(jettySegment.road, 'County road');
 console.log(`Passed: all ${reachable.size} road spaces reachable, including Spiral Jetty via Golden Spike.`);

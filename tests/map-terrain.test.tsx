@@ -20,11 +20,11 @@ for(const feature of [...mountainRanges,...canyonFeatures]){
   assert.ok(feature.source.startsWith('https://'),feature.name);
 }
 const water=renderToStaticMarkup(<svg><MapLakePolygons/><MapLakeLabels/></svg>);
-for(const lake of ['Great Salt Lake','Utah Lake','Bear Lake','Lake Powell','Sevier Lake']){
+for(const lake of ['Great Salt Lake','Utah Lake','Bear Lake','Lake Powell','Sevier Lake','Flaming Gorge Reservoir']){
   assert.ok(water.includes(`data-lake="${lake}"`),lake);
   assert.ok(water.includes(`data-lake-label="${lake}"`),lake);
 }
-assert.equal(lakeLabelPositions.length,5);
+assert.equal(lakeLabelPositions.length,6);
 const river=riverShapes.find(shape=>shape.name==='San Juan River')!;
 assert.ok(river.points.length>200);
 assert.equal(river.points.length,sanJuan.coordinates.length);

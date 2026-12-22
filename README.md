@@ -54,7 +54,67 @@ Canyon symbols use documented NPS/BLM/USGS locations in `lib/canyon-features.jso
 their artwork and dimensions are schematic, not measured canyon boundaries.
 Bear Lake's shoreline is generalized from OpenStreetMap waterbody relation
 19626553. Lake Powell uses a generalized USGS National Hydrography Dataset
-mapped shoreline, not a live reservoir-level boundary. The San Juan River
-centerline derives from USGS NLDI/NHDPlus mainstem flowlines. The source data
-and citations are in the corresponding JSON files. These graphic layers do
-not create, block or modify road spaces.
+mapped shoreline, not a live reservoir-level boundary. River centerlines
+follow generalized, connected USGS NLDI/NHDPlus hydrography, including the
+Colorado through Moab, Canyonlands and Glen Canyon; the Green through Flaming
+Gorge and Green River; the San Juan; the Sevier; and the Price River.
+Flaming Gorge Reservoir uses the UGRC/USGS NHD shoreline; Sevier Lake uses
+[OpenStreetMap way 99982063](https://www.openstreetmap.org/way/99982063) (intermittent terminal playa, not permanent water; [© OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright)).
+Colorado/Green/San Juan and Price/Green junctions preserve the actual hydrologic
+connections. River lines are drawn beneath lake/reservoir polygons and never
+snapped to road spaces or destination icons. The source data and citations
+are in the corresponding JSON files. These graphic layers do not create,
+block or modify road spaces.
+
+At Bonneville Salt Flats, the real parking access is so short relative to
+the destination marker that it is visually enlarged on the board. The
+schematic spur is still one county-road move from the real I-80 Exit 4
+junction and retains the original geographic route and drive time.
+
+Halls Crossing branches off the actual SR-95/SR-276 junction before
+Natural Bridges and follows SR-276 to the Halls Crossing launch-ramp
+access at Lake Powell (six approximately 18.6-minute moves); it no longer
+uses an inland destination pin or duplicates the connecting SR-95 road.
+
+US-89 is a continuous red highway from Page through Kanab and Panguitch
+to Circleville. The SR-12, SR-20, Hancock Road and House Rock Valley Road
+turnoffs use shared mapped junctions, rather than duplicating highway
+geometry in another road color. Glen Canyon Dam is on the US-89 crossing.
+Signed route references and coordinates were checked with OpenStreetMap
+road geometry and OSRM driving directions.
+
+Dot 343 is the actual US-89/SR-28 intersection in Gunnison. SR-28
+continues as a green state road via Levan to Nephi (dot 6), with the Yuba
+State Park spur joining at its real turnoff. The old interstate-route
+spaces and destination IDs are retained. A black diamond now denotes a
+playable split with three or more distinct connected spaces; two-edge
+road-color transitions such as dot 531 are still playable circular dots.
+
+Dots 116 and 443 join via the real I-15 Exit 244 at Santaquin and US-6
+to Goshen. The former freeway-midpoint #116 is now the interchange;
+the connector is one red highway move, approximately 11.7 minutes.
+
+Great Salt Lake uses the generalized official UGRC/USGS Utah Lakes NHD
+average mapped shoreline, including both arms, bays and islands; not
+the lake's live water level. The old schematic Antelope Island overlay
+is removed because the mapped water polygon already preserves island land.
+
+Dot 14 at Tremonton reaches Golden Spike via the mapped I-84 exit and
+SR-102/SR-83; Golden Spike Drive and the gravel route to Spiral Jetty
+use county/local road spaces. Retired duplicate route dots migrate
+to legitimate nearby spaces on loading saved games.
+
+Lehi's label has a reserved nearby placement. Spanish Fork's closely
+spaced verified interchange/access points stay playable, but render
+as regular small dots beside the central junction diamond.
+
+Hovering with a mouse over roughly Salt Lake County opens an enlarged
+map preview with localized labels. Click the preview or the county area
+to lock the regular playable map at detail zoom; the Exit SLC control
+restores the previous zoom and center. The SLC detail button supplies
+the same action for touch and keyboard users.
+
+US-40 is continuous red from Heber City through Duchesne and Roosevelt
+to Vernal. Duchesne is anchored at the actual downtown US-40/US-191
+junction; shared highway portions of the previous local/state paths
+are joined at their real turnoffs rather than painted a second color.
