@@ -214,3 +214,7 @@ state-line dot 15 and duplicated access; Malad dot 18 is at the real I-15
 exit, removing the downtown loop. Tremonton 14 and Preston 20 are circular.
 
 Click a home-base name in the itinerary, active-driver panel, or crew list to focus and highlight it on the appropriate board map, without taking a move.
+
+A playable US-160 shortcut connects the real AZ-98 junction (#325) via Tuba City to US-89 just south of #179. Dot 326 now marks the actual turnoff toward Rainbow Bridge access, sharing the green AZ-98 road and avoiding parallel duplicate dots.
+
+Dot 362 marks the actual US-163/Navajo Mountain Road turnoff, consolidating nearby shared-highway duplicate dots.

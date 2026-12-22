@@ -1,3 +1,4 @@
+import azShortcut from './az-us160-shortcut.json';
 import maladThrough from './malad-i15-through.json';
 import sr30Actual from './sr30-real-junction.json';
 import slcBelt from './slc-i215-belt.json';
@@ -1418,6 +1419,96 @@ const maladHub=hubs.findIndex(([id])=>id===maladDot);
 if(maladHub>=0)hubs[maladHub]=[maladDot,'Malad City, ID',maladPoint.x,maladPoint.y];
 slcAddSegment(maladSouth.a,maladDot,'Freeway',maladSouthPath,maladSouthMinutes,15);
 slcAddSegment(maladDot,maladNorth.b,'Freeway',maladNorthPath,maladNorthMinutes,15);
+// Real Arizona shortcut: US-160 (Navajo Trail) from the existing
+// AZ-98 junction near dot #325 west via Tuba City to US-89, just
+// south of #179. Use US-160's actual highway geometry and join both
+// preexisting routes rather than inventing a cross-country line.
+const azEast='natural-bridges-rainbow-bridge-13',azWest='junction-us89-us160-tuba-city';
+const azEastPoint=projectRoadPoint(azShortcut.eastJunction as LonLat),azWestPoint=projectRoadPoint(azShortcut.westJunction as LonLat);
+const azOldEast=roadMapSegments.find(s=>s.b===azEast&&s.a==='natural-bridges-rainbow-bridge-12')!;
+const azOldNorth=roadMapSegments.find(s=>s.a===azEast&&s.b==='natural-bridges-rainbow-bridge-14')!;
+if(!azOldEast||!azOldNorth)throw Error('Missing AZ-98 / US-160 approach');
+const [azEastMain,azNorthMain]=splitAtPoint([...azOldEast.points,...azOldNorth.points.slice(1)],azEastPoint);
+const azOldMinutes=(azOldEast.estimatedMinutes??0)+(azOldNorth.estimatedMinutes??0);
+const azEastMinutes=azOldMinutes*segmentLength(azEastMain)/(segmentLength(azEastMain)+segmentLength(azNorthMain));
+slcRemoveSegment(azOldEast);slcRemoveSegment(azOldNorth);
+slcMakeNode(azEast,'US-160 / AZ-98 · Shonto junction',azEastPoint);
+spaces[azEast]={...spaces[azEast],name:'US-160 / AZ-98 · Shonto junction'};
+slcAddSegment(azOldEast.a,azEast,'Highway',azEastMain,azEastMinutes);
+slcAddSegment(azEast,azOldNorth.b,'State road',azNorthMain,azOldMinutes-azEastMinutes);
+slcMakeNode(azWest,'US-89 / US-160 · Tuba City turnoff',azWestPoint);
+function splitAzMainline(a:string,b:string,junction:string){
+ const segment=roadMapSegments.find(r=>r.a===a&&r.b===b&&r.road==='Highway')!;
+ if(!segment)throw Error('Missing Arizona highway approach');
+ const [left,right]=splitAtPoint(segment.points,spaces[junction]);
+ const minutes=(segment.estimatedMinutes??0)*segmentLength(left)/(segmentLength(left)+segmentLength(right));
+ slcRemoveSegment(segment);
+ slcAddSegment(a,junction,'Highway',left,minutes);
+ slcAddSegment(junction,b,'Highway',right,(segment.estimatedMinutes??0)-minutes);
+ retargetedRoadDots.set(edgeKey(a,b),edgeKey(a,junction));
+}
+splitAzMainline('page-kayenta-4','page-kayenta-5',azEast);
+splitAzMainline('page-monument-valley-4','page-monument-valley-5',azEast);
+splitAzMainline('page-grand-canyon-south-rim-4','page-grand-canyon-south-rim-5',azWest);
+addRoute(azEast,azWest,'Highway',azShortcut.path as LonLat[],azShortcut.minutes,'us160-tuba-city',3);
+for(const id of Object.keys(spaces).filter(id=>id.startsWith('us160-tuba-city-')))knownBlackDotLocations.add(id);
+// #326 is the actual AZ-98 turnoff toward the Rainbow Bridge trail
+// access. Fold the duplicate AZ-98 dots on the parallel Page-to-Kayenta
+// routes into the two shared junctions (#325 and #326).
+const rainbowJunction='natural-bridges-rainbow-bridge-14';
+const rainbowPoint=projectRoadPoint([-110.795223,36.580669]);
+const rainbowMain=roadMapSegments.find(r=>r.a===azEast&&r.b===rainbowJunction)!;
+const rainbowAccess=roadMapSegments.find(r=>r.a===rainbowJunction&&r.b==='natural-bridges-rainbow-bridge-15')!;
+if(!rainbowMain||!rainbowAccess)throw Error('Missing Rainbow Bridge approach');
+const [rainbowShared,rainbowBranch]=splitAtPoint([...rainbowMain.points,...rainbowAccess.points.slice(1)],rainbowPoint);
+const rainbowMinutes=(rainbowMain.estimatedMinutes??0)+(rainbowAccess.estimatedMinutes??0);
+const sharedRainbowMinutes=rainbowMinutes*segmentLength(rainbowShared)/(segmentLength(rainbowShared)+segmentLength(rainbowBranch));
+slcRemoveSegment(rainbowMain);slcRemoveSegment(rainbowAccess);
+slcMakeNode(rainbowJunction,'AZ-98 · Rainbow Bridge approach turnoff',rainbowPoint);
+spaces[rainbowJunction]={...spaces[rainbowJunction],name:'AZ-98 · Rainbow Bridge approach turnoff'};
+slcAddSegment(azEast,rainbowJunction,'State road',rainbowShared,sharedRainbowMinutes);
+slcAddSegment(rainbowJunction,rainbowAccess.b,'County road',rainbowBranch,rainbowMinutes-sharedRainbowMinutes);
+for(const [previous,duplicate] of [['page-kayenta-3','page-kayenta-4'],['page-monument-valley-3','page-monument-valley-4']]){
+ const old=roadMapSegments.find(r=>r.a===previous&&r.b===duplicate)!;
+ const overlap=roadMapSegments.find(r=>r.a===duplicate&&r.b===azEast)!;
+ if(!old||!overlap)throw Error('Missing duplicated AZ-98 approach');
+ const [before]=splitAtPoint([...old.points,...overlap.points.slice(1)],rainbowPoint);
+ const minutes=((old.estimatedMinutes??0)+(overlap.estimatedMinutes??0))*segmentLength(before)/(segmentLength(old.points)+segmentLength(overlap.points));
+ spikeLegacyPoints.set(duplicate,{x:spaces[duplicate].x,y:spaces[duplicate].y});
+ retargetedRoadDots.set(duplicate,rainbowJunction);
+ slcRemoveSegment(old);slcRemoveSegment(overlap);
+ slcAddSegment(previous,rainbowJunction,'State road',before,minutes);
+ delete spaces[duplicate];knownBlackDotLocations.delete(duplicate);verifiedJunctionIds.delete(duplicate);
+}
+// #362 represents the actual US-163 / Navajo Mountain Road turnoff.
+// Three old destination routes traced that same highway in parallel.
+// Join them at the true turn and remove the nearby duplicate road dots.
+const navajoTurn='bluff-navajo-mountain-7',navajoPoint=projectRoadPoint([-110.270443,36.85489]);
+const navajoBefore=roadMapSegments.find(r=>r.b===navajoTurn)!;
+const navajoAfter=roadMapSegments.find(r=>r.a===navajoTurn)!;
+if(!navajoBefore||!navajoAfter)throw Error('Missing Navajo Mountain approach');
+const [navajoHighway,navajoBranch]=splitAtPoint([...navajoBefore.points,...navajoAfter.points.slice(1)],navajoPoint);
+const navajoMinutes=(navajoBefore.estimatedMinutes??0)+(navajoAfter.estimatedMinutes??0);
+const navajoMainMinutes=navajoMinutes*segmentLength(navajoHighway)/(segmentLength(navajoHighway)+segmentLength(navajoBranch));
+slcRemoveSegment(navajoBefore);slcRemoveSegment(navajoAfter);
+slcMakeNode(navajoTurn,'US-163 · Navajo Mountain Road turnoff',navajoPoint);
+spaces[navajoTurn]={...spaces[navajoTurn],name:'US-163 · Navajo Mountain Road turnoff'};
+slcAddSegment(navajoBefore.a,navajoTurn,'Highway',navajoHighway,navajoMainMinutes);
+slcAddSegment(navajoTurn,navajoAfter.b,'County road',navajoBranch,navajoMinutes-navajoMainMinutes);
+for(const duplicate of ['monument-valley-kayenta-1','page-monument-valley-8','natural-bridges-rainbow-bridge-8']){
+ const before=roadMapSegments.find(s=>s.b===duplicate)!;
+ const after=roadMapSegments.find(s=>s.a===duplicate)!;
+ if(!before||!after)throw Error('Missing US-163 duplicate approach '+duplicate);
+ const [left,right]=splitAtPoint([...before.points,...after.points.slice(1)],navajoPoint);
+ const minutes=(before.estimatedMinutes??0)+(after.estimatedMinutes??0);
+ const beforeMinutes=minutes*segmentLength(left)/(segmentLength(left)+segmentLength(right));
+ spikeLegacyPoints.set(duplicate,{x:spaces[duplicate].x,y:spaces[duplicate].y});
+ retargetedRoadDots.set(duplicate,navajoTurn);
+ slcRemoveSegment(before);slcRemoveSegment(after);
+ slcAddSegment(before.a,navajoTurn,'Highway',left,beforeMinutes);
+ slcAddSegment(navajoTurn,after.b,'Highway',right,minutes-beforeMinutes);
+ delete spaces[duplicate];knownBlackDotLocations.delete(duplicate);verifiedJunctionIds.delete(duplicate);
+}
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1434,7 +1525,7 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // A full diamond there obscures that requested ordinary dot.
 // Also respect requested ordinary-dot displays at #245 and #347; the
 // real turnoffs remain fully connected and road-change cards still apply.
-const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff','kayenta',hallsJunction,'grantsville','tooele','heber-city','vernon','preston','tremonton',maladDot]);
+const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff','kayenta',hallsJunction,'grantsville','tooele','heber-city','vernon','preston','tremonton',maladDot,navajoTurn]);
 export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
