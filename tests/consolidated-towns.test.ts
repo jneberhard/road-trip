@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createGame,hydrateGame,neighbors,roadMapSegments,spaces,isInterstateSegment} from '../lib/game';
 import {blackDotLocationIds,destinationHubIds,numberedBlackDots,placedMapLabels} from '../lib/map-display';
-for(const [town,star,number,count] of [['cedar-city','suu',437,3],['kanab','fort-kanab',438,4],['escalante','grand-staircase',439,3],['farmington','lagoon',440,2]] as const){
+for(const [town,star,number,count] of [['cedar-city','suu',437,3],['kanab','fort-kanab',438,4],['escalante','grand-staircase',439,3],['farmington','lagoon',440,3]] as const){
  assert.ok(!spaces[town]&&destinationHubIds.has(star));
  assert.ok(![...numberedBlackDots.values()].some(x=>x.number===number));
  assert.ok(placedMapLabels.some(l=>l.id===town&&l.location===star));

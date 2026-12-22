@@ -75,7 +75,7 @@ for (let pass = 0; pass < 150; pass++) {
 // True geographic anchors and movement never change. Pick the closest free
 // half-unit position, with a 10.5-unit circle clearance to every road space
 // and the existing 17.2-unit separation between destination stars.
-const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','cherry-hill','lagoon'];
+const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','golden-spike','spiral-jetty'];
 const southeasternRoadDots=Object.values(spaces).filter(s=>!destinationHubIds.has(s.id));
 for(const id of southeasternClearanceIds){
   const marker=displayMarkerSeeds.find(m=>m.hub===id)!;
@@ -86,16 +86,42 @@ for(const id of southeasternClearanceIds){
   for(let dx=-30;dx<=30;dx+=.5)for(let dy=-30;dy<=30;dy+=.5){
     const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
     if(best&&distance>=best.distance)continue;
-    if(id==='cherry-hill'&&(dx<13||dy<0||dy>8||Math.hypot(x-spaces.lagoon.x,y-spaces.lagoon.y)<17.25))continue;
     if(id==='hill-aerospace-museum'&&dx>0)continue;
     if(id==='weber-state'&&dx<0)continue;
-    if(id==='lagoon'&&distance>3)continue;
-    if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<(id==='lagoon'?9:10.5)))continue;
+    if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<10.5))continue;
     if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<8*2+1.25))continue;
     best={x,y,distance};
   }
   if(best){marker.x=best.x;marker.y=best.y;}
 }
+// Lagoon and Cherry Hill are neighboring parks. Lay out the pair together
+// so their stars are close but distinct, just above the Salt Lake County portal.
+const pairedParks=['cherry-hill','lagoon'] as const;
+const northPortal=projectRoadPoint([-112.260216,40.921848]).y;
+const parkGap=destinationStarRadius*2+1.0;
+const parkDotGap=destinationStarRadius+roadDotRadius+.55;
+const parkCandidates=pairedParks.map(id=>{
+ const anchor=spaces[id],options:{x:number;y:number;distance:number}[]=[];
+ const localDots=southeasternRoadDots.filter(p=>Math.abs(p.x-anchor.x)<35&&Math.abs(p.y-anchor.y)<35);
+ const otherStars=displayMarkerSeeds.filter(m=>!pairedParks.includes(m.hub as typeof pairedParks[number])&&Math.abs(m.x-anchor.x)<44&&Math.abs(m.y-anchor.y)<44);
+ for(let dx=-19;dx<=19;dx+=.5)for(let dy=-19;dy<=19;dy+=.5){
+  const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
+  if(distance>19||y+destinationStarRadius>northPortal-1)continue;
+  if(id==='cherry-hill'&&(x<spaces.kaysville.x+2||y<anchor.y-7))continue;
+  if(localDots.some(p=>Math.hypot(x-p.x,y-p.y)<parkDotGap))continue;
+  if(otherStars.some(m=>Math.hypot(x-m.x,y-m.y)<parkGap))continue;
+  options.push({x,y,distance});
+ }
+ return options.sort((a,b)=>a.distance-b.distance).slice(0,500);
+});
+let parkPair:{cherry:typeof parkCandidates[number][number];lagoon:typeof parkCandidates[number][number];score:number}|undefined;
+for(const cherry of parkCandidates[0])for(const lagoon of parkCandidates[1]){
+ const distance=Math.hypot(cherry.x-lagoon.x,cherry.y-lagoon.y);
+ if(distance<parkGap||distance>parkGap+3)continue;
+ const score=cherry.distance+lagoon.distance+2*(distance-parkGap)+Math.max(0,cherry.y-lagoon.y+1)*4+Math.max(0,cherry.x-lagoon.x)*.5;
+ if(!parkPair||score<parkPair.score)parkPair={cherry,lagoon,score};
+}
+if(parkPair)for(const [id,p] of [['cherry-hill',parkPair.cherry],['lagoon',parkPair.lagoon]] as const){const marker=displayMarkerSeeds.find(m=>m.hub===id)!;marker.x=p.x;marker.y=p.y;}
 export const destinationMarkerPositions = new Map(displayMarkerSeeds.map(marker => [marker.hub, marker]));
 // Paint the actual road course with cartographic spacing enlarged locally at
 // Bonneville only; the branch visibly ends at the same purple destination
@@ -267,6 +293,7 @@ for (const seed of seeds.filter(seed => seed.color).sort((a,b) => a.text.localeC
     ];
     for (const [dx, dy] of offsets) {
       const label = { ...seed, x: seed.anchorX + dx, y: seed.anchorY + dy }, box = destinationLabelBox(label.x, label.y, label.text);
+      if(pairedParks.includes(seed.location as typeof pairedParks[number])&&box.bottom>northPortal-1)continue;
       if (box.left < boardBounds.x+2 || box.right > boardBounds.x+boardBounds.width-2 || box.top < boardBounds.y+2 || box.bottom > 1085) continue;
       const dotConflicts = blackDotPositions.filter(dot => overlaps(box, { left: dot.x - dot.r, right: dot.x + dot.r, top: dot.y - dot.r, bottom: dot.y + dot.r })).length;
       const geographyConflicts = fixedMapLabels.filter(other => overlaps(box, other)).length;

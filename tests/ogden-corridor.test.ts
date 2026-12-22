@@ -8,7 +8,9 @@ path(['lagoon','kaysville','junction-i15-sr108',i84,i15,'ogden-logan-1','brigham
 path([i84,us89,'ogden-echo-2','echo','coalville','ogden-park-city-5'],'Freeway');
 path(['brigham-city','ogden-logan-2','logan'],'Highway');
 path(['ogden',us89],'Highway');
-path(['kaysville','cherry-hill'],'County road');
+path(['kaysville','cherry-hill','lagoon'],'County road');
+const cherry=destinationMarkerPositions.get('cherry-hill')!,lagoon=destinationMarkerPositions.get('lagoon')!;
+assert.ok(Math.hypot(cherry.x-lagoon.x,cherry.y-lagoon.y)<=19,'Both neighboring parks must remain adjacent');
 assert.ok(boardJunctionIds.has(i84)&&boardJunctionIds.has(us89));
 assert.deepEqual({x:spaces['cherry-hill'].x,y:spaces['cherry-hill'].y},projectRoadPoint(data.points.cherry as [number,number]));
 assert.equal(numberedBlackDots.get('hub:brigham-city')?.number,13);
@@ -22,4 +24,5 @@ for(const id of ['cherry-hill','weber-state','hill-aerospace-museum','lagoon'])a
 const cherryLabel=placedMapLabels.find(l=>l.id==='destination-25-cherry-hill')!;
 // Former admin label position overlapped Kaysville after the destination moved.
 assert.deepEqual(resolveMapLabelPosition(cherryLabel,{x:513.958944281525,y:367.25814031872926}),{x:cherryLabel.x,y:cherryLabel.y});
+for(const id of ['golden-spike','spiral-jetty']){const marker=destinationMarkerPositions.get(id)!;for(const dot of blackDotLocationIds){const p=spaces[dot];assert.ok(Math.hypot(marker.x-p.x,marker.y-p.y)>=10.49,id+' must not obscure numbered dot '+dot);}}
 console.log('Northern Wasatch Front: one I-15/I-84 corridor, red US-91 and US-89, correctly located Cherry Hill, nearby labels, and save migration.');

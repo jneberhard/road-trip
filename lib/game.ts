@@ -1788,6 +1788,7 @@ slcAddSegment('ogden',northOgdenExit,'County road',projectPath(northPaths.ogdenA
 slcAddSegment('ogden',wasatchUS89,'Highway',projectPath(northPaths.ogdenUS89 as LonLat[]),10);
 slcAddSegment(northI84,'hill-aerospace-museum','County road',projectPath(northPaths.hill as LonLat[]),7);
 slcAddSegment('kaysville','cherry-hill','County road',projectPath(northPaths.cherry as LonLat[]),7);
+slcAddSegment('cherry-hill','lagoon','County road',projectPath(northPaths.cherryLagoon as LonLat[]),7);
 slcAddSegment('coalville','ogden-park-city-5','Freeway',coalvilleApproach.points,coalvilleApproach.estimatedMinutes??17,80);
 repairRetire(northRetired,['junction-i15-sr108','kaysville','lagoon','cherry-hill',northI84,northOgdenExit,'ogden','brigham-city',wasatchUS89,eastMid,'echo','coalville']);
 
