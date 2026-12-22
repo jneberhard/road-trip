@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spaces,neighbors,createGame,hydrateGame,boardJunctionIds,projectRoadPoint} from '../lib/game';
-import {numberedBlackDots,blackDotLocationIds,placedMapLabels,destinationMarkerPositions} from '../lib/map-display';
+import {numberedBlackDots,blackDotLocationIds,placedMapLabels,destinationMarkerPositions,resolveMapLabelPosition} from '../lib/map-display';
 import data from '../lib/ogden-corridor.json';
 const i84='interstate-access-ogden--ogden-park-city-1--1',i15='interstate-access-ogden--ogden-logan-1--1',us89='ogden-park-city-1';
 const path=(ids:string[],road:string)=>{for(let i=1;i<ids.length;i++)assert.ok(neighbors(ids[i-1]).some(e=>e.to===ids[i]&&e.road===road),ids[i-1]+' '+ids[i])};
@@ -19,4 +19,7 @@ for(const id of ['ogden','brigham-city','layton','farmington','kaysville']){
  const l=placedMapLabels.find(l=>l.id===id)!;assert.ok(l);assert.ok(Math.hypot(l.x-l.anchorX,l.y-l.anchorY)<=27.01,id+' label should be close to town');
 }
 for(const id of ['cherry-hill','weber-state','hill-aerospace-museum','lagoon'])assert.ok(destinationMarkerPositions.has(id));
+const cherryLabel=placedMapLabels.find(l=>l.id==='destination-25-cherry-hill')!;
+// Former admin label position overlapped Kaysville after the destination moved.
+assert.deepEqual(resolveMapLabelPosition(cherryLabel,{x:513.958944281525,y:367.25814031872926}),{x:cherryLabel.x,y:cherryLabel.y});
 console.log('Northern Wasatch Front: one I-15/I-84 corridor, red US-91 and US-89, correctly located Cherry Hill, nearby labels, and save migration.');

@@ -1852,6 +1852,10 @@ for(const route of [80,84,215] as const){
  const segment=candidates.sort((a,b)=>distance(a)-distance(b))[0];
  if(segment)interstateRouteMarkers.push({route:String(route),a:segment.a,b:segment.b,offsetX:7,offsetY:-9});
 }
+// Keep the I-15 shield out of the crowded Lagoon/Farmington names.
+// The freeway remains marked north of Brigham City, on its own centerline.
+const crowdedNorthShield=interstateRouteMarkers.find(m=>m.route==='15'&&[m.a,m.b].some(id=>['lagoon','kaysville','junction-i15-sr108'].includes(id)));
+if(crowdedNorthShield){crowdedNorthShield.a='brigham-city';crowdedNorthShield.b='tremonton';crowdedNorthShield.offsetX=-12;crowdedNorthShield.offsetY=-5;}
 export function isInterstateSegment(a:string,b:string){
  return interstateSegmentKeys.has(edgeKey(a,b))&&edges.some(edge=>edgeKey(edge.a,edge.b)===edgeKey(a,b)&&edge.road==='Freeway');
 }

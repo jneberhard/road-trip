@@ -86,7 +86,7 @@ for(const id of southeasternClearanceIds){
   for(let dx=-30;dx<=30;dx+=.5)for(let dy=-30;dy<=30;dy+=.5){
     const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
     if(best&&distance>=best.distance)continue;
-    if(id==='cherry-hill'&&(dx<13||Math.abs(dy)>6||Math.hypot(x-spaces.lagoon.x,y-spaces.lagoon.y)<17.25))continue;
+    if(id==='cherry-hill'&&(dx<13||dy<0||dy>8||Math.hypot(x-spaces.lagoon.x,y-spaces.lagoon.y)<17.25))continue;
     if(id==='hill-aerospace-museum'&&dx>0)continue;
     if(id==='weber-state'&&dx<0)continue;
     if(id==='lagoon'&&distance>3)continue;
@@ -240,8 +240,8 @@ function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
 }
 // Reserve nearby labels for requested crowded Wasatch Front towns before
 // packing destination names, rather than pushing their names far away.
-const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville']);
-for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id)).sort((a,b)=>a.priority-b.priority)){
+const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper']);
+for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id)).sort((a,b)=>a.priority-b.priority || Number(b.id==='farmington')-Number(a.id==='farmington'))){
   const northTown=['brigham-city','ogden','layton','farmington','kaysville'].includes(townSeed.id);
   const candidates=(northTown?[7,10,12,15,18,21,24,27]:[7,10,12,15,18,21]).flatMap(distance=>Array.from({length:16},(_,i)=>{
     const angle=i*Math.PI/8,label={...townSeed,x:townSeed.anchorX+Math.cos(angle)*distance,y:townSeed.anchorY+Math.sin(angle)*distance};
@@ -324,10 +324,11 @@ export function resolveMapLabelPosition(label: MapLabel, saved?: {x: number; y: 
     return Math.hypot(dx,dy) < destinationStarRadius + 1;
   });
   const conflictsWithNames = placedMapLabels.some(other => {
-    if (!other.color || other.id === label.id) return false;
-    const fallback = destinationLabelBox(other.x,other.y,other.text);
+    if (other.id === label.id || (!other.color&&!nearbyTownIds.has(other.id))) return false;
+    const otherBox=(x:number,y:number)=>other.color?destinationLabelBox(x,y,other.text):labelBox(x,y,other.text,other.detail);
+    const fallback = otherBox(other.x,other.y);
     const otherPosition = otherSaved?.[other.id];
-    return overlaps(box,fallback) || !!otherPosition && overlaps(box,destinationLabelBox(otherPosition.x,otherPosition.y,other.text));
+    return overlaps(box,fallback) || !!otherPosition && overlaps(box,otherBox(otherPosition.x,otherPosition.y));
   });
   const withinBounds=box.left>=boardBounds.x&&box.right<=boardBounds.x+boardBounds.width&&box.top>=boardBounds.y&&box.bottom<=boardBounds.y+boardBounds.height;
   return withinBounds && !conflicts && !conflictsWithNames && gap <= 26 ? saved : {x: label.x,y: label.y};
