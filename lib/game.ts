@@ -1,3 +1,4 @@
+import sr28Gunnison from './sr28-gunnison.json';
 import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
 import roadMap from './road-map-data.json';
@@ -330,6 +331,59 @@ if(damHighwayDot!=='glen-canyon-dam'){
  retargetedRoadDots.set(damHighwayDot,'glen-canyon-dam');delete spaces[damHighwayDot];
  verifiedJunctionIds.delete(damHighwayDot);knownBlackDotLocations.delete(damHighwayDot);
 }
+// SR-28 and US-89 physically meet in downtown Gunnison (Utah Code 72-4-108).
+// Reuse numbered dot 343 as the junction rather than leaving it east on US-89.
+// The original Nephi–Salina route follows I-15/US-50; do not recolor or move
+// those saved spaces (including Yuba destination #30). Add the real SR-28
+// corridor through Levan and connect the park spur where it actually meets it.
+const gunnison='salina-ephraim-1',yubaTurnoff='junction-sr28-yuba';
+const yubaSouthDot='yuba-state-park-salina-1',salinaNorthDot='yuba-state-park-salina-2';
+const gunnisonPoint=projectRoadPoint(sr28Gunnison.gunnison as LonLat);
+const yubaTurnoffPoint=projectRoadPoint(sr28Gunnison.yubaTurnoff as LonLat);
+function splitAtPoint(points:MapPoint[],target:MapPoint):[MapPoint[],MapPoint[]]{
+ let best={index:1,point:points[0],distance:Infinity};
+ for(let index=1;index<points.length;index++){
+  const a=points[index-1],b=points[index],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((target.x-a.x)*dx+(target.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+  const point={x:a.x+dx*t,y:a.y+dy*t},distance=Math.hypot(target.x-point.x,target.y-point.y);
+  if(distance<best.distance)best={index,point,distance};
+ }
+ if(best.distance>1)throw Error('Could not match a Gunnison corridor road dot to actual road geometry');
+ const {index,point}=best;
+ return [[...points.slice(0,index),point],[point,...points.slice(index)]];
+}
+const removeGunnisonEdges=new Set([
+ edgeKey('salina',gunnison),edgeKey(gunnison,'ephraim'),
+ edgeKey('yuba-state-park',yubaSouthDot),edgeKey(yubaSouthDot,salinaNorthDot),
+ edgeKey(salinaNorthDot,'salina')
+]);
+for(let i=edges.length-1;i>=0;i--)if(removeGunnisonEdges.has(edgeKey(edges[i].a,edges[i].b)))edges.splice(i,1);
+for(let i=roadMapSegments.length-1;i>=0;i--)if(removeGunnisonEdges.has(edgeKey(roadMapSegments[i].a,roadMapSegments[i].b)))roadMapSegments.splice(i,1);
+spaces[gunnison]={...spaces[gunnison],...gunnisonPoint,name:'Gunnison · US-89 / SR-28'};
+spaces[yubaTurnoff]={id:yubaTurnoff,name:'SR-28 · Yuba State Park turnoff',hub:false,...yubaTurnoffPoint};
+for(const id of [gunnison,yubaTurnoff]){verifiedJunctionIds.add(id);knownBlackDotLocations.add(id);}
+const [southUS89,northUS89]=splitAtPoint(projectPath(routeCoords('salina','ephraim')),gunnisonPoint);
+const [salinaToOldDot,oldDotToGunnison]=splitAtPoint(southUS89,spaces[salinaNorthDot]);
+spaces[salinaNorthDot]={...spaces[salinaNorthDot],...salinaToOldDot.at(-1)!,name:'US-89 · Salina–Gunnison'};
+const [yubaToOldDot,oldDotToGunnisonSR28]=splitAtPoint(projectPath(sr28Gunnison.south as LonLat[]),spaces[yubaSouthDot]);
+spaces[yubaSouthDot]={...spaces[yubaSouthDot],...yubaToOldDot.at(-1)!,name:'SR-28 · Yuba turnoff–Gunnison'};
+function addGunnisonSegment(a:string,b:string,road:Road,points:MapPoint[],minutes:number){
+ const fixed=[{x:spaces[a].x,y:spaces[a].y},...points.slice(1,-1),{x:spaces[b].x,y:spaces[b].y}];
+ edges.push({a,b,road,barrel:false});roadMapSegments.push({a,b,road,points:fixed,estimatedMinutes:minutes});
+}
+function segmentLength(points:MapPoint[]){return points.slice(1).reduce((length,p,i)=>length+Math.hypot(p.x-points[i].x,p.y-points[i].y),0);}
+const redSouthLength=segmentLength(southUS89),redNorthLength=segmentLength(northUS89);
+const redTotalMinutes=routeCoords('salina','ephraim').slice(1).reduce((length,p,i)=>length+kilometers(routeCoords('salina','ephraim')[i],p),0)/averageRoadSpeedKmh.Highway*60;
+const redMinutes=redTotalMinutes/(redSouthLength+redNorthLength);
+addGunnisonSegment('salina',salinaNorthDot,'Highway',salinaToOldDot,redMinutes*segmentLength(salinaToOldDot));
+addGunnisonSegment(salinaNorthDot,gunnison,'Highway',oldDotToGunnison,redMinutes*segmentLength(oldDotToGunnison));
+addGunnisonSegment(gunnison,'ephraim','Highway',northUS89,redMinutes*redNorthLength);
+addRoute('nephi',yubaTurnoff,'State road',sr28Gunnison.north as LonLat[],sr28Gunnison.northMinutes,'sr28-nephi-yuba');
+const southLength=segmentLength(yubaToOldDot)+segmentLength(oldDotToGunnisonSR28);
+addGunnisonSegment(yubaTurnoff,yubaSouthDot,'State road',yubaToOldDot,sr28Gunnison.southMinutes*segmentLength(yubaToOldDot)/southLength);
+addGunnisonSegment(yubaSouthDot,gunnison,'State road',oldDotToGunnisonSR28,sr28Gunnison.southMinutes*segmentLength(oldDotToGunnisonSR28)/southLength);
+const [yubaAccess]=splitAtPoint(projectPath(routeCoords('yuba-state-park','salina')),yubaTurnoffPoint);
+addGunnisonSegment('yuba-state-park',yubaTurnoff,'County road',yubaAccess,3.75);
+for(const id of Object.keys(spaces))if(id.startsWith('sr28-nephi-yuba-'))knownBlackDotLocations.add(id);
 // Halls Crossing is the SR-276 marina/launch-ramp on Lake Powell, not the
 // inland point east of the reservoir. Branch off the actual SR-95 junction.
 // Preserve the previously numbered route-dot ids for saved games.
@@ -516,6 +570,9 @@ for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]
  candidates.push({...edge,to});neighborsBySpace.set(from,candidates);
 }
 for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.to)).size>=3)boardJunctionIds.add(id);
+// Diamonds indicate playable road choices, not merely a two-edge change of
+// road color. Keep boardJunctionIds unchanged for visibility and cone rules.
+export const displayJunctionIds=new Set([...neighborsBySpace].filter(([,adjacent])=>new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
  {route:'15',legs:[['mesquite','las-vegas']]},

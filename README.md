@@ -82,3 +82,10 @@ turnoffs use shared mapped junctions, rather than duplicating highway
 geometry in another road color. Glen Canyon Dam is on the US-89 crossing.
 Signed route references and coordinates were checked with OpenStreetMap
 road geometry and OSRM driving directions.
+
+Dot 343 is the actual US-89/SR-28 intersection in Gunnison. SR-28
+continues as a green state road via Levan to Nephi (dot 6), with the Yuba
+State Park spur joining at its real turnoff. The old interstate-route
+spaces and destination IDs are retained. A black diamond now denotes a
+playable split with three or more distinct connected spaces; two-edge
+road-color transitions such as dot 531 are still playable circular dots.
