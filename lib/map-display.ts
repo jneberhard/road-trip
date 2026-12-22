@@ -6,6 +6,8 @@ import blackDotNumberIds from './black-dot-number-ids.json';
 import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds, type RoadMapSegment } from './game';
 
 export const hiddenTerrainLabels = new Set(['Tushar Mountains', 'Pavant Range', 'Wasatch Plateau', 'Wasatch Range']);
+export const roadDotRadius = 1.3;
+export const roadDotColor = '#17221c';
 export const roadColors = { Freeway: '#1769aa', Highway: '#d44444', 'State road': '#27834d', 'County road': '#565b53' } as const;
 export const destinationColor = (type: string) => type === 'easy' ? '#2478cc' : type === 'hard' ? '#d54b3f' : '#318b57';
 export const cityLabels = new Set(['salt-lake-city','ogden','logan','brigham-city','tremonton','i84-idaho-border','i84-sr30-junction','malad-city','pocatello','preston','garden-city','park-valley','oasis','provo','orem','spanish-fork','nephi','fillmore','delta','salina','richfield','price','green-river','moab','blanding','bluff','monticello','vernal','roosevelt','duchesne','heber-city','park-city','tooele','cedar-city','parowan','panguitch','circleville','bryce-canyon','kanab','st-george','mesquite','las-vegas','grand-junction','evanston','rock-springs','cortez','page','grand-canyon','grand-canyon-south-rim','jacob-lake','ely','coalville','milford','hanksville','torrey','escalante','cisco','vernon','simpson-springs','thistle']);
@@ -52,14 +54,14 @@ const bonnevilleSpur = roadMapSegments.find(segment => segment.a === 'junction-i
 const bonnevilleJunction = bonnevilleSpur ? spaces[bonnevilleSpur.a] : undefined;
 const bonnevilleMarker = displayMarkerSeeds.find(marker => marker.hub === bonnevilleDestination);
 if (bonnevilleJunction && bonnevilleMarker) {
-  bonnevilleMarker.y = bonnevilleJunction.y - (destinationStarRadius * 2 + 7);
+  bonnevilleMarker.y = bonnevilleJunction.y - (8 * 2 + 7);
 }
 
 for (let pass = 0; pass < 150; pass++) {
   let moved = false;
   for (let i = 0; i < displayMarkerSeeds.length; i++) for (let j = i + 1; j < displayMarkerSeeds.length; j++) {
     const a = displayMarkerSeeds[i], b = displayMarkerSeeds[j];
-    const dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx, dy), minimum = destinationStarRadius * 2 + 1.2;
+    const dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx, dy), minimum = 8 * 2 + 1.2;
     if (distance >= minimum - .001) continue;
     const angle = i * 2.399963229728653 + j * .7548776662466927;
     const ux = distance > 1e-3 ? dx / distance : Math.cos(angle), uy = distance > 1e-3 ? dy / distance : Math.sin(angle);
@@ -85,7 +87,7 @@ for(const id of southeasternClearanceIds){
     const x=anchor.x+dx,y=anchor.y+dy,distance=Math.hypot(dx,dy);
     if(best&&distance>=best.distance)continue;
     if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<10.5))continue;
-    if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<destinationStarRadius*2+1.25))continue;
+    if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<8*2+1.25))continue;
     best={x,y,distance};
   }
   if(best){marker.x=best.x;marker.y=best.y;}
@@ -97,7 +99,23 @@ export const destinationMarkerPositions = new Map(displayMarkerSeeds.map(marker 
 // overlapping local road casings, so I-80 remains blue through the junction.
 type PaintedRoadSegment = RoadMapSegment & { visuallyExaggerated?: boolean };
 function legibleRoadSegment(segment: RoadMapSegment): PaintedRoadSegment {
-  if (segment !== bonnevilleSpur || !bonnevilleJunction) return segment;
+  if (segment !== bonnevilleSpur || !bonnevilleJunction) {
+    // When a star is spread away from its geographic anchor for legibility,
+    // extend the connected road to that very same visible marker. Do not
+    // leave an unexplained gap or detached marker.
+    const start=destinationMarkerPositions.get(segment.a),end=destinationMarkerPositions.get(segment.b);
+    const da=start?{x:start.x-segment.points[0].x,y:start.y-segment.points[0].y}:{x:0,y:0};
+    const db=end?{x:end.x-segment.points.at(-1)!.x,y:end.y-segment.points.at(-1)!.y}:{x:0,y:0};
+    if(!start&&!end)return segment;
+    const cumulative=[0];for(let i=1;i<segment.points.length;i++)cumulative.push(cumulative[i-1]+Math.hypot(segment.points[i].x-segment.points[i-1].x,segment.points[i].y-segment.points[i-1].y));
+    const length=cumulative.at(-1)??0;
+    const startSpan=Math.min(length/2,Math.max(4,Math.hypot(da.x,da.y)*1.5));
+    const endSpan=Math.min(length/2,Math.max(4,Math.hypot(db.x,db.y)*1.5));
+    const points=segment.points.map((p,i)=>{const a=i===0?1:Math.max(0,1-cumulative[i]/(startSpan||1)),b=i===segment.points.length-1?1:Math.max(0,1-(length-cumulative[i])/(endSpan||1));return{x:p.x+a*da.x+b*db.x,y:p.y+a*da.y+b*db.y}});
+    if(start)points[0]={x:start.x,y:start.y};
+    if(end)points[points.length-1]={x:end.x,y:end.y};
+    return {...segment,points};
+  }
   const marker = destinationMarkerPositions.get(bonnevilleDestination);
   const anchor = spaces[bonnevilleDestination];
   if (!marker || !anchor || bonnevilleJunction.y === anchor.y) return segment;
@@ -111,8 +129,10 @@ function legibleRoadSegment(segment: RoadMapSegment): PaintedRoadSegment {
   return {...segment, points, visuallyExaggerated: true};
 }
 export const paintedRoadSegments: PaintedRoadSegment[] = [
-  ...roadMapSegments.filter(segment => segment.road !== 'Freeway').map(legibleRoadSegment),
-  ...roadMapSegments.filter(segment => segment.road === 'Freeway'),
+  ...roadMapSegments.filter(segment => segment.road === 'County road').map(legibleRoadSegment),
+  ...roadMapSegments.filter(segment => segment.road === 'State road').map(legibleRoadSegment),
+  ...roadMapSegments.filter(segment => segment.road === 'Highway').map(legibleRoadSegment),
+  ...roadMapSegments.filter(segment => segment.road === 'Freeway').map(legibleRoadSegment),
 ];
 
 const overlapsDestination = (x: number, y: number, dotRadius: number) => destinationMarkerSeeds.some(marker => { const position = marker; return Math.hypot(x - position.x, y - position.y) < dotRadius + 2 + .4; });
@@ -158,9 +178,9 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x, y, anchorX: x, anchorY: y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 // Retain useful town names even though their adjacent destination star
 // is now the single playable marker.
-for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City']]){
+for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield']]){
  const point=spaces[location];
- seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:id==='farmington'?3:2,detail:id==='farmington'});
+ seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:detailedTownIds.has(id)?3:2,detail:detailedTownIds.has(id)});
 }
 for (const destination of destinations) for (const hub of destinationHubs(destination)) {
   const point = destinationMarkerPositions.get(hub) ?? spaces[hub];

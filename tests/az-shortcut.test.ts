@@ -25,7 +25,7 @@ const navajo='bluff-navajo-mountain-7';
 assert.equal(numberedBlackDots.get('space:'+navajo)?.number,362);
 assert.deepEqual({x:spaces[navajo].x,y:spaces[navajo].y},projectRoadPoint([-110.270443,36.85489]));
 assert.ok(boardJunctionIds.has(navajo));assert.ok(neighbors(navajo).some(e=>e.to==='bluff-navajo-mountain-8'&&e.road==='County road'));
-assert.ok(neighbors(navajo).some(e=>e.to==='monument-valley'&&e.road==='Highway'));
+assert.ok(neighbors(navajo).some(e=>e.to==='bluff-navajo-mountain-6'&&e.road==='Highway'));assert.ok(neighbors('bluff-navajo-mountain-6').some(e=>e.to==='monument-valley'&&e.road==='Highway'));
 assert.ok(neighbors(navajo).some(e=>e.to==='kayenta'&&e.road==='Highway'));
 for(const id of ['monument-valley-kayenta-1','page-monument-valley-8','natural-bridges-rainbow-bridge-8'])assert.ok(!spaces[id]);
 console.log('Dot 362 is the single US-163 Navajo Mountain turnoff; redundant road dots removed.');

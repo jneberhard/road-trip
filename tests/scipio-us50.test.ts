@@ -15,7 +15,7 @@ assert.equal(through.length,2);
 assert.ok(Math.abs(through.reduce((n,s)=>n+s.estimatedMinutes!,0)-34.05166667)<.01);
 assert.ok(through.every(s=>s.estimatedMinutes!>=15&&s.estimatedMinutes!<=20));
 assert.ok(boardJunctionIds.has(exit));
-assert.equal(neighbors(exit).filter(e=>e.road==='Freeway').length,3);
+assert.equal(neighbors(exit).filter(e=>e.road==='Freeway').length,2);
 assert.ok(neighbors(exit).some(e=>e.to==='scipio'&&e.road==='Highway'));
 const g=createGame(2,0);
 g.players[0].pos='nephi-salina-4';g.players[0].cones=['nephi-salina-4','salina-meadow-lava-tubes-2'];

@@ -27,7 +27,7 @@ for(const [id,number] of [['price-scofield-2',245],['price-nine-mile-canyon-1',3
 }
 
 const fairfield=placedMapLabels.find(l=>l.id==='fairfield')!;
-assert.equal(fairfield.anchorX,spaces.fairfield.x);assert.equal(fairfield.anchorY,spaces.fairfield.y);
+assert.equal(fairfield.anchorX,spaces['camp-floyd'].x);assert.equal(fairfield.anchorY,spaces['camp-floyd'].y);
 assert.ok(Math.hypot(fairfield.x-fairfield.anchorX,fairfield.y-fairfield.anchorY)<=21);
 assert.deepEqual(resolveMapLabelPosition(fairfield,{x:fairfield.anchorX+48,y:fairfield.anchorY+48}),{x:fairfield.x,y:fairfield.y});
 
@@ -37,7 +37,7 @@ assert.ok(boardJunctionIds.has('spanish-fork-nephi-1'));
 assert.ok(boardJunctionIds.has('nephi')&&boardJunctionIds.has('spanish-fork'));
 assert.equal(displayJunctionIds.size,0,'All road junctions render round');
 
-for(const id of ['junction-i15-i70','junction-i70-cove-fort']){
+for(const id of ['junction-i15-i70']){
  assert.ok(boardJunctionIds.has(id));
  assert.ok(!displayJunctionIds.has(id));
  assert.ok(neighbors(id).length>=3);

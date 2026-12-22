@@ -1,6 +1,6 @@
 // Visual categories only. These do not alter destination card difficulty,
 // movement cost, trivia, cone eligibility or road color.
-export const destinationStarRadius = 8;
+export const destinationStarRadius = 7.2;
 export const destinationStarColor = '#7737b6';
 export const educationDestinationStarColor = '#ffd529';
 export const stateParkDestinationStarColor = '#d44444';

@@ -1,3 +1,7 @@
+import goosenecksAccess from './goosenecks-us163.json';
+import greatBasinAccess from './great-basin-access.json';
+import sr95Audit from './sr95-board-spans.json';
+import sr73CampFloyd from './sr73-camp-floyd.json';
 import us191Audit from './us191-board-spans.json';
 import azShortcut from './az-us160-shortcut.json';
 import maladThrough from './malad-i15-through.json';
@@ -1292,7 +1296,7 @@ const slcAirportExit='interstate-access-salt-lake-city--slc-airport--1';
 const slcBangerterExit='junction-i15-sr154',slcBangerterWest='junction-sr154-11400-south';
 function slcMakeNode(id:string,name:string,point:MapPoint){
  if(spaces[id]){
-  spaces[id]={...spaces[id],...point};
+  spaces[id]={...spaces[id],...point,name};
   for(const segment of roadMapSegments){if(segment.a===id)segment.points[0]=point;if(segment.b===id)segment.points[segment.points.length-1]=point;}
  }else spaces[id]={id,name,...point,hub:false};
  verifiedJunctionIds.add(id);knownBlackDotLocations.add(id);
@@ -1552,6 +1556,195 @@ for(const segment of [...roadMapSegments]){
  for(const item of path)slcAddSegment(item.a,item.b,item.road,item.points,item.minutes);
  if(path.length)retargetedRoadDots.set(edgeKey(segment.a,segment.b),edgeKey(path[0].a,path[0].b));
 }
+// Reuse existing road dots at actual junctions and remove parallel approaches.
+function repairSegment(a:string,b:string,road?:Road){
+ const s=roadMapSegments.find(s=>edgeKey(s.a,s.b)===edgeKey(a,b)&&(!road||s.road===road));
+ if(!s)throw Error('Missing cleanup segment '+a+' '+b);
+ return s;
+}
+function repairOriented(s:RoadMapSegment,a:string){return s.a===a?[...s.points]:[...s.points].reverse();}
+function repairJoined(a:string,b:string,c:string,road?:Road){
+ const s=repairSegment(a,b,road),t=repairSegment(b,c,road);
+ const points=[...repairOriented(s,a),...repairOriented(t,b).slice(1)];
+ const minutes=(s.estimatedMinutes??0)+(t.estimatedMinutes??0);
+ slcRemoveSegment(s);slcRemoveSegment(t);
+ return {points,minutes};
+}
+function repairRetire(ids:string[],candidates:string[]){
+ for(const id of ids){
+  const old=spaces[id]; if(!old)continue;
+  const point={x:old.x,y:old.y};
+  const target=candidates.reduce((best,k)=>Math.hypot(spaces[k].x-point.x,spaces[k].y-point.y)<Math.hypot(spaces[best].x-point.x,spaces[best].y-point.y)?k:best);
+  spikeLegacyPoints.set(id,point);
+  for(const [key,value] of retargetedRoadDots)if(value===id)retargetedRoadDots.set(key,target);
+  retargetedRoadDots.set(id,target);
+  delete spaces[id];knownBlackDotLocations.delete(id);verifiedJunctionIds.delete(id);
+  const i=hubs.findIndex(([hub])=>hub===id);if(i>=0)hubs.splice(i,1);
+ }
+}
+const meadowStar='meadow-lava-tubes';
+const meadowMain=repairSegment('beaver-fillmore-2','fillmore','Freeway');
+const [meadowBefore,meadowAfter]=splitAtPoint(repairOriented(meadowMain,'beaver-fillmore-2'),spaces[meadowStar]);
+const meadowMinutes=(meadowMain.estimatedMinutes??0)*segmentLength(meadowBefore)/(segmentLength(meadowBefore)+segmentLength(meadowAfter));
+slcRemoveSegment(meadowMain);
+const meadowOld=['meadow','interstate-access-fillmore--meadow--1','salina-meadow-lava-tubes-4','salina-meadow-lava-tubes-5','salina-meadow-lava-tubes-6'];
+for(const s of roadMapSegments.filter(s=>meadowOld.includes(s.a)||meadowOld.includes(s.b)))slcRemoveSegment(s);
+slcAddSegment('beaver-fillmore-2',meadowStar,'Freeway',meadowBefore,meadowMinutes,15);
+slcAddSegment(meadowStar,'fillmore','Freeway',meadowAfter,(meadowMain.estimatedMinutes??0)-meadowMinutes,15);
+repairRetire(meadowOld,[meadowStar,'fillmore','fillmore-nephi-1','beaver-fillmore-2','interstate-access-nephi-salina-3--nephi-salina-4--1']);
+// One interchange at Cove Fort, and one actual SR-120 freeway exit at Richfield.
+const coveJoin=repairJoined('junction-i15-i70','junction-i70-cove-fort','cove-fort-salina-1','Freeway');
+slcAddSegment('junction-i15-i70','cove-fort-salina-1','Freeway',coveJoin.points,coveJoin.minutes,70);
+const richExit='interstate-access-richfield--richfield-cove-fort-1--1';
+const richOld=['interstate-access-richfield--richfield-fremont-indian-1--1','interstate-access-circleville-richfield-2--richfield--1'];
+const richMain=repairJoined('cove-fort-salina-1','cove-fort-salina-2','salina','Freeway');
+const [richWest,richEast]=splitAtPoint(richMain.points,spaces[richExit]);
+const richMinutes=richMain.minutes*segmentLength(richWest)/(segmentLength(richWest)+segmentLength(richEast));
+slcAddSegment('cove-fort-salina-1',richExit,'Freeway',richWest,richMinutes,70);
+slcAddSegment(richExit,'salina','Freeway',richEast,richMain.minutes-richMinutes,70);
+const richRetired=['cove-fort','junction-i70-cove-fort','richfield-cove-fort-1','richfield-cove-fort-2','cove-fort-salina-2',...richOld];
+for(const s of roadMapSegments.filter(s=>richRetired.includes(s.a)||richRetired.includes(s.b))){
+ const a=richOld.includes(s.a)?richExit:s.a,b=richOld.includes(s.b)?richExit:s.b;
+ const replace=(a!==s.a||b!==s.b)&&a!=='richfield'&&b!=='richfield';
+ slcRemoveSegment(s);
+ if(replace)slcAddSegment(a,b,s.road,s.points,s.estimatedMinutes??0,s.road==='Freeway'?70:undefined);
+}
+slcRemoveSegment(repairSegment('salina','richfield','Freeway'));
+repairRetire(richRetired,['junction-i15-i70','cove-fort-salina-1',richExit,'richfield','salina']);
+const sr73West='tooele-dugway-1',sr73Faust='junction-sr73-faust',sr73Mid='spanish-fork-camp-floyd-4',sr73Saratoga='spanish-fork-camp-floyd-3',sr145Exit='interstate-access-spanish-fork-camp-floyd-2--spanish-fork-camp-floyd-3--1';
+const sr36Combined=repairJoined('tooele',sr73West,'tooele-dugway-2','State road');
+const sr36Point=projectRoadPoint(sr73CampFloyd.sr36Junction as LonLat);
+const [sr36North,sr36South]=splitAtPoint(sr36Combined.points,sr36Point);
+const sr36Minutes=sr36Combined.minutes*segmentLength(sr36North)/(segmentLength(sr36North)+segmentLength(sr36South));
+slcMakeNode(sr73West,'SR-36 / SR-73 junction',sr36Point);
+slcAddSegment('tooele',sr73West,'State road',sr36North,sr36Minutes);
+slcAddSegment(sr73West,'tooele-dugway-2','State road',sr36South,sr36Combined.minutes-sr36Minutes);
+const keepSr73=new Set([sr73Mid,sr73Saratoga,sr145Exit]);
+const oldCamp=Object.keys(spaces).filter(id=>/spanish-fork-(camp-floyd|fairfield)|^fairfield$/.test(id)&&!keepSr73.has(id));
+for(const s of roadMapSegments.filter(s=>oldCamp.includes(s.a)||oldCamp.includes(s.b)||keepSr73.has(s.a)||keepSr73.has(s.b)))slcRemoveSegment(s);
+const oldVernon=repairSegment('camp-floyd','camp-floyd-vernon-1','State road');
+const faustPoint=projectRoadPoint(sr73CampFloyd.faustJunction as LonLat);
+const [oldCampRoad,faustVernon]=splitAtPoint(repairOriented(oldVernon,'camp-floyd'),faustPoint);
+slcRemoveSegment(oldVernon);
+slcMakeNode(sr73Faust,'SR-73 / Faust Road junction',faustPoint);
+slcMakeNode(sr73Mid,'SR-73 · Cedar Valley',projectRoadPoint(sr73CampFloyd.midpoint as LonLat));
+slcMakeNode(sr73Saratoga,'SR-73 / SR-145 · Saratoga Springs',projectRoadPoint(sr73CampFloyd.saratogaJunction as LonLat));
+slcMakeNode(sr145Exit,'I-15 / SR-145 · Pioneer Crossing',projectRoadPoint(sr73CampFloyd.i15Junction as LonLat));
+slcSplitFreeway('orem','lehi',sr145Exit,15);
+slcSplitFreeway('salt-lake-city-spanish-fork-2','salt-lake-city-spanish-fork-3',sr145Exit,15);
+for(const [a,b,path,minutes] of [
+ [sr73West,sr73Faust,sr73CampFloyd.west,19],
+ [sr73Faust,'camp-floyd',sr73CampFloyd.faustCamp,8],
+ ['camp-floyd',sr73Mid,sr73CampFloyd.campMid,13],
+ [sr73Mid,sr73Saratoga,sr73CampFloyd.midSaratoga,12],
+ [sr73Saratoga,sr145Exit,sr73CampFloyd.saratogaI15,11],
+] as [string,string,number[][],number][])slcAddSegment(a,b,'State road',projectPath(path as LonLat[]),minutes);
+slcAddSegment(sr73Faust,'camp-floyd-vernon-1','County road',faustVernon,(oldVernon.estimatedMinutes??0)*segmentLength(faustVernon)/(segmentLength(oldCampRoad)+segmentLength(faustVernon)));
+repairRetire(oldCamp,['camp-floyd',sr73Mid,sr73Saratoga,sr145Exit,'spanish-fork','orem','lehi']);
+
+const sr95Spans=sr95Audit.spans as Record<string,number[][]>;
+const sr95NewJunctions:string[]=[];
+for(const segment of [...roadMapSegments]){
+ if(segment.road==='Freeway'||segment.road==='Highway'||segment.road==='State road')continue;
+ const spans=sr95Spans[segment.a+'>'+segment.b];
+ if(!spans)continue;
+ const edge=edges.find(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road)!;
+ if(spans.length===1&&spans[0][0]===0&&spans[0][1]>=.95){segment.road='State road';edge.road='State road';continue;}
+ const breaks=[...new Set([0,1,...spans.flat()])].sort((a,b)=>a-b);
+ const cum=[0];for(let i=1;i<segment.points.length;i++)cum.push(cum[i-1]+Math.hypot(segment.points[i].x-segment.points[i-1].x,segment.points[i].y-segment.points[i-1].y));
+ const length=cum.at(-1)!;
+ const at=(fraction:number)=>{
+  if(fraction===0)return {x:spaces[segment.a].x,y:spaces[segment.a].y};
+  if(fraction===1)return {x:spaces[segment.b].x,y:spaces[segment.b].y};
+  const d=fraction*length,i=cum.findIndex(x=>x>=d);
+  const t=(d-cum[i-1])/(cum[i]-cum[i-1]||1),a=segment.points[i-1],b=segment.points[i];
+  return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+ };
+ const path:{a:string;b:string;road:Road;points:MapPoint[];minutes:number}[]=[];
+ let a=segment.a;
+ for(let i=1;i<breaks.length;i++){
+  const start=breaks[i-1],end=breaks[i],point=at(end),middle=(start+end)/2;
+  const is95=spans.some(([lo,hi])=>middle>=lo&&middle<=hi);
+  let b=segment.b;
+  if(end!==1){
+   b=sr95NewJunctions.find(id=>id!==a&&Math.hypot(spaces[id].x-point.x,spaces[id].y-point.y)<.65)??`sr95-junction-${segment.a}--${segment.b}--${i}`;
+   if(!spaces[b]){spaces[b]={id:b,name:'SR-95 · road junction',...point,hub:false};sr95NewJunctions.push(b);}
+   verifiedJunctionIds.add(b);knownBlackDotLocations.add(b);
+  }
+  const points=[at(start),...segment.points.filter((_,n)=>cum[n]>start*length&&cum[n]<end*length),point];
+  if(a!==b)path.push({a,b,road:is95?'State road':segment.road,points,minutes:(segment.estimatedMinutes??0)*(end-start)});
+  a=b;
+ }
+ slcRemoveSegment(segment);
+ for(const item of path)slcAddSegment(item.a,item.b,item.road,item.points,item.minutes);
+ if(path.length)retargetedRoadDots.set(edgeKey(segment.a,segment.b),edgeKey(path[0].a,path[0].b));
+}
+
+// NV-487 meets US-6/50 northwest of Baker. Keep the existing dot number
+// at the actual turnoff and the park star at its visitor center on NV-487.
+const basinDot='milford-baker-6',basinPark='baker';
+const basinRoad=repairJoined('milford-baker-5',basinDot,basinPark,'State road');
+const [basinSouth]=splitAtPoint(basinRoad.points,projectRoadPoint(greatBasinAccess.start as LonLat));
+const basinWest=repairSegment('ely-baker-3',basinPark,'Highway');
+const basinEast=repairSegment(basinPark,'baker-delta-1','Highway');
+const basinJunction=projectRoadPoint(greatBasinAccess.junction as LonLat);
+const [basinWestPath]=splitAtPoint(repairOriented(basinWest,'ely-baker-3'),basinJunction);
+const basinRedEast=[...projectPath(greatBasinAccess.redEast as LonLat[]),...repairOriented(basinEast,basinPark).slice(1)];
+slcRemoveSegment(basinWest);slcRemoveSegment(basinEast);
+slcMakeNode(basinDot,'US-6 / US-50 / NV-487 · Great Basin turnoff',basinJunction);
+const basinVisitor=projectRoadPoint(greatBasinAccess.visitor as LonLat);
+spaces[basinPark]={...spaces[basinPark],...basinVisitor,name:'Great Basin National Park'};
+const basinHubIndex=hubs.findIndex(([id])=>id===basinPark);
+hubs[basinHubIndex]=[basinPark,'Road Junction',basinVisitor.x,basinVisitor.y];
+slcAddSegment('ely-baker-3',basinDot,'Highway',basinWestPath,15);
+slcAddSegment(basinDot,'baker-delta-1','Highway',basinRedEast,23);
+slcAddSegment('milford-baker-5',basinPark,'State road',[...basinSouth,...projectPath(greatBasinAccess.south as LonLat[]).slice(1)],26);
+slcAddSegment(basinPark,basinDot,'State road',projectPath(greatBasinAccess.north as LonLat[]),8);
+
+// One US-163 corridor south of Bluff; real SR-261/SR-316 branches,
+// rather than overlapping routes that draw multiple road colors.
+const gooseTurn='bluff-monument-valley-2',gooseFork='bluff-goosenecks-2',bluffStart='us191-junction-bluff--bluff-monument-valley-1--2';
+const mvTurn='bluff-navajo-mountain-6',mvEnd='bluff-navajo-mountain-7';
+const gooseMain=repairJoined('bluff-navajo-mountain-2','bluff-navajo-mountain-3','bluff-navajo-mountain-4','County road');
+const [gooseBefore,gooseAfter]=splitAtPoint(gooseMain.points,projectRoadPoint(goosenecksAccess.junction as LonLat));
+const gooseToBluff=repairJoined(bluffStart,'bluff-navajo-mountain-1','bluff-navajo-mountain-2','County road');
+const mvMain=repairJoined('bluff-navajo-mountain-5',mvTurn,mvEnd);
+const [mvBefore,mvAfter]=splitAtPoint(mvMain.points,projectRoadPoint(goosenecksAccess.monumentTurn as LonLat));
+const oldBluffPaths=['bluff-monument-valley-3','bluff-navajo-mountain-1','bluff-navajo-mountain-2','bluff-navajo-mountain-3','bluff-goosenecks-1','bluff-valley-of-the-gods-1','bluff-valley-of-the-gods-2','bluff-valley-of-the-gods-3'];
+// main red leg retains the real SR-261 fork and formerly separate Navajo
+// route's road dots. Each shared segment has a single playable edge.
+for(const s of roadMapSegments.filter(s=>oldBluffPaths.includes(s.a)||oldBluffPaths.includes(s.b)||s.a===gooseTurn||s.b===gooseTurn||s.a===gooseFork||s.b===gooseFork||s.a==='bluff-monument-valley-1'||s.b==='bluff-monument-valley-1'||(edgeKey(s.a,s.b)===edgeKey('monument-valley',mvEnd))))slcRemoveSegment(s);
+slcMakeNode(gooseTurn,'US-163 / SR-261 · Goosenecks turnoff',projectRoadPoint(goosenecksAccess.junction as LonLat));
+
+slcMakeNode(mvTurn,'US-163 · Monument Valley turnoff',projectRoadPoint(goosenecksAccess.monumentTurn as LonLat));
+const bluffUnified=[...gooseToBluff.points,...gooseBefore.slice(1)];
+const [bluffFirst,bluffSecond]=splitAtPoint(bluffUnified,spaces['bluff-monument-valley-1']);
+slcMakeNode('bluff-monument-valley-1','US-163 · Bluff–Mexican Hat',bluffFirst.at(-1)!);
+slcAddSegment(bluffStart,'bluff-monument-valley-1','Highway',bluffFirst,13);
+slcAddSegment('bluff-monument-valley-1',gooseTurn,'Highway',bluffSecond,18);
+slcAddSegment(gooseTurn,'bluff-navajo-mountain-4','Highway',gooseAfter,12);
+const mvIntermediate=repairSegment('bluff-navajo-mountain-4','bluff-navajo-mountain-5');
+const mvMidPath=mvIntermediate.points;slcRemoveSegment(mvIntermediate);slcAddSegment(mvIntermediate.a,mvIntermediate.b,'Highway',mvMidPath,mvIntermediate.estimatedMinutes??0);
+slcAddSegment('bluff-navajo-mountain-5',mvTurn,'Highway',mvBefore,15);
+slcAddSegment(mvTurn,mvEnd,'Highway',mvAfter,14);
+slcAddSegment(mvTurn,'monument-valley','Highway',projectPath(goosenecksAccess.monument as LonLat[]),14);
+slcAddSegment(gooseTurn,'goosenecks','State road',projectPath([...goosenecksAccess.sr261Short,...goosenecksAccess.goosenecks.slice(1)] as LonLat[]),11);
+slcAddSegment(gooseTurn,'valley-of-the-gods','County road',projectPath([...goosenecksAccess.sr261Short,...goosenecksAccess.valley.slice(1)] as LonLat[]),20);
+repairRetire([...oldBluffPaths,gooseFork],[bluffStart,gooseTurn,'bluff-navajo-mountain-4','bluff-navajo-mountain-5',mvTurn,'monument-valley','valley-of-the-gods','goosenecks']);
+const bluffNear='us191-junction-bluff--bluff-monument-valley-1--1';
+for(const s of roadMapSegments.filter(s=>edgeKey(s.a,s.b)===edgeKey('bluff',bluffNear))){slcRemoveSegment(s);slcAddSegment('bluff',bluffNear,'Highway',repairOriented(s,'bluff'),s.estimatedMinutes??0);}
+// Kayenta has two nearly identical US-160/US-163 markers. Consolidate
+// the duplicate into the existing named city dot and keep connected roads.
+const kayentaDuplicate='page-monument-valley-7';
+const kayentaPoint={x:spaces[kayentaDuplicate].x,y:spaces[kayentaDuplicate].y};
+slcMakeNode('kayenta','Kayenta, AZ · US-160 / US-163',kayentaPoint);
+const kayentaHubIndex=hubs.findIndex(([id])=>id==='kayenta');hubs[kayentaHubIndex]=['kayenta','Kayenta, AZ',kayentaPoint.x,kayentaPoint.y];
+for(const s of roadMapSegments.filter(s=>s.a===kayentaDuplicate||s.b===kayentaDuplicate)){
+ const a=s.a===kayentaDuplicate?'kayenta':s.a,b=s.b===kayentaDuplicate?'kayenta':s.b;
+ slcRemoveSegment(s);slcAddSegment(a,b,s.road,s.points,s.estimatedMinutes??0);
+}
+repairRetire([kayentaDuplicate],['kayenta']);
+
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){

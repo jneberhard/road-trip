@@ -810,6 +810,40 @@
       ],
       "label": "US-89",
       "source": "https://router.project-osrm.org/route/v1/driving/-111.393539,41.946878;-111.876617,42.0963133?overview=full&geometries=geojson&steps=true"
+    },
+    {
+      "kind": "SR",
+      "number": 73,
+      "anchor": [
+        -112.28911954041114,
+        40.32588541842245
+      ],
+      "routeId": "0073PM",
+      "segment": [
+        "tooele-dugway-1",
+        "junction-sr73-faust"
+      ],
+      "offset": [
+        0,
+        -8
+      ]
+    },
+    {
+      "kind": "SR",
+      "number": 145,
+      "anchor": [
+        -111.90010187385269,
+        40.3762385122308
+      ],
+      "routeId": "0145PM",
+      "segment": [
+        "spanish-fork-camp-floyd-3",
+        "interstate-access-spanish-fork-camp-floyd-2--spanish-fork-camp-floyd-3--1"
+      ],
+      "offset": [
+        0,
+        -8
+      ]
     }
   ],
   "regional": [

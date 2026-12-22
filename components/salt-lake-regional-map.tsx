@@ -4,7 +4,7 @@ import {useMemo} from 'react';
 import cards from '../lib/cards.json';
 import us89Reference from '../lib/slc-us89-reference.json';
 import {colors,displayJunctionIds,destinations,destinationHubs,homeBases,interstateRouteMarkers,mappedLakes,projectRoadPoint,roadMapSegments,spaces,type Edge,type Game,type Road} from '../lib/game';
-import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors} from '../lib/map-display';
+import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadDotRadius,roadDotColor} from '../lib/map-display';
 import {saltLakeDetailArea,saltLakeRegionalBounds,saltLakeRegionalIds,saltLakeRegionalLabels,saltLakeRegionalPoint,saltLakeRegionalViewBox,saltLakePortalContainsLocation} from '../lib/slc-detail';
 import {DestinationStar,destinationStarColorForType} from './destination-star';
 import {RoadRouteMarkerLayer} from './road-route-marker-layer';
@@ -81,12 +81,11 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
   }
   function renderDot(space:typeof regionDots[number]){
         const {id,x,y}=space,{selectable,reachable,other,active}=markerState(id),base=homeBases.includes(id as typeof homeBases[number]),number=numberedBlackDots.get(`${space.hub?'hub':'space'}:${id}`)?.number;
-        const fill=reachable?'#d85f3c':other?roadColors[other]:selectable?'#fff5d4':(base||blackDotLocationIds.has(id))?'#17221c':'#77857c';
+        const fill=reachable?'#d85f3c':other?roadColors[other]:selectable?'#fff5d4':roadDotColor;
         const label=selectable?`Place cone at ${space.name}`:reachable?`Drive to ${space.name}`:other?`Switch to ${other} toward ${space.name}`:`${number?'Dot '+number+': ':''}${space.name}`;
         return <g key={id} data-map-location={id} data-regional-location={id} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={label} onKeyDown={event=>{if(active)keyAction(event,()=>markerAction(id));}} onClick={()=>markerAction(id)} style={{cursor:active?'pointer':'default'}}>
           <circle cx={x} cy={y} r={active?2.5:1.75} fill="transparent" pointerEvents="all"/>
-          {displayJunctionIds.has(id)&&!active&&!base?<rect x="-1.15" y="-1.15" width="2.3" height="2.3" rx=".18" transform={`translate(${x},${y}) rotate(45)`} fill={fill} stroke="#fffdf8" strokeWidth=".25" pointerEvents="none"/>:<circle cx={x} cy={y} r={active?1.6:space.hub?1:.78} fill={fill} stroke={selectable?'#d85f3c':'#fffdf8'} strokeWidth={active ? .42 : .2} pointerEvents="none"/>}
-          <title>{label}</title>
+          {displayJunctionIds.has(id)&&!active&&!base?<rect x="-1.15" y="-1.15" width="2.3" height="2.3" rx=".18" transform={`translate(${x},${y}) rotate(45)`} fill={fill} stroke="#fffdf8" strokeWidth=".25" pointerEvents="none"/>:<circle cx={x} cy={y} data-regular-road-dot={active?undefined:'true'} r={active?1.6:roadDotRadius} fill={fill} stroke={selectable?'#d85f3c':active?'#fffdf8':'none'} strokeWidth={active ? .42 : 0} pointerEvents="none"/>}
         </g>;
       }
   return <svg data-salt-lake-regional-map="true" role="group" aria-label="Interactive Salt Lake County road map" viewBox={saltLakeRegionalViewBox} className="slc-regional-svg" style={{width:`${zoom*100}%`,maxWidth:'none'}}>
@@ -125,7 +124,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
     </g>
     <RoadRouteMarkerLayer visible regional/>
     <g aria-label="Playable travel spaces">
-      {regionDots.filter(space=>!markerState(space.id).active).map(renderDot)}
+      {regionDots.filter(space=>!markerState(space.id).active&&(blackDotLocationIds.has(space.id)||homeBases.includes(space.id as typeof homeBases[number]))).map(renderDot)}
     </g>
     <g aria-label="Destination stars">
       {countyDestinations.map(({id,card,type})=>{
