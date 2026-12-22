@@ -24,7 +24,7 @@ game.players[1].pos='i84-idaho-border-boise-13';
 const preserved=[...blackDotLocationIds].slice(0,2);game.players[1].cones=preserved;
 game.phase='relocate';game.coneToMove='i84-idaho-border-boise-2';
 hydrateGame(game,blackDotLocationIds);
-assert.ok(game.players.every(p=>p.pos==='i84-idaho-border'));
+assert.ok(game.players.every(p=>p.pos==='i84-sr30-junction'));
 assert.deepEqual(game.players[1].cones,preserved);
 assert.equal(game.players[0].cones.length,2);
 assert.ok(game.players[0].cones.every(id=>blackDotLocationIds.has(id)));

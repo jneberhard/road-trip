@@ -1,3 +1,5 @@
+import slcBelt from '../lib/slc-i215-belt.json';
+import slcBangerter from '../lib/slc-bangerter.json';
 import {useMemo} from 'react';
 import cards from '../lib/cards.json';
 import us89Reference from '../lib/slc-us89-reference.json';
@@ -81,10 +83,21 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
           <polyline points={points} fill="none" stroke={roadColors[segment.road]} strokeWidth={width} strokeLinejoin="round" strokeLinecap="round"/>
         </g>;
       })}
-      {interstateRouteMarkers.filter(m=>saltLakeRegionalIds.has(m.a)&&saltLakeRegionalIds.has(m.b)).map((m,i)=>{
+      {interstateRouteMarkers.filter(m=>m.route!=='15'&&m.route!=='215'&&saltLakeRegionalIds.has(m.a)&&saltLakeRegionalIds.has(m.b)).map((m,i)=>{
         const a=spaces[m.a],b=spaces[m.b],x=(a.x+b.x)/2+m.offsetX*.5,y=(a.y+b.y)/2+m.offsetY*.5;
         return <g key={i} transform={`translate(${x},${y})`} pointerEvents="none"><rect x="-3.3" y="-1.9" width="6.6" height="3.8" rx=".7" fill="#1769aa" stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.9" fill="#fff">I-{m.route}</text></g>;
       })}
+    </g>
+    {/* These labels sit on verified UDOT centerlines, not generated
+        endpoint midpoints that can drift onto the wrong highway. */}
+    <g aria-label="Salt Lake interstate and Bangerter route shields" pointerEvents="none">
+      {([{ref:'I-15',anchors:slcBelt.shields.i15,color:roadColors.Freeway},{ref:'I-215',anchors:slcBelt.shields.i215,color:roadColors.Freeway},{ref:'SR-154',anchors:[slcBangerter.shield],color:roadColors['State road']}]).flatMap(({ref,anchors,color})=>anchors.map((anchor,index)=>{
+        const p=projectRoadPoint(anchor as [number,number]),dx=ref==='I-15'?-3.8:ref==='SR-154'?0:3.8,dy=ref==='SR-154'?3.5:index===1?3:-2.6;
+        return <g key={ref+index} data-regional-interstate-shield={ref} data-road-anchor-x={p.x} data-road-anchor-y={p.y}>
+          <line x1={p.x} y1={p.y} x2={p.x+dx} y2={p.y+dy} stroke={color} strokeWidth=".4"/>
+          <g transform={`translate(${p.x+dx},${p.y+dy})`}><rect x="-3.9" y="-1.85" width="7.8" height="3.7" rx=".7" fill={color} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.8" fill="#fff">{ref}</text></g>
+        </g>;
+      }))}
     </g>
     <RoadRouteMarkerLayer visible regional/>
     <g aria-label="Playable travel spaces">

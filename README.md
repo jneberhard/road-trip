@@ -202,3 +202,13 @@ Grantsville #42, Tooele #23 and Vernon #37 use ordinary round dots.
 Lagoon replaces the neighboring Farmington dot 440, retaining the town label and all approaches.
 
 Heber Valley Railroad is the Heber City through destination, replacing the nearby redundant town and highway junction; Soldier Hollow is one road move west.
+
+The separate Salt Lake map now includes the complete playable I-215 blue
+belt from the eastern I-80 interchange to the northern I-15 interchange,
+with real south I-15 and west I-80 connections. I-15 and I-215 labels
+are placed on their official UDOT centerlines. Bangerter Highway (SR-154)
+is green from Draper's I-15 interchange, connecting via 11400 South and
+Daybreak/11800 South to the existing Bingham Canyon Mine approach.
+I-84/SR-30 dot 16 uses the official interchange, replacing the redundant
+state-line dot 15 and duplicated access; Malad dot 18 is at the real I-15
+exit, removing the downtown loop. Tremonton 14 and Preston 20 are circular.

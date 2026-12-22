@@ -1,3 +1,7 @@
+import maladThrough from './malad-i15-through.json';
+import sr30Actual from './sr30-real-junction.json';
+import slcBelt from './slc-i215-belt.json';
+import slcBangerter from './slc-bangerter.json';
 import sr28Gunnison from './sr28-gunnison.json';
 import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
@@ -1276,6 +1280,144 @@ for(const id of oldHeberDots){
  delete spaces[id];knownBlackDotLocations.delete(id);verifiedJunctionIds.delete(id);
  const index=hubs.findIndex(([hub])=>hub===id);if(index>=0)hubs.splice(index,1);
 }
+// Complete the I-215 belt using official Utah DOT 0215PM mainline
+// geometry, with playable intersections on the existing I-15 and I-80
+// mainlines. The old Snowbird and airport freeway legs share the belt
+// instead of drawing a second parallel freeway.
+const slcEast='junction-i215-i80-east',slcSouth='junction-i215-i15-south',slcWest='junction-i215-i80-west',slcNorth='junction-i215-i15-north';
+const slcSnow='salt-lake-city-snowbird-1',slcSnowExit='interstate-access-salt-lake-city-snowbird-1--salt-lake-city-snowbird-2--1';
+const slcAirportExit='interstate-access-salt-lake-city--slc-airport--1';
+const slcBangerterExit='junction-i15-sr154',slcBangerterWest='junction-sr154-11400-south';
+function slcMakeNode(id:string,name:string,point:MapPoint){
+ if(spaces[id]){
+  spaces[id]={...spaces[id],...point};
+  for(const segment of roadMapSegments){if(segment.a===id)segment.points[0]=point;if(segment.b===id)segment.points[segment.points.length-1]=point;}
+ }else spaces[id]={id,name,...point,hub:false};
+ verifiedJunctionIds.add(id);knownBlackDotLocations.add(id);
+}
+function slcRemoveSegment(segment:RoadMapSegment){
+ const key=edgeKey(segment.a,segment.b);
+ spikeLegacyPoints.set(key,segment.points[Math.floor(segment.points.length/2)]);
+ const index=edges.findIndex(e=>e.a===segment.a&&e.b===segment.b&&e.road===segment.road);
+ if(index<0)throw Error('Missing playable Salt Lake road');
+ edges.splice(index,1);roadMapSegments.splice(roadMapSegments.indexOf(segment),1);
+ auditedInterstateEdges.delete(key);
+}
+function slcAddSegment(a:string,b:string,road:Road,points:MapPoint[],minutes:number,ref?:InterstateNumber){
+ const key=edgeKey(a,b);
+ // Shared interchange approaches replace parallel duplicates with one
+ // playable edge, even if an older destination route used that mainline.
+ const existing=roadMapSegments.find(s=>edgeKey(s.a,s.b)===key&&s.road===road);
+ if(!existing)addGunnisonSegment(a,b,road,points,minutes);
+ if(ref)auditedInterstateEdges.set(key,[...new Set([...(auditedInterstateEdges.get(key)??[]),ref])]);
+}
+function slcSplitFreeway(a:string,b:string,junction:string,ref:InterstateNumber){
+ const segment=roadMapSegments.find(s=>s.a===a&&s.b===b&&s.road==='Freeway')!;
+ if(!segment)throw Error('Missing Salt Lake freeway approach '+a+' '+b);
+ const point={x:spaces[junction].x,y:spaces[junction].y};
+ const [left,right]=splitAtPoint(segment.points,point);
+ const minutes=(segment.estimatedMinutes??0)*segmentLength(left)/(segmentLength(left)+segmentLength(right));
+ slcRemoveSegment(segment);
+ slcAddSegment(a,junction,'Freeway',left,minutes,ref);
+ slcAddSegment(junction,b,'Freeway',right,(segment.estimatedMinutes??0)-minutes,ref);
+ retargetedRoadDots.set(edgeKey(a,b),edgeKey(a,junction));
+}
+for(const segment of slcBelt.segments){
+ for(const [id,coord] of [[segment.a,segment.coordinates[0]],[segment.b,segment.coordinates.at(-1)!]] as [string,number[]][]){
+  const name=id===slcEast?'I-215 / I-80 · East Belt':id===slcSouth?'I-215 / I-15 · South Belt':id===slcWest?'I-215 / I-80 · West Belt':id===slcNorth?'I-215 / I-15 · North Belt':spaces[id]?.name??'I-215 access';
+  slcMakeNode(id,name,projectRoadPoint(coord as LonLat));
+ }
+}
+slcSplitFreeway('salt-lake-city','salt-lake-city-echo-1',slcEast,80);
+slcSplitFreeway('park-city-salt-lake-city-2','interstate-access-park-city-salt-lake-city-2--salt-lake-city--1',slcEast,80);
+slcSplitFreeway('interstate-access-salt-lake-city--salt-lake-city-snowbird-1--1',slcSnow,slcEast,80);
+slcSplitFreeway('sandy','salt-lake-city',slcSouth,15);
+slcSplitFreeway('interstate-access-salt-lake-city--salt-lake-city-spanish-fork-1--1','salt-lake-city-spanish-fork-1',slcSouth,15);
+slcSplitFreeway('salt-lake-city','salt-lake-city-tooele-1',slcWest,80);
+slcSplitFreeway('salt-lake-city','salt-lake-city-grantsville-1',slcWest,80);
+slcSplitFreeway('salt-lake-city','lagoon',slcNorth,15);
+for(const [a,b] of [[slcEast,slcSnow],[slcSnow,slcSnowExit],['salt-lake-city',slcAirportExit]]){
+ const segment=roadMapSegments.find(s=>s.a===a&&s.b===b&&s.road==='Freeway')!;
+ if(!segment)throw Error('Missing overlapping I-215 approach');
+ slcRemoveSegment(segment);
+}
+for(const {a,b,coordinates} of slcBelt.segments){
+ const path=coordinates as LonLat[];
+ const minutes=path.slice(1).reduce((sum,p,i)=>sum+kilometers(path[i],p),0)/95*60;
+ slcAddSegment(a,b,'Freeway',projectPath(path),minutes,215);
+}
+// Bangerter Highway (SR-154) westbound from the actual I-15 Draper
+// interchange to 11400 South, then the routed Daybreak/11800 South
+// connector to the existing Kennecott Road access to the mine.
+slcMakeNode(slcBangerterExit,'I-15 / SR-154 · Bangerter Highway',projectRoadPoint(slcBangerter.junction as LonLat));
+slcMakeNode(slcBangerterWest,'SR-154 / 11400 South · Mine approach',projectRoadPoint(slcBangerter.westExit as LonLat));
+slcSplitFreeway('lehi','draper',slcBangerterExit,15);
+slcSplitFreeway('salt-lake-city-spanish-fork-1','salt-lake-city-spanish-fork-2',slcBangerterExit,15);
+const mineJoin='salt-lake-city-bingham-canyon-mine-3';
+const minePoint=projectRoadPoint(slcBangerter.mineJunction as LonLat);
+const minePrev=roadMapSegments.find(s=>s.b===mineJoin&&s.road==='County road')!;
+const mineNext=roadMapSegments.find(s=>s.a===mineJoin&&s.road==='County road')!;
+if(!minePrev||!mineNext)throw Error('Missing Bingham Canyon Mine approach');
+const [mineNorth,mineSouth]=splitAtPoint([...minePrev.points,...mineNext.points.slice(1)],minePoint);
+const mineMinutes=(minePrev.estimatedMinutes??0)+(mineNext.estimatedMinutes??0);
+const mineNorthMinutes=mineMinutes*segmentLength(mineNorth)/(segmentLength(mineNorth)+segmentLength(mineSouth));
+slcRemoveSegment(minePrev);slcRemoveSegment(mineNext);
+slcMakeNode(mineJoin,'11800 South / Kennecott Road · Bingham Canyon Mine',minePoint);
+slcAddSegment(minePrev.a,mineJoin,'County road',mineNorth,mineNorthMinutes);
+slcAddSegment(mineJoin,mineNext.b,'County road',mineSouth,mineMinutes-mineNorthMinutes);
+const bangerterPath=slcBangerter.stateCoordinates as LonLat[];
+const bangerterMinutes=bangerterPath.slice(1).reduce((sum,p,i)=>sum+kilometers(bangerterPath[i],p),0)/65*60;
+slcAddSegment(slcBangerterExit,slcBangerterWest,'State road',projectPath(bangerterPath),bangerterMinutes);
+slcAddSegment(slcBangerterWest,mineJoin,'County road',projectPath(slcBangerter.localCoordinates as LonLat[]),slcBangerter.localMinutes);
+// #16 belongs at the official I-84/SR-30 interchange. The Idaho
+// state line (#15) is not a separate road decision, and the original
+// SR30 road was routed back through a duplicate freeway approach.
+// Keep one mainline and one real green branch west to Park Valley.
+const sr30Junction='i84-sr30-junction',oldIdahoBorder='i84-idaho-border';
+const sr30Ramp='interstate-access-i84-sr30-junction--i84-sr30-junction-park-valley-1--1';
+const sr30Point=projectRoadPoint(sr30Actual.junction as LonLat);
+const sr30OldSouth=roadMapSegments.find(s=>s.a==='tremonton-i84-idaho-border-1'&&s.b===oldIdahoBorder)!;
+const sr30OldNorth=roadMapSegments.find(s=>s.a===oldIdahoBorder&&s.b==='i84-idaho-extension-1')!;
+if(!sr30OldSouth||!sr30OldNorth)throw Error('Missing I-84 state-line approaches');
+const [sr30MainSouth,sr30MainNorth]=splitAtPoint(sr30OldSouth.points,sr30Point);
+const sr30SouthMinutes=(sr30OldSouth.estimatedMinutes??0)*segmentLength(sr30MainSouth)/(segmentLength(sr30MainSouth)+segmentLength(sr30MainNorth));
+const sr30NorthMinutes=(sr30OldSouth.estimatedMinutes??0)-sr30SouthMinutes+(sr30OldNorth.estimatedMinutes??0);
+const oldSr30Ids=new Set([oldIdahoBorder,sr30Junction,sr30Ramp,'i84-sr30-junction-park-valley-1','i84-sr30-junction-park-valley-2']);
+for(const id of [oldIdahoBorder,sr30Ramp]){
+ spikeLegacyPoints.set(id,{x:spaces[id].x,y:spaces[id].y});
+ retargetedRoadDots.set(id,sr30Junction);
+ for(const [old,target] of retargetedRoadDots)if(target===id)retargetedRoadDots.set(old,sr30Junction);
+}
+for(const segment of roadMapSegments.filter(s=>oldSr30Ids.has(s.a)||oldSr30Ids.has(s.b)))slcRemoveSegment(segment);
+for(const id of oldSr30Ids){delete spaces[id];knownBlackDotLocations.delete(id);verifiedJunctionIds.delete(id);}
+const borderHub=hubs.findIndex(([id])=>id===oldIdahoBorder);
+if(borderHub>=0)hubs.splice(borderHub,1);
+spaces[sr30Junction]={id:sr30Junction,name:'I-84 / SR-30 · Snowville',...sr30Point,hub:true};
+const sr30Hub=hubs.findIndex(([id])=>id===sr30Junction);
+if(sr30Hub>=0)hubs[sr30Hub]=[sr30Junction,'I-84 / SR-30',sr30Point.x,sr30Point.y];
+verifiedJunctionIds.add(sr30Junction);knownBlackDotLocations.add(sr30Junction);
+slcAddSegment(sr30OldSouth.a,sr30Junction,'Freeway',sr30MainSouth,sr30SouthMinutes,84);
+slcAddSegment(sr30Junction,sr30OldNorth.b,'Freeway',[...sr30MainNorth,...sr30OldNorth.points.slice(1)],sr30NorthMinutes,84);
+addRoute(sr30Junction,'park-valley','State road',sr30Actual.path as LonLat[],sr30Actual.minutes,'i84-sr30-junction-park-valley',3);
+for(const id of Object.keys(spaces).filter(id=>id.startsWith('i84-sr30-junction-park-valley-')))knownBlackDotLocations.add(id);
+// Malad City #18 is represented on I-15 at its actual freeway exit.
+// Remove the former downtown exit-and-return loop from both blue legs.
+const maladDot='malad-city',maladPoint=projectRoadPoint(maladThrough.junction as LonLat);
+const maladSouth=roadMapSegments.find(s=>s.b===maladDot&&s.road==='Freeway')!;
+const maladNorth=roadMapSegments.find(s=>s.a===maladDot&&s.road==='Freeway')!;
+if(!maladSouth||!maladNorth)throw Error('Missing Malad City freeway approach');
+const [maladSouthMain]=splitAtPoint(maladSouth.points,projectRoadPoint(maladThrough.southJoin as LonLat));
+const [,maladNorthMain]=splitAtPoint(maladNorth.points,projectRoadPoint(maladThrough.northJoin as LonLat));
+const maladSouthPath=[...maladSouthMain,...projectPath(maladThrough.south as LonLat[]).slice(1)];
+const maladNorthPath=[...projectPath(maladThrough.north as LonLat[]),...maladNorthMain.slice(1)];
+const maladSouthMinutes=(maladSouth.estimatedMinutes??0)*segmentLength(maladSouthPath)/segmentLength(maladSouth.points);
+const maladNorthMinutes=(maladNorth.estimatedMinutes??0)*segmentLength(maladNorthPath)/segmentLength(maladNorth.points);
+slcRemoveSegment(maladSouth);slcRemoveSegment(maladNorth);
+spaces[maladDot]={...spaces[maladDot],...maladPoint};
+const maladHub=hubs.findIndex(([id])=>id===maladDot);
+if(maladHub>=0)hubs[maladHub]=[maladDot,'Malad City, ID',maladPoint.x,maladPoint.y];
+slcAddSegment(maladSouth.a,maladDot,'Freeway',maladSouthPath,maladSouthMinutes,15);
+slcAddSegment(maladDot,maladNorth.b,'Freeway',maladNorthPath,maladNorthMinutes,15);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -1292,7 +1434,7 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // A full diamond there obscures that requested ordinary dot.
 // Also respect requested ordinary-dot displays at #245 and #347; the
 // real turnoffs remain fully connected and road-change cards still apply.
-const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff','kayenta',hallsJunction,'grantsville','tooele','heber-city','vernon']);
+const regularDotDisplayIds=new Set(['junction-i15-us6','junction-us6-spanish-fork','junction-us40-myton','price-scofield-2','price-nine-mile-canyon-1','spanish-fork-nephi-1','junction-i15-i70','junction-i70-cove-fort','junction-us89-sr20','junction-us89-sr12','parowan','interstate-access-panguitch-parowan-2--panguitch-parowan-3--1','hurricane','junction-us89-hancock','junction-us89-house-rock','enterprise','delta','salina-ephraim-1','yuba-state-park',wilbergTurnoff,'junction-us191-sr211','duchesne','echo','vernal',dinoFork,'myton','price','green-river','moab',goblinTurnoff,'hanksville','bluff','kayenta',hallsJunction,'grantsville','tooele','heber-city','vernon','preston','tremonton',maladDot]);
 export const displayJunctionIds=new Set([...neighborsBySpace].filter(([id,adjacent])=>!regularDotDisplayIds.has(id)&&new Set(adjacent.map(edge=>edge.to)).size>=3).map(([id])=>id));
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
  {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
@@ -1304,7 +1446,7 @@ const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
 const routeNodePath=(from:string,to:string)=>{
  const definition=routeDefinitions.find(([a,b])=>(a===from&&b===to)||(a===to&&b===from));if(!definition)return [];
  const [start,end]=definition, prefix=`${start}-${end}-`, middle=Object.keys(spaces).filter(id=>id.startsWith(prefix)).sort((a,b)=>Number(a.slice(prefix.length))-Number(b.slice(prefix.length)));
- const path=[consolidatedTownStars.get(start)??start,...middle,consolidatedTownStars.get(end)??end];return from===start?path:path.reverse();
+ const path=[consolidatedTownStars.get(start)??retargetedRoadDots.get(start)??start,...middle,consolidatedTownStars.get(end)??retargetedRoadDots.get(end)??end].filter((id,i,all)=>i===0||id!==all[i-1]);return from===start?path:path.reverse();
 };
 export const interstateSegmentKeys=new Set<string>(auditedInterstateEdges.keys());
 export const interstateRouteMarkers:{route:string;a:string;b:string;offsetX:number;offsetY:number}[]=[];
@@ -1402,13 +1544,13 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
   }
   return splitInterstateEdges.get(id)??retargetedRoadDots.get(id)??id;
  }
- game.players.forEach(player=>{if(isRetiredBoiseLocation(player.pos)){player.pos='i84-idaho-border';recoveredBoisePosition=true;}player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(recoverSpikeCone);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
+ game.players.forEach(player=>{if(isRetiredBoiseLocation(player.pos)){player.pos='i84-sr30-junction';recoveredBoisePosition=true;}player.pos=retargetedRoadDots.get(player.pos)??player.pos;if(!spaces[player.homeBase]){player.homeBase=homeBases[Math.floor(Math.random()*homeBases.length)];recoveredPosition=true;}if(!spaces[player.pos]){player.pos=player.homeBase;recoveredPosition=true;}player.hand??=[];player.cones??=[];player.cones=player.cones.map(recoverSpikeCone);player.skipTurns??=0;player.extraTurns??=0;player.passCount??=0;player.roadCardDue??=false;player.electricRoad??=null;player.doubleTurn??=false;player.slowRoad??=null;});
  // Recover cones from the removed Boise spur without changing existing cones.
  // Reuse the nearest unused playable dot, keeping the normal two-cone setup.
  let recoveredBoiseCone=false;
  if(game.players.some(player=>player.cones.some(isRetiredBoiseCone))){
   const occupied=new Set(game.players.flatMap(player=>player.cones.filter(cone=>!isRetiredBoiseCone(cone)).flatMap(cone=>cone.split('|'))));
-  const border=spaces['i84-idaho-border'];
+  const border=spaces['i84-sr30-junction'];
   const replacements=Array.from(validBlackDots??knownBlackDotLocations).filter(id=>!!spaces[id]&&!occupied.has(id))
    .sort((a,b)=>Math.hypot(spaces[a].x-border.x,spaces[a].y-border.y)-Math.hypot(spaces[b].x-border.x,spaces[b].y-border.y)||a.localeCompare(b));
   for(const player of game.players)player.cones=player.cones.flatMap(cone=>{
