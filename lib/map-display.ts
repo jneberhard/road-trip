@@ -311,17 +311,26 @@ function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
 }
 // Reserve nearby labels for requested crowded Wasatch Front towns before
 // packing destination names, rather than pushing their names far away.
-const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper']);
+const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper','cortez']);
+// Cortez's geographic point is correct. Its label was previously pushed
+// below the Colorado–New Mexico border by the collision solver. Reserve
+// the label before destination text and do not accept a saved placement
+// that crosses either of Colorado's Four Corners borders.
+const coloradoSouthwest=projectRoadPoint([-109.045,37]);
+function cortezLabelInColorado(box:LabelBox){
+  return box.left>=coloradoSouthwest.x+2&&box.bottom<=coloradoSouthwest.y-2&&
+    box.right<=boardBounds.x+boardBounds.width-2&&box.top>=boardBounds.y+2;
+}
 for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id)).sort((a,b)=>a.priority-b.priority || Number(b.id==='farmington')-Number(a.id==='farmington'))){
   const northTown=['brigham-city','ogden','layton','farmington','kaysville'].includes(townSeed.id);
-  const candidates=(northTown?[7,10,12,15,18,21,24,27]:[7,10,12,15,18,21]).flatMap(distance=>Array.from({length:16},(_,i)=>{
+  const candidates=(northTown||townSeed.id==='cortez'?[7,10,12,15,18,21,24,27]:[7,10,12,15,18,21]).flatMap(distance=>Array.from({length:16},(_,i)=>{
     const angle=i*Math.PI/8,label={...townSeed,x:townSeed.anchorX+Math.cos(angle)*distance,y:townSeed.anchorY+Math.sin(angle)*distance};
     const box=labelBox(label.x,label.y,label.text,label.detail);
     const dotConflicts=blackDotPositions.filter(dot=>overlaps(box,{left:dot.x-dot.r,right:dot.x+dot.r,top:dot.y-dot.r,bottom:dot.y+dot.r},1)).length;
     const fixedConflicts=fixedMapLabels.filter(other=>overlaps(box,other)).length;
-    const score=dotConflicts*10000+fixedConflicts*100+placedBoxes.filter(other=>overlaps(box,other)).length*100000+distance+Number(intersectsRoad(box))*5+(northTown?Math.abs(label.y-townSeed.anchorY)*1.2:0);
+    const score=dotConflicts*10000+fixedConflicts*100+placedBoxes.filter(other=>overlaps(box,other)).length*100000+distance+Number(intersectsRoad(box))*(townSeed.id==='cortez'?100:5)+(northTown?Math.abs(label.y-townSeed.anchorY)*1.2:0);
     return {label,box,score};
-  })).sort((a,b)=>a.score-b.score);
+  })).filter(candidate=>townSeed.id!=='cortez'||(cortezLabelInColorado(candidate.box)&&candidate.label.y<townSeed.anchorY)).sort((a,b)=>a.score-b.score);
   placedMapLabels.push(candidates[0].label);placedBoxes.push(candidates[0].box);
 }
 // Keep a destination's text edge within 22 map units of its marker. Roads
@@ -387,7 +396,7 @@ for (const seed of [...seeds].filter(seed => !seed.color && !nearbyTownIds.has(s
 // newly collision-aware automatic layout rather than covering a star with text.
 export function resolveMapLabelPosition(label: MapLabel, saved?: {x: number; y: number}, otherSaved?: Record<string,{x:number;y:number}>): {x: number; y: number} {
   if (!saved) return {x: label.x, y: label.y};
-  if (!label.color) { if(nearbyTownIds.has(label.id)&&Math.hypot(saved.x-label.anchorX,saved.y-label.anchorY)>24)return {x:label.x,y:label.y}; const box=labelBox(saved.x,saved.y,label.text,label.detail); return box.left>=boardBounds.x+2&&box.right<=boardBounds.x+boardBounds.width-2&&box.top>=boardBounds.y+2&&box.bottom<=boardBounds.y+boardBounds.height-8?saved:{x:label.x,y:label.y}; }
+  if (!label.color) { if(nearbyTownIds.has(label.id)&&Math.hypot(saved.x-label.anchorX,saved.y-label.anchorY)>24)return {x:label.x,y:label.y}; const box=labelBox(saved.x,saved.y,label.text,label.detail); if(label.id==='cortez'&&!cortezLabelInColorado(box))return {x:label.x,y:label.y}; return box.left>=boardBounds.x+2&&box.right<=boardBounds.x+boardBounds.width-2&&box.top>=boardBounds.y+2&&box.bottom<=boardBounds.y+boardBounds.height-8?saved:{x:label.x,y:label.y}; }
   const box = destinationLabelBox(saved.x,saved.y,label.text);
   const gap = Math.hypot(Math.max(0,box.left-label.anchorX,label.anchorX-box.right),Math.max(0,box.top-label.anchorY,label.anchorY-box.bottom));
   const conflicts = displayMarkerSeeds.some(marker => {
