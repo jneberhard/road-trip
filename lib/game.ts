@@ -2179,14 +2179,14 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(game.coneToMove)game.coneToMove=spikeConeReplacements.get(game.coneToMove)??splitInterstateEdges.get(game.coneToMove)??retargetedRoadDots.get(game.coneToMove)??game.coneToMove;
  if(validBlackDots){const occupied=new Set<string>(),replacements=new Map<string,string>();for(const player of game.players)player.cones=player.cones.map(cone=>{if(!cone.includes('|')){occupied.add(cone);return cone;}const [a,b]=cone.split('|'),replacement=[a,b].find(id=>validBlackDots.has(id)&&!occupied.has(id));if(!replacement)return cone;occupied.add(replacement);replacements.set(cone,replacement);return replacement;});if(game.coneToMove&&replacements.has(game.coneToMove))game.coneToMove=replacements.get(game.coneToMove)!;}
  if(!Number.isInteger(game.turn)||game.turn<0||game.turn>=game.players.length)game.turn=0;
- game.log??=[];if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);
+ game.log??=[];for(const driver of game.players)recoverUnavailableRoad(game,driver);if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);
  if(recoveredBoisePosition||recoveredBoiseCone)game.log=['The Boise road was retired. Drivers on that road returned to the Idaho line, and affected construction cones were reassigned.',...game.log].slice(0,40);
  game.pendingQuestion??=game.pending===null?null:cards.find(c=>c.id===game.pending)?.questions[0]??null;
  game.submittedTriviaAnswer??=null;if(game.phase!=='question')game.submittedTriviaAnswer=null;
  game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];if(game.submittedTriviaAnswer)game.questionDeadline=null;else game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
  if(game.roadChangeDot===oldGoshen)game.roadChangeDot=goshenStar;
  if(game.roadChangeDot===oldEphraim)game.roadChangeDot=snowStar;
- if(game.roadChoicePending&&!neighbors(game.players[game.turn].pos).some(edge=>edge.to===game.roadChangeDot&&edge.road===game.roadChangeType)){
+ if(game.roadChoicePending&&(!game.players[game.turn].road||game.players[game.turn].road===game.roadChangeType||!neighbors(game.players[game.turn].pos).some(edge=>edge.to===game.roadChangeDot&&edge.road===game.roadChangeType))){
   game.roadChoicePending=false;game.roadChangeDot=null;game.roadChangeType=null;
  }
  game.scenarioDeck??=shuffle(scenarioCards.map(c=>c.id));game.scenarioDiscard??=[];game.stopMix??={...defaultStopMix};
@@ -2195,6 +2195,26 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
 export function startGame(g:Game){if(g.phase!=='lobby')throw Error('Game already started.');g.turn=0;g.phase='cones';log(g,'Drivers: place two construction cones each before the first roll.')}
 export function neighbors(id:string){return neighborsBySpace.get(id)??[];}
 function log(g:Game,s:string){g.log=[s,...g.log].slice(0,40)}
+// A scenario may relocate a driver without driving along any edge, or an
+// older save may refer to a road color that no longer exists at its dot.
+// Do not charge another card to leave a place that has no road of that color.
+function recoverUnavailableRoad(g:Game,p:Player){
+ if(!p.road||neighbors(p.pos).some(e=>e.road===p.road))return;
+ const previous=p.road;
+ p.road=null;
+ p.electricRoad=null;
+ log(g,`${p.name} arrived at ${spaces[p.pos].name}, where ${previous} is unavailable. Choose an available road without drawing another card.`);
+}
+function relocateDriver(g:Game,p:Player,to:string){
+ if(p.pos===to)return;
+ p.pos=to;
+ // The relocation itself was authorized by a scenario, not by driving.
+ // Every road at the new location is a free first choice, even if the
+ // previously selected color also happens to be present there.
+ p.road=null;
+ // Keep an active mileage benefit only if the chosen departure road matches.
+ log(g,`${p.name} was relocated to ${spaces[to].name}. Choose any connected road without drawing another card.`);
+}
 function moveCost(g:Game,e:Edge){const p=g.players[g.turn];return (p.doubleTurn||p.electricRoad===e.road)?0.5:1}
 function canPassCone(g:Game,e:Edge){return !isConstruction(g,e)||g.roll===5||(g.roll===6&&g.constructionChoiceMade)||g.players[g.turn].passCount>0}
 export function allowed(g:Game){const p=g.players[g.turn];return g.phase==='move'&&g.left>0?neighbors(p.pos).filter(e=>(!p.road||p.road===e.road)&&g.left>=moveCost(g,e)&&canPassCone(g,e)&&!(p.slowRoad===e.road&&!isConstruction(g,e)&&g.players.some((other,i)=>i!==g.turn&&other.pos!==p.pos&&distanceOnRoad(p.pos,other.pos,e.road)<distanceOnRoad(p.pos,e.to,e.road)))):[];}
@@ -2267,7 +2287,7 @@ export function changeRoad(g:Game,road:Road){
  if(g.phase!=='move'||g.left<=0)throw Error('You need to be at an active road junction to change road types.');
  const p=g.players[g.turn];if(road===p.road)throw Error('You are already on that type of road.');
  if(!neighbors(p.pos).some(e=>e.road===road))throw Error('There is no road of that type at this junction.');
- if(!p.road){p.road=road;log(g,`${p.name} chose ${road} for the first road.`);return;}
+ if(!p.road){if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;p.road=road;log(g,`${p.name} chose ${road} for the first road.`);return;}
  const id=drawScenarioId(g);
  if(!id)throw Error('No scenario cards are available. Stay on this road for now.');
  p.road=road;p.roadCardDue=true;p.reservedRoadCard=id;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;
@@ -2334,19 +2354,19 @@ export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:Re
  const id=g.pendingScenario,card=scenarioCards.find(c=>c.id===id)!;const p=g.players[g.turn],returnPhase=g.cardDrawReturnPhase??'move';let ends=false,checkArrival=false;
  const left=(g.turn+1)%g.players.length,selected=choice?Number(choice):left;
  switch(card.effect as ScenarioEffect){
-  case 'travel-friend':{const friend=card.friend==='left'?left:Number.isInteger(selected)&&selected!==g.turn?selected:left;p.pos=card.target!;g.players[friend].pos=card.target!;checkArrival=true;break;}
-  case 'go-to':p.pos=card.target!;checkArrival=true;break;
-  case 'all-to':{const target=card.target==='current'?p.pos:card.target!;g.players.forEach(player=>player.pos=target);checkArrival=true;break;}
-  case 'home':p.pos=p.homeBase;ends=true;checkArrival=true;break;
-  case 'schools':{const schools:string[]=destinations.filter(d=>d.type==='education').map(d=>d.hub);let assigned:string[]=[];try{const parsed=JSON.parse(choice||'') as unknown;if(Array.isArray(parsed)&&parsed.length===g.players.length&&parsed.every((hub):hub is string=>typeof hub==='string'&&schools.includes(hub))&&new Set(parsed).size===parsed.length)assigned=parsed;}catch{}if(!assigned.length)assigned=shuffle([...schools]).slice(0,g.players.length);g.players.forEach((player,i)=>player.pos=assigned[i]);checkArrival=true;break;}
-  case 'ski':{const resorts=['park-city','snowbird','logan','suu'];const resort=choice==='cedar-city'?'suu':choice;p.pos=resorts.includes(resort||'')?resort!:resorts[Math.floor(Math.random()*resorts.length)];checkArrival=true;break;}
+  case 'travel-friend':{const friend=card.friend==='left'?left:Number.isInteger(selected)&&selected!==g.turn?selected:left;relocateDriver(g,p,card.target!);relocateDriver(g,g.players[friend],card.target!);checkArrival=true;break;}
+  case 'go-to':relocateDriver(g,p,card.target!);checkArrival=true;break;
+  case 'all-to':{const target=card.target==='current'?p.pos:card.target!;g.players.forEach(player=>relocateDriver(g,player,target));checkArrival=true;break;}
+  case 'home':relocateDriver(g,p,p.homeBase);ends=true;checkArrival=true;break;
+  case 'schools':{const schools:string[]=destinations.filter(d=>d.type==='education').map(d=>d.hub);let assigned:string[]=[];try{const parsed=JSON.parse(choice||'') as unknown;if(Array.isArray(parsed)&&parsed.length===g.players.length&&parsed.every((hub):hub is string=>typeof hub==='string'&&schools.includes(hub))&&new Set(parsed).size===parsed.length)assigned=parsed;}catch{}if(!assigned.length)assigned=shuffle([...schools]).slice(0,g.players.length);g.players.forEach((player,i)=>relocateDriver(g,player,assigned[i]));checkArrival=true;break;}
+  case 'ski':{const resorts=['park-city','snowbird','logan','suu'];const resort=choice==='cedar-city'?'suu':choice;relocateDriver(g,p,resorts.includes(resort||'')?resort!:resorts[Math.floor(Math.random()*resorts.length)]);checkArrival=true;break;}
   case 'end-turn':ends=true;break;
   case 'skip-two':p.skipTurns+=2;ends=true;break;
   case 'add-two':if(returnPhase==='roll')g.nextRollBonus+=2;else g.left+=2;break;
   case 'snowstorm':if(returnPhase==='roll')g.halveNextRoll=true;else g.left=Math.ceil(g.left/2);break;
   case 'speeding-ticket':{const held=choice&&p.hand.includes(choice)?choice:p.hand[0];if(held){p.hand.splice(p.hand.indexOf(held),1);discardScenario(g,held);}break;}
   case 'move-cone':{const all=g.players.flatMap(owner=>owner.cones.map(key=>({owner,key})));if(all.length){const moved=all[Math.floor(Math.random()*all.length)],used=new Set(g.players.flatMap(player=>player.cones)),open=[...validBlackDots].filter(dot=>!used.has(dot));if(open.length)moved.owner.cones[moved.owner.cones.indexOf(moved.key)]=open[Math.floor(Math.random()*open.length)];}break;}
-  case 'business-trip':{const destination=p.cards.find(cardId=>!p.visited.includes(cardId));if(destination){const colleague=Number.isInteger(selected)&&selected!==g.turn?selected:left;g.players[colleague].pos=destinations.find(d=>d.id===destination)!.hub;g.pendingScenario=null;discardScenario(g,id);g.pendingRoad=null;g.cardDrawReturnPhase=null;startQuestion(g,destination);return;}break;}
+  case 'business-trip':{const destination=p.cards.find(cardId=>!p.visited.includes(cardId));if(destination){const colleague=Number.isInteger(selected)&&selected!==g.turn?selected:left;relocateDriver(g,g.players[colleague],destinations.find(d=>d.id===destination)!.hub);g.pendingScenario=null;discardScenario(g,id);g.pendingRoad=null;g.cardDrawReturnPhase=null;startQuestion(g,destination);return;}break;}
   case 'slow-driver':p.slowRoad=g.pendingRoad??p.road;break;
   case 'stay-put':ends=true;break;
   case 'extra-turn':p.extraTurns++;break;
@@ -2418,7 +2438,7 @@ export function roll(g:Game,value=die()){
 }
 export function move(g:Game,to:string,consumeSavedPass=true,stopAtDestination=true){
  const e=allowed(g).find(e=>e.to===to);if(!e)throw Error('That space is not available on this roll.');
- const p=g.players[g.turn],cost=moveCost(g,e);if(consumeSavedPass&&isConstruction(g,e)&&g.roll!==5&&p.passCount>0)p.passCount--;p.pos=to;p.road=e.road;g.left=Math.max(0,g.left-cost);g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;
+ const p=g.players[g.turn],cost=moveCost(g,e);if(consumeSavedPass&&isConstruction(g,e)&&g.roll!==5&&p.passCount>0)p.passCount--;p.pos=to;if(p.electricRoad&&p.electricRoad!==e.road)p.electricRoad=null;p.road=e.road;g.left=Math.max(0,g.left-cost);g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;
  const destination=p.cards.find(id=>!p.visited.includes(id)&&destinationHubs(id).includes(to));
  if(destination&&stopAtDestination){askToPlayDestination(g,destination,'move');return;}
  if(to===p.homeBase&&p.visited.length===p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
