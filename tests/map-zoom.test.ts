@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import {getWheelAnchor,restoreWheelAnchor,wheelMapZoom,minMapZoom,maxMapZoom} from '../lib/map-zoom';
 
+assert.equal(maxMapZoom,12);
+assert.ok(wheelMapZoom(6,-240,0,700)>6);
+assert.equal(wheelMapZoom(11,-800,0,700),12);
+assert.ok(wheelMapZoom(12,240,0,700)<12);
 assert.ok(wheelMapZoom(1,-240,0,700)>1.5);
 assert.ok(wheelMapZoom(2,240,0,700)<2);
 assert.equal(wheelMapZoom(1,800,0,700),minMapZoom);
@@ -14,4 +18,7 @@ assert.deepEqual(anchor,{x:.3,y:.375,offsetX:200,offsetY:250});
 restoreWheelAnchor(viewport,{clientWidth:2000,clientHeight:2400} as SVGSVGElement,anchor);
 assert.equal(viewport.scrollLeft,400);
 assert.equal(viewport.scrollTop,650);
+restoreWheelAnchor(viewport,{clientWidth:12000,clientHeight:14400} as SVGSVGElement,anchor);
+assert.equal(viewport.scrollLeft,3400);
+assert.equal(viewport.scrollTop,5150);
 console.log('Passed: wheel direction, delta normalization, zoom limits and cursor anchoring.');

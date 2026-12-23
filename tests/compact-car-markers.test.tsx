@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {SaltLakeRegionalMap} from '../components/salt-lake-regional-map';
+import {createGame} from '../lib/game';
+import {playerCarScale} from '../lib/map-display';
+import {maxMapZoom} from '../lib/map-zoom';
+assert.ok(playerCarScale(true)<=.68*.67);
+assert.ok(playerCarScale(false)<=.48*.67);
+assert.equal(playerCarScale(true,true),.65);
+assert.equal(playerCarScale(false,true),.65);
+const game=createGame(2,0);game.players[0].pos='temple-square';game.players[1].pos='salt-lake-city';
+const markup=renderToStaticMarkup(<SaltLakeRegionalMap game={game} mine busy={false} moves={[]} alternateMoves={[]} zoom={maxMapZoom} clickMapDot={()=>{}} onDestination={()=>{}} onCone={()=>{}} highlightedLocations={new Set()}/>);
+assert.match(markup,/width:1200%/);
+for(const i of [0,1])assert.match(markup,new RegExp('data-regional-driver="'+i+'" transform="translate\\([^"]+\\) scale\\(0\\.65\\)"'));
+console.log('Smaller active/inactive cars, regional player markers and 12x zoom render verified.');
