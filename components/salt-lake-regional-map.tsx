@@ -4,7 +4,7 @@ import {useMemo} from 'react';
 import cards from '../lib/cards.json';
 import us89Reference from '../lib/slc-us89-reference.json';
 import {colors,displayJunctionIds,destinations,destinationHubs,homeBases,interstateRouteMarkers,mappedLakes,projectRoadPoint,roadMapSegments,spaces,type Edge,type Game,type Road} from '../lib/game';
-import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadStrokeWidth,availableMoveColor,availableMoveOutline,roadDotRadius,roadDotColor,connectRoadEndpoints,playerCarScale} from '../lib/map-display';
+import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadStrokeWidth,availableMoveColor,availableMoveOutline,roadDotRadius,roadDotColor,roadDotHitRadius,connectRoadEndpoints,playerCarScale} from '../lib/map-display';
 import {saltLakeDetailArea,saltLakeRegionalBounds,saltLakeRegionalIds,saltLakeRegionalLabels,saltLakeRegionalPoint,saltLakeRegionalViewBox,saltLakePortalContainsLocation} from '../lib/slc-detail';
 import {DestinationStar,destinationStarColorForType} from './destination-star';
 import {RoadRouteMarkerLayer} from './road-route-marker-layer';
@@ -83,7 +83,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
         const fill=reachable?availableMoveColor:other?roadColors[other]:selectable?'#fff5d4':roadDotColor;
         const label=selectable?`Place cone at ${space.name}`:reachable?`Drive to ${space.name}`:other?`Switch to ${other} toward ${space.name}`:`${number?'Dot '+number+': ':''}${space.name}`;
         return <g key={id} data-map-location={id} data-regional-location={id} data-move-target={reachable||other?id:undefined} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={label} onKeyDown={event=>{if(active)keyAction(event,()=>markerAction(id));}} onClick={()=>markerAction(id)} style={{cursor:active?'pointer':'default'}}>
-          <circle cx={x} cy={y} r={active?2.5:1.75} fill="transparent" pointerEvents="all"/>
+          <circle cx={x} cy={y} r={Math.min(active?2.5:1.75,roadDotHitRadius(id))} fill="transparent" pointerEvents="all"/>
           {displayJunctionIds.has(id)&&!active&&!base?<rect x="-1.15" y="-1.15" width="2.3" height="2.3" rx=".18" transform={`translate(${x},${y}) rotate(45)`} fill={fill} stroke="#fffdf8" strokeWidth=".25" pointerEvents="none"/>:<circle cx={x} cy={y} data-regular-road-dot={active?undefined:'true'} data-move-dot={reachable||other?'true':undefined} r={active?1.7:roadDotRadius} fill={fill} stroke={selectable?'#d85f3c':reachable?availableMoveOutline:other?roadColors[other]:'none'} strokeWidth={active ? .32 : 0} pointerEvents="none"/>}
         </g>;
       }

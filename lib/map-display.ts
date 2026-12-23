@@ -330,11 +330,11 @@ for (const seed of seeds) {
 function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
   return a.left < b.right + padding && a.right > b.left - padding && a.top < b.bottom + padding && a.bottom > b.top - padding;
 }
-const nearbyTimpanogosLabels=new Set(['timpanogos-cave','mount-timpanogos']);
+const nearbyTimpanogosLabels=new Set(['timpanogos-cave','mount-timpanogos','soldier-hollow']);
 const saltLakePortalLabelNW=projectRoadPoint([-112.260216,40.921848]),saltLakePortalLabelSE=projectRoadPoint([-111.553188,40.414169]);
 const saltLakePortalLabelBox={left:saltLakePortalLabelNW.x,right:saltLakePortalLabelSE.x-8,top:saltLakePortalLabelNW.y,bottom:saltLakePortalLabelSE.y-6};
-// These two long destination names share a very crowded corridor. Reserve
-// nearby two-line labels before city and other destination text are packed.
+// These neighboring destination names share a very crowded corridor. Reserve
+// compact labels before city and other destination text are packed.
 for(const seed of seeds.filter(s=>nearbyTimpanogosLabels.has(s.location)&&s.color)){
  const b=destinationLabelBox(0,0,seed.text),hw=b.right,hh=b.bottom;
  let best:{label:MapLabel;box:LabelBox;score:number}|undefined;

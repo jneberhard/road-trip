@@ -131,3 +131,16 @@
 .trivia-result-score.passed{color:#327348}.trivia-result-score.missed{color:#ab5438}
 .trivia-answer-key-label{margin-top:19px}
 .trivia-answer-key{background:#edf2e8;border:1px solid #cbd9c3;border-radius:8px;padding:12px;line-height:1.55;margin:0 0 17px;font-size:14px;white-space:pre-wrap}
+
+.current-road-status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 13px;background:#fffdf5;border-bottom:1px solid var(--line);flex:none}
+.current-road-main{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.current-road-main>span:first-child,.sidebar-road-status>small{font-size:11px;color:#65715f;font-weight:700}
+.road-color-badge{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;background:#f1f3e9;color:#253e35;padding:6px 9px;border-radius:6px;font-size:12px;line-height:1.35;border:1px solid #dce1d3}
+.road-color-badge i{width:22px;height:6px;border-radius:3px;display:inline-block;flex-shrink:0}
+.road-route-name{font-weight:700;color:#53654e;border-left:1px solid #c7d0bc;padding-left:7px}
+.road-status-hint{font-size:11px;color:#53654e;line-height:1.4}
+.road-status-hint small{display:block;font-size:10px;margin-top:2px}
+.yellow-move-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fbd13c;border:1px solid #a47711;vertical-align:-1px;margin-right:4px}
+.sidebar-road-status{display:grid;gap:4px;margin:12px 0}
+.road-change-labels{display:grid;gap:5px;margin:14px 0;color:#65715f;font-size:11px;font-weight:600}
+@media(max-width:540px){.current-road-status{padding:8px;gap:5px}.current-road-main{gap:5px}.road-status-hint{font-size:10px}.road-color-badge{font-size:11px;padding:4px 7px}}

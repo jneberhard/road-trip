@@ -1,5 +1,5 @@
 import {projectRoadPoint,spaces,neighbors,destinations,destinationHubs} from './game';
-import {destinationMarkerPositions,placedMapLabels,roadDotPosition,type MapLabel} from './map-display';
+import {destinationMarkerPositions,placedMapLabels,roadDotPosition,blackDotLocationIds,type MapLabel} from './map-display';
 
 // U.S. Census TIGERweb county extent for Utah county FIPS 49035:
 // https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?where=STATE%3D%2749%27%20AND%20COUNTY%3D%27035%27&returnExtentOnly=true&outSR=4326&f=json
@@ -89,7 +89,7 @@ const regionalMarkerSeeds=destinations.flatMap(d=>destinationHubs(d)).filter(id=
 // Temple Square and downtown's airport/university sites are especially close
 // to the Salt Lake City travel node; each must remain independently visible.
 const regionalDestinationIds=new Set(regionalMarkerSeeds.map(marker=>marker.id));
-const reservedHubs=Object.values(spaces).filter(space=>space.hub&&saltLakeRegionalIds.has(space.id)&&!regionalDestinationIds.has(space.id));
+const reservedHubs=Object.values(spaces).filter(space=>(space.hub||blackDotLocationIds.has(space.id))&&saltLakeRegionalIds.has(space.id)&&!regionalDestinationIds.has(space.id)).map(space=>({...space,...roadDotPosition(space.id)}));
 for(let pass=0;pass<80;pass++){
   let moved=false;
   for(let i=0;i<regionalMarkerSeeds.length;i++)for(let j=i+1;j<regionalMarkerSeeds.length;j++){
