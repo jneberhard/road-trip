@@ -108,7 +108,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       })}
       {interstateRouteMarkers.filter(m=>m.route!=='15'&&m.route!=='215'&&saltLakeRegionalIds.has(m.a)&&saltLakeRegionalIds.has(m.b)).map((m,i)=>{
         const a=spaces[m.a],b=spaces[m.b],x=(a.x+b.x)/2+m.offsetX*.5,y=(a.y+b.y)/2+m.offsetY*.5;
-        return <g key={i} transform={`translate(${x},${y})`} pointerEvents="none"><rect x="-3.3" y="-1.9" width="6.6" height="3.8" rx=".7" fill={roadColors.Freeway} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.9" fill="#fff">I-{m.route}</text></g>;
+        return <g key={i} transform={`translate(${x},${y}) scale(.72)`} pointerEvents="none"><rect x="-3.3" y="-1.9" width="6.6" height="3.8" rx=".7" fill={roadColors.Freeway} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.9" fill="#fff">I-{m.route}</text></g>;
       })}
     </g>
     {/* These labels sit on verified UDOT centerlines, not generated
@@ -117,7 +117,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       {regionalHighwayShields.map(({key,ref,p,x,y,color})=>
         <g key={key} data-regional-interstate-shield={ref} data-road-anchor-x={p.x} data-road-anchor-y={p.y}>
           <line x1={p.x} y1={p.y} x2={x} y2={y} stroke={color} strokeWidth=".4"/>
-          <g transform={`translate(${x},${y})`}><rect x="-3.9" y="-1.85" width="7.8" height="3.7" rx=".7" fill={color} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.8" fill="#fff">{ref}</text></g>
+          <g transform={`translate(${x},${y}) scale(${ref.startsWith("I-")?.72:1})`}><rect x="-3.9" y="-1.85" width="7.8" height="3.7" rx=".7" fill={color} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.8" fill="#fff">{ref}</text></g>
         </g>
       )}
     </g>

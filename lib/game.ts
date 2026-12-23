@@ -14,6 +14,7 @@ import maladThrough from './malad-i15-through.json';
 import sr30Actual from './sr30-real-junction.json';
 import slcBelt from './slc-i215-belt.json';
 import slcBangerter from './slc-bangerter.json';
+import centralInterstates from './central-interstate-mainlines.json';
 import sr28Gunnison from './sr28-gunnison.json';
 import cards from './cards.json';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
@@ -2224,6 +2225,81 @@ slcMakeNode(needlesJunction,'SR-211 / National Park Highway · Needles approach'
 addRoute('newspaper-rock',needlesJunction,'State road',canyonlandsNeedles.state as LonLat[],canyonlandsNeedles.stateMinutes,'newspaper-rock-needles');
 slcAddSegment(needlesJunction,needlesStar,'County road',projectPath(canyonlandsNeedles.local as LonLat[]),canyonlandsNeedles.localMinutes);
 spaces.canyonlands.name='Canyonlands · Island in the Sky';
+// Central Utah previously had separately generated destination routes drawn
+// on top of the same interstate. One ordered playable mainline makes every
+// actual junction count exactly once, in both driving directions.
+const centralI15Ids=['fillmore','fillmore-nephi-1','interstate-access-delta-scipio-2--scipio--1','interstate-access-nephi-salina-3--nephi-salina-4--1','nephi-salina-3','yuba-i15-exit','fillmore-nephi-2','nephi','interstate-access-nephi--nephi-goshen-1--1','interstate-access-nephi--nephi-goshen-1--2','spanish-fork-nephi-1'];
+const oldYubaStar='nephi-salina-1',oldYubaDot='yuba-state-park',oldNephiExit='interstate-access-nephi--nephi-salina-1--1';
+const centralI15Old=new Set([...centralI15Ids,oldYubaStar,oldNephiExit,'nephi-salina-2']);
+for(const segment of roadMapSegments.filter(s=>
+ (s.road==='Freeway'&&centralI15Old.has(s.a)&&centralI15Old.has(s.b))||
+ edgeKey(s.a,s.b)===edgeKey('spanish-fork','spanish-fork-nephi-1')||
+ edgeKey(s.a,s.b)===edgeKey('nephi',centralI15Ids[8])||
+ [oldNephiExit,oldYubaDot].includes(s.a)||[oldNephiExit,oldYubaDot].includes(s.b)
+))slcRemoveSegment(segment);
+repairRetire([oldNephiExit],['nephi']);
+repairRetire(['nephi-salina-2'],[centralI15Ids[4],centralI15Ids[5],centralI15Ids[6]]);
+repairRetire([oldYubaDot],[oldYubaStar]);
+function installCentralMainline(ids:string[],data:{nodes:Record<string,number[]>;legs:number[][][];miles:number[]},ref:InterstateNumber,names:Record<string,string>,preserve=new Set<string>()){
+ for(let i=0;i<ids.length;i++){
+  const id=ids[i],point=projectRoadPoint(data.nodes[String(data.miles[i])] as LonLat);
+  if(!preserve.has(id))ucHubPoint(id,names[id]??spaces[id].name,point);
+ }
+ for(let i=0;i<ids.length-1;i++){
+  const a=ids[i],b=ids[i+1],points=projectPath(data.legs[i] as LonLat[]);
+  slcAddSegment(a,b,'Freeway',points,(data.miles[i+1]-data.miles[i])*60/70,ref);
+ }
+}
+installCentralMainline(centralI15Ids,centralInterstates.i15,15,{
+ 'fillmore-nephi-1':'I-15 · north of Fillmore',
+ 'interstate-access-delta-scipio-2--scipio--1':'I-15 / US-50 · Holden Exit 179',
+ 'interstate-access-nephi-salina-3--nephi-salina-4--1':'I-15 / US-50 · Scipio Exit 188',
+ 'nephi-salina-3':'I-15 · north of Scipio',
+ 'yuba-i15-exit':'I-15 · Yuba Lake Exit 202',
+ 'fillmore-nephi-2':'I-15 · north of Yuba Lake',
+ 'nephi':'Nephi · I-15 / SR-28',
+ 'interstate-access-nephi--nephi-goshen-1--1':'I-15 · Nephi Exit 225',
+ 'interstate-access-nephi--nephi-goshen-1--2':'I-15 · north of Nephi',
+},new Set(['spanish-fork-nephi-1']));
+splitInterstateEdges.set(edgeKey('nephi','payson'),edgeKey('nephi',centralI15Ids[8]));
+// Use the real Oasis entrance via Exit 202, with a separate shared turnoff
+// toward SR-28 instead of the erroneous blue path to the park.
+const yubaCountyJunction='junction-yuba-dam-old-botham';
+ucHubPoint(oldYubaStar,'Yuba Lake - SP',projectRoadPoint(centralInterstates.yuba.park as LonLat));
+slcMakeNode(yubaCountyJunction,'Yuba Dam Road / Old Botham Road',projectRoadPoint(centralInterstates.yuba.intersection as LonLat));
+slcAddSegment('yuba-i15-exit',yubaCountyJunction,'County road',projectPath(centralInterstates.yuba.exitToJunction as LonLat[]),6);
+slcAddSegment(yubaCountyJunction,oldYubaStar,'County road',projectPath(centralInterstates.yuba.junctionToPark as LonLat[]),7);
+// Old SR-28 Yuba junction was for the Painted Rocks area. Place the shared
+// junction on the actual Old Botham Road crossing, splitting the green road.
+const oldSr28North='sr28-nephi-yuba-1';
+const sr28Full=[...projectPath(sr28Gunnison.north as LonLat[]),...projectPath(sr28Gunnison.south as LonLat[]).slice(1)];
+const sr28At=ucNearestOnLine(sr28Full,projectRoadPoint(centralInterstates.yuba.sr28 as LonLat));
+const [sr28Before,sr28After]=splitAtPoint(sr28Full,sr28At);
+const sr28Mid=ucNearestOnLine(sr28Before,spaces[oldSr28North]),sr28SouthMid=ucNearestOnLine(sr28After,spaces[yubaSouthDot]);
+const [sr28A,sr28B]=splitAtPoint(sr28Before,sr28Mid),[sr28C,sr28D]=splitAtPoint(sr28After,sr28SouthMid);
+for(const segment of roadMapSegments.filter(s=>s.road==='State road'&&[oldSr28North,yubaTurnoff,yubaSouthDot].some(id=>s.a===id||s.b===id)))slcRemoveSegment(segment);
+slcMakeNode(yubaTurnoff,'SR-28 / Old Botham Road · Yuba access',sr28At);
+slcMakeNode(oldSr28North,'SR-28 · Nephi–Levan',sr28Mid);
+slcMakeNode(yubaSouthDot,'SR-28 · Yuba turnoff–Gunnison',sr28SouthMid);
+const sr28Total=sr28Gunnison.northMinutes+sr28Gunnison.southMinutes;
+for(const [a,b,path] of [['nephi',oldSr28North,sr28A],[oldSr28North,yubaTurnoff,sr28B],[yubaTurnoff,yubaSouthDot,sr28C],[yubaSouthDot,gunnison,sr28D]] as [string,string,MapPoint[]][])slcAddSegment(a,b,'State road',path,sr28Total*segmentLength(path)/segmentLength(sr28Full));
+slcAddSegment(yubaCountyJunction,yubaTurnoff,'County road',projectPath(centralInterstates.yuba.junctionToSr28 as LonLat[]),22);
+// Richfield home base and #539 are the same game intersection. Make the
+// I-70 corridor a single chain through the Fremont Indian destination and
+// US-89 junction, rather than three overlapping blue approaches.
+const centralI70Ids=['junction-i15-i70','fremont-indian','circleville-richfield-2','richfield-fremont-indian-1','richfield','salina'];
+const centralI70Old=new Set([...centralI70Ids,richExit,'cove-fort-salina-1','richfield-fremont-indian-2']);
+for(const segment of roadMapSegments.filter(s=>(s.road==='Freeway'&&centralI70Old.has(s.a)&&centralI70Old.has(s.b))||edgeKey(s.a,s.b)===edgeKey(richExit,'richfield')))slcRemoveSegment(segment);
+repairRetire([richExit],['richfield']);
+repairRetire(['cove-fort-salina-1'],['fremont-indian']);
+repairRetire(['richfield-fremont-indian-2'],['circleville-richfield-2']);
+installCentralMainline(centralI70Ids,centralInterstates.i70,70,{
+ 'fremont-indian':'Fremont Indian - SP',
+ 'circleville-richfield-2':'I-70 / US-89 · Sevier junction',
+ 'richfield-fremont-indian-1':'I-70 · south of Richfield',
+ 'richfield':'Richfield · I-70 / SR-120',
+},new Set(['junction-i15-i70']));
+knownBlackDotLocations.delete('richfield'); // Home-base marker is not a cone placement target.
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -2277,6 +2353,9 @@ if(coloradoShield)interstateRouteMarkers.push({route:'70',a:coloradoShield.a,b:c
 for(const segment of roadMapSegments.filter(s=>s.road==='Freeway'&&(s.a===bonnevilleExit||s.b===bonnevilleExit)))interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
 // The split I-84 segment only becomes freeway after leaving SR-102.
 for(const segment of roadMapSegments.filter(s=>s.road==='Freeway'&&(s.a===spikeI84Exit||s.b===spikeI84Exit)))interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
+// Mark central Utah using actual shared mainline edges, not a retired
+// duplicate approach to a destination.
+interstateRouteMarkers.push({route:'70',a:'richfield-fremont-indian-1',b:'richfield',offsetX:-10,offsetY:-7});
 // Mark the previously unlabelled eastern corridors and the Salt Lake belt route.
 for(const route of [80,84,215] as const){
  const center=route===80?projectRoadPoint([-111.69,40.735]):route===84?projectRoadPoint([-111.66,41.03]):projectRoadPoint([-112.01,40.83]);
@@ -2534,7 +2613,8 @@ export function chooseDestination(g:Game,play:boolean){
  g.pendingDestination=null;g.destinationChoiceReturnPhase=null;
  if(returnPhase==='end'){endTurn(g);return;}
  g.phase=returnPhase;
- if(returnPhase==='move'){if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length))endTurn(g);}
+ if(returnPhase==='move'){// A blocked next dot is a construction decision, not an automatic end turn.
+ if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length&&!nearbyCones(g).length))endTurn(g);}
 }
 export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:ReadonlySet<string>=knownBlackDotLocations){
  if(g.phase!=='event'||!g.pendingScenario)throw Error('There is no immediate scenario to resolve.');
@@ -2568,6 +2648,14 @@ export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:Re
 }
 export function nearbyCones(g:Game){const pos=g.players[g.turn].pos;return edges.filter(e=>(e.a===pos&&g.players.some(p=>p.cones.includes(e.b)||p.cones.includes(edgeKey(e.a,e.b))))||(e.b===pos&&g.players.some(p=>p.cones.includes(e.a)||p.cones.includes(edgeKey(e.a,e.b))))).map(e=>e.a===pos?e.b:e.a).filter((id,index,list)=>list.indexOf(id)===index);}
 export function dismissConstructionChoice(g:Game){if(g.phase!=='move'||!nearbyCones(g).length)throw Error('There is no nearby construction zone to dismiss.');g.constructionPromptDismissed=true;}
+export function reviewConstructionChoice(g:Game){if(g.phase!=='move'||!nearbyCones(g).length)throw Error('There is no nearby construction zone.');g.constructionPromptDismissed=false;}
+export function waitAtConstruction(g:Game){
+ if(g.phase!=='move'||!nearbyCones(g).length)throw Error('Stop next to a construction cone before waiting.');
+ const driver=g.players[g.turn];
+ log(g,`${driver.name} waited beside the construction cone. Roll again on the next turn.`);
+ endTurn(g);
+}
+
 export function passConstruction(g:Game,dotId:string,cardId?:string){
  const p=g.players[g.turn],edge=edges.find(item=>(item.a===p.pos&&item.b===dotId)||(item.b===p.pos&&item.a===dotId));
  if(g.phase!=='move'||!edge||!nearbyCones(g).includes(dotId))throw Error('Choose a construction zone beside your current dot.');
@@ -2629,7 +2717,8 @@ export function move(g:Game,to:string,consumeSavedPass=true,stopAtDestination=tr
  const destination=p.cards.find(id=>!p.visited.includes(id)&&destinationHubs(id).includes(to));
  if(destination&&stopAtDestination){askToPlayDestination(g,destination,'move');return;}
  if(to===p.homeBase&&p.visited.length===p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
- if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length))endTurn(g);
+ // A blocked next dot is a construction decision, not an automatic end turn.
+ if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length&&!nearbyCones(g).length))endTurn(g);
 }
 export const triviaAnswerMaxLength=500;
 export function submitTriviaAnswer(g:Game,response:string){

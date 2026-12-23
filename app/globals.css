@@ -114,3 +114,15 @@
 .roll-dialog-die{width:88px;height:88px;font-size:78px;margin:20px auto}
 .roll-dialog .primary{justify-content:center;font-size:16px;min-height:48px}
 .roll-dialog .outline{min-height:44px}
+
+.construction-dialog{width:490px}
+.construction-heading{display:flex;align-items:center;gap:12px;color:#a74f2f}
+.construction-heading h2{margin:0;color:var(--ink)}
+.construction-heading svg{flex-shrink:0}
+.construction-status{margin-top:14px}
+.construction-rules{background:#f4ead8;border:1px solid #e1cfb0;border-radius:8px;padding:13px 14px;margin:14px 0;color:#473c2b}
+.construction-rules p{font-size:12px;line-height:1.5;margin:8px 0 0}
+.construction-options button{min-height:38px;margin-top:7px}
+.construction-wait-hint{margin:0 0 5px;color:#687363;text-align:center}
+.construction-sidebar{background:#f4ead8;border-radius:6px;padding:11px;margin:12px 0;font-size:12px;line-height:1.5}
+.construction-sidebar p{margin:0 0 9px}

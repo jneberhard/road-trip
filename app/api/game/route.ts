@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { rooms } from "../../../db/schema";
-import { answer, beginConeMove, beginRoadChange, botTurn, cancelScenario, changeRoad, chooseDestination, confirmRoadChange, createGame, dismissCardReveal, discardHeldCard, dismissConstructionChoice, endTurn, hydrateGame, keepCardPrivate, moveTo, passConstruction, placeCone, playChangeRoadCard, playConstructionPass, relocateCone, resolveScenario, roll, showCardToPlayer, startGame, stayOnRoad, submitTriviaAnswer, type Game, type Road, type StopMix } from "../../../lib/game";
+import { answer, beginConeMove, beginRoadChange, botTurn, cancelScenario, changeRoad, chooseDestination, confirmRoadChange, createGame, dismissCardReveal, discardHeldCard, dismissConstructionChoice, reviewConstructionChoice, waitAtConstruction, endTurn, hydrateGame, keepCardPrivate, moveTo, passConstruction, placeCone, playChangeRoadCard, playConstructionPass, relocateCone, resolveScenario, roll, showCardToPlayer, startGame, stayOnRoad, submitTriviaAnswer, type Game, type Road, type StopMix } from "../../../lib/game";
 import { blackDotLocationIds } from "../../../lib/map-display";
 
 export const dynamic = "force-dynamic";
@@ -122,6 +122,10 @@ async function roomAction(body: Action, joinRetries = 7): Promise<Response> {
           passConstruction(game, body.edge, body.scenarioId);
         } else if (body.action === "dismiss-construction") {
           dismissConstructionChoice(game);
+        } else if (body.action === "review-construction") {
+          reviewConstructionChoice(game);
+        } else if (body.action === "wait-construction") {
+          waitAtConstruction(game);
         } else if (body.action === "choose-destination") {
           chooseDestination(game, !!body.play);
         } else if (body.action === "begin-road-change") {
