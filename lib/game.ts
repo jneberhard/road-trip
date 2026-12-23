@@ -1,3 +1,4 @@
+import templeSquareNorth from './temple-square-north.json';
 import moabShared from './moab-shared-corridor.json';
 import sr95Shared from './sr95-shared-corridor.json';
 import ogdenCorridor from './ogden-corridor.json';
@@ -1942,7 +1943,77 @@ repairRetire(retiredGreenRiver,[greenRiverSR24,auditSwellExit,'salina-green-rive
 const singleSR95='sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--2';
 mergeDuplicateJunction(singleSR95,'sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--1');
 mergeDuplicateJunction(singleSR95,'natural-bridges-rainbow-bridge-1');
-spaces[singleSR95].name='SR-95 / SR-275 · Natural Bridges and south road turnoffs';
+// Put the retained numbered marker at the true SR-275/north-access fork,
+// not the nearby southern SR-261 turnoff. Every road starts at its center.
+const retainedSouthExit=repairSegment(singleSR95,'natural-bridges-rainbow-bridge-2','County road');
+const retainedSouthPath=repairOriented(retainedSouthExit,singleSR95);
+for(const segment of roadMapSegments.filter(r=>r.a===singleSR95||r.b===singleSR95))slcRemoveSegment(segment);
+slcMakeNode(singleSR95,'SR-95 / SR-275 · Natural Bridges, Dark Canyon and Bears Ears turnoff',projectRoadPoint(sr95Shared.junction as LonLat));
+const forkToSouthPath=projectPath(sr95Shared.forkToSouth as LonLat[]);
+slcAddSegment(sr95Near,singleSR95,'State road',projectPath(sr95Shared.hallsToFork as LonLat[]),10);
+slcAddSegment(singleSR95,sr95MidA,'State road',[...forkToSouthPath,...sr95A.slice(1)],17);
+slcAddSegment(singleSR95,'natural-bridges','State road',projectPath(sr95Shared.naturalBridges as LonLat[]),8);
+slcAddSegment(singleSR95,sr95Bear1,'County road',bearPrefix,bearAccess.estimatedMinutes??18);
+slcAddSegment(singleSR95,'dark-canyon','County road',projectPath(sr95Shared.darkCanyon as LonLat[]),16);
+slcAddSegment(singleSR95,'natural-bridges-rainbow-bridge-2','State road',[...forkToSouthPath,...retainedSouthPath.slice(1)],(retainedSouthExit.estimatedMinutes??20)+3);
+
+// Move #319 to the western Valley of the Gods access on SR-261. The
+// old route from US-163 to the star retraced SR-261 without a playable
+// intersection. Share the actual mainline and branch to the destination.
+const valleyTurn='natural-bridges-rainbow-bridge-3',valleyNorth='natural-bridges-rainbow-bridge-2',valleySouth='natural-bridges-rainbow-bridge-4';
+const valleyRoad=goosenecksAccess.valley as LonLat[];
+// Verified western entrance: the road bends east from SR-261 here.
+const valleyEntrance=valleyRoad[12],valleyPoint=projectRoadPoint(valleyEntrance);
+const northSouth=repairJoined(valleyNorth,valleyTurn,valleySouth,'County road');
+const [valleyUp,valleyDown]=splitAtPoint(northSouth.points,valleyPoint);
+const southOfValley=repairSegment(valleySouth,'natural-bridges-rainbow-bridge-5','County road');
+const [southToUS163]=splitAtPoint(repairOriented(southOfValley,valleySouth),spaces[gooseTurn]);
+const parallelUS163=['natural-bridges-rainbow-bridge-5','natural-bridges-rainbow-bridge-6'];
+for(const segment of roadMapSegments.filter(r=>r.a===valleyTurn||r.b===valleyTurn||parallelUS163.includes(r.a)||parallelUS163.includes(r.b)||edgeKey(r.a,r.b)===edgeKey(gooseTurn,'valley-of-the-gods')))slcRemoveSegment(segment);
+slcMakeNode(valleyTurn,'SR-261 · Valley of the Gods west entrance',valleyPoint);
+const valleyMinutes=northSouth.minutes*segmentLength(valleyUp)/(segmentLength(valleyUp)+segmentLength(valleyDown));
+slcAddSegment(valleyNorth,valleyTurn,'State road',valleyUp,valleyMinutes);
+slcAddSegment(valleyTurn,valleySouth,'State road',valleyDown,northSouth.minutes-valleyMinutes);
+slcAddSegment(valleySouth,gooseTurn,'State road',southToUS163,4);
+slcAddSegment(valleyTurn,'valley-of-the-gods','County road',projectPath(valleyRoad.slice(12)),12);
+repairRetire(parallelUS163,['bluff-navajo-mountain-4','bluff-navajo-mountain-5',gooseTurn]);
+
+// #135 overlapped the Blanding–Bluff US-191 corridor used by SR-95
+// and Hovenweep. Use the actual junctions and one shared red mainline.
+const bluffOldDot='blanding-bluff-1',blandingSouthMid='blanding-hovenweep-1';
+const hovenweepTurn='us191-junction-blanding-hovenweep-1--blanding-hovenweep-2--1';
+const blandingSouth=repairJoined('blanding',bluffOldDot,'bluff','Highway');
+const [blandingTo95,blandingAfter95]=splitAtPoint(blandingSouth.points,spaces[blandingJunction]);
+const [blandingToMid,blandingAfterMid]=splitAtPoint(blandingAfter95,spaces[blandingSouthMid]);
+const [blandingToHovenweep,blandingToBluff]=splitAtPoint(blandingAfterMid,spaces[hovenweepTurn]);
+for(const [a,b] of [['blanding',blandingJunction],['blanding',blandingSouthMid],[blandingSouthMid,hovenweepTurn]])slcRemoveSegment(repairSegment(a,b,'Highway'));
+const blandingLengths=[blandingTo95,blandingToMid,blandingToHovenweep,blandingToBluff],blandingLength=blandingLengths.reduce((n,path)=>n+segmentLength(path),0);
+const blandingIds=['blanding',blandingJunction,blandingSouthMid,hovenweepTurn,'bluff'];
+for(let i=0;i<blandingLengths.length;i++)slcAddSegment(blandingIds[i],blandingIds[i+1],'Highway',blandingLengths[i],blandingSouth.minutes*segmentLength(blandingLengths[i])/blandingLength);
+repairRetire([bluffOldDot],[blandingJunction,blandingSouthMid,hovenweepTurn,'bluff']);
+
+// #137 is the US-191 / US-160 junction at Mexican Water. The original
+// routes from Bluff and Four Corners duplicated the red highway to Kayenta.
+const mexicanWater='bluff-kayenta-2',mexicanWaterPoint=projectRoadPoint([-109.574586,36.930458]);
+const mexicanMain=repairJoined('bluff-kayenta-1',mexicanWater,'bluff-kayenta-3','Highway');
+const [mexicanNorth,mexicanWest]=splitAtPoint(mexicanMain.points,mexicanWaterPoint);
+const mexicanEast=repairJoined('four-corners-kayenta-1','four-corners-kayenta-2','four-corners-kayenta-3','Highway');
+const [mexicanEastPath]=splitAtPoint(mexicanEast.points,mexicanWaterPoint);
+for(const [a,b] of [['four-corners-kayenta-3','four-corners-kayenta-4'],['four-corners-kayenta-4','kayenta']])slcRemoveSegment(repairSegment(a,b,'Highway'));
+slcMakeNode(mexicanWater,'US-191 / US-160 · Mexican Water junction',mexicanWaterPoint);
+const mexicanNorthMinutes=mexicanMain.minutes*segmentLength(mexicanNorth)/(segmentLength(mexicanNorth)+segmentLength(mexicanWest));
+slcAddSegment('bluff-kayenta-1',mexicanWater,'Highway',mexicanNorth,mexicanNorthMinutes);
+slcAddSegment(mexicanWater,'bluff-kayenta-3','Highway',mexicanWest,mexicanMain.minutes-mexicanNorthMinutes);
+slcAddSegment('four-corners-kayenta-1',mexicanWater,'Highway',mexicanEastPath,mexicanEast.minutes*segmentLength(mexicanEastPath)/segmentLength(mexicanEast.points));
+repairRetire(['four-corners-kayenta-2','four-corners-kayenta-3','four-corners-kayenta-4'],[mexicanWater,'bluff-kayenta-3','bluff-kayenta-4']);
+
+// #322 was on a redundant US-163 approach before Kayenta. Take the
+// existing highway through the actual US-160/US-163 junction instead.
+const kayentaExtra='natural-bridges-rainbow-bridge-9',kayentaWest='natural-bridges-rainbow-bridge-10';
+const kayentaDuplicateApproach=repairJoined(navajoTurn,kayentaExtra,kayentaWest);
+const [,kayentaWestPath]=splitAtPoint(kayentaDuplicateApproach.points,spaces.kayenta);
+slcAddSegment('kayenta',kayentaWest,'Highway',kayentaWestPath,kayentaDuplicateApproach.minutes*segmentLength(kayentaWestPath)/segmentLength(kayentaDuplicateApproach.points));
+repairRetire([kayentaExtra],[navajoTurn,'kayenta',kayentaWest]);
 // The official SR-211 turnoff is the same junction as the older #617
 // overlay. Keep its audited geographic anchor, display number 617.
 mergeDuplicateJunction('junction-us191-sr211','us191-junction-blanding-newspaper-rock-3--blanding-newspaper-rock-4--1');
@@ -1955,6 +2026,17 @@ mergeDuplicateJunction('bluff-navajo-mountain-6','natural-bridges-rainbow-bridge
 mergeDuplicateJunction('interstate-access-hurricane--hurricane-enterprise-1--1','st-george-hurricane-1');
 mergeDuplicateJunction('interstate-access-hurricane--hurricane-enterprise-1--1','hurricane-enterprise-1');
 
+// Temple Square previously had only its southbound downtown access. Add
+// a northern exit along real local streets, SR-268 and the 600 North
+// northbound I-15 entrance; split the existing freeway at the actual merge.
+const templeNorthStreet='junction-slc-400w-sr268',templeNorthFreeway='junction-i15-sr268';
+slcMakeNode(templeNorthStreet,'400 West / SR-268 · 600 North',projectRoadPoint(templeSquareNorth.state[0] as LonLat));
+slcMakeNode(templeNorthFreeway,'I-15 / SR-268 · 600 North',projectRoadPoint(templeSquareNorth.freeway[0] as LonLat));
+slcSplitFreeway('salt-lake-city',slcNorth,templeNorthFreeway,15);
+const templeLocalPath=projectPath(templeSquareNorth.local as LonLat[]);
+templeLocalPath[0]={x:spaces['temple-square'].x,y:spaces['temple-square'].y};
+slcAddSegment('temple-square',templeNorthStreet,'County road',templeLocalPath,4.5);
+slcAddSegment(templeNorthStreet,templeNorthFreeway,'State road',projectPath(templeSquareNorth.state as LonLat[]),2);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -2038,7 +2120,7 @@ export function destinationHubs(destination:number|typeof destinations[number]){
 export const homeBases=['st-george','richfield','blanding','provo','fillmore','salt-lake-city','ogden','logan'] as const;
 export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
 export type CardReveal={id:string;ownerSeat:number;recipientSeat:number;cardId:string};
-export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;questionDeadline:number|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
+export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;submittedTriviaAnswer:string|null;questionDeadline:number|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
 export function edgeKey(a:string,b:string){return [a,b].sort().join('|')}
 export function isConstruction(g:Game,e:Edge){const key=edgeKey(e.a,e.b),to=(e as Edge & {to?:string}).to;return e.barrel||g.players.some(p=>p.cones.includes(key)||(!!to&&p.cones.includes(to)))}
 export function die(){return 1+Math.floor(Math.random()*6)}
@@ -2057,7 +2139,7 @@ export function createGame(humans:number,bots:number,name='You',online=false,sto
  }
  const stock=[...pools.easy,...pools.hard,...pools.education];
  const scenarioDeck=scenarioCards.map(c=>c.id);for(let j=scenarioDeck.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[scenarioDeck[j],scenarioDeck[k]]=[scenarioDeck[k],scenarioDeck[j]];}
- return {players,turn:0,round:1,roll:0,left:0,phase:online?'lobby':'cones',pending:null,pendingDestination:null,destinationChoiceReturnPhase:null,pendingQuestion:null,questionDeadline:null,pendingScenario:null,pendingRoad:null,roadChangeDot:null,roadChangeType:null,coneToMove:null,coneMovedThisTurn:false,constructionChoiceMade:false,constructionPromptDismissed:false,roadChoicePending:false,cardDrawReturnPhase:null,nextRollBonus:0,halveNextRoll:false,cardReveals:[],scenarioDeck,scenarioDiscard:[],stock,stopMix:{...stopMix},log:[`Place two construction cones each, then collect ${total} stops and return to your assigned home base.`],winner:null,humans,online,rev:0};
+ return {players,turn:0,round:1,roll:0,left:0,phase:online?'lobby':'cones',pending:null,pendingDestination:null,destinationChoiceReturnPhase:null,pendingQuestion:null,submittedTriviaAnswer:null,questionDeadline:null,pendingScenario:null,pendingRoad:null,roadChangeDot:null,roadChangeType:null,coneToMove:null,coneMovedThisTurn:false,constructionChoiceMade:false,constructionPromptDismissed:false,roadChoicePending:false,cardDrawReturnPhase:null,nextRollBonus:0,halveNextRoll:false,cardReveals:[],scenarioDeck,scenarioDiscard:[],stock,stopMix:{...stopMix},log:[`Place two construction cones each, then collect ${total} stops and return to your assigned home base.`],winner:null,humans,online,rev:0};
 }
 export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(!Array.isArray(game.players)||game.players.length===0)throw new Error('This saved game is incomplete. Start a new game to continue.');
@@ -2100,7 +2182,8 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  game.log??=[];if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);
  if(recoveredBoisePosition||recoveredBoiseCone)game.log=['The Boise road was retired. Drivers on that road returned to the Idaho line, and affected construction cones were reassigned.',...game.log].slice(0,40);
  game.pendingQuestion??=game.pending===null?null:cards.find(c=>c.id===game.pending)?.questions[0]??null;
- game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
+ game.submittedTriviaAnswer??=null;if(game.phase!=='question')game.submittedTriviaAnswer=null;
+ game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];if(game.submittedTriviaAnswer)game.questionDeadline=null;else game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
  if(game.roadChangeDot===oldGoshen)game.roadChangeDot=goshenStar;
  if(game.roadChangeDot===oldEphraim)game.roadChangeDot=snowStar;
  if(game.roadChoicePending&&!neighbors(game.players[game.turn].pos).some(edge=>edge.to===game.roadChangeDot&&edge.road===game.roadChangeType)){
@@ -2115,6 +2198,47 @@ function log(g:Game,s:string){g.log=[s,...g.log].slice(0,40)}
 function moveCost(g:Game,e:Edge){const p=g.players[g.turn];return (p.doubleTurn||p.electricRoad===e.road)?0.5:1}
 function canPassCone(g:Game,e:Edge){return !isConstruction(g,e)||g.roll===5||(g.roll===6&&g.constructionChoiceMade)||g.players[g.turn].passCount>0}
 export function allowed(g:Game){const p=g.players[g.turn];return g.phase==='move'&&g.left>0?neighbors(p.pos).filter(e=>(!p.road||p.road===e.road)&&g.left>=moveCost(g,e)&&canPassCone(g,e)&&!(p.slowRoad===e.road&&!isConstruction(g,e)&&g.players.some((other,i)=>i!==g.turn&&other.pos!==p.pos&&distanceOnRoad(p.pos,other.pos,e.road)<distanceOnRoad(p.pos,e.to,e.road)))):[];}
+export type ReachableRoadMove=Edge&{to:string;path:string[];cost:number};
+/** Find every destination within the remaining dice allowance while staying
+ * on one road color. The first road choice is free, but a path never mixes
+ * colors. Simulate the same step costs and cone rules without mutating play. */
+export function reachableRoadMoves(g:Game):ReachableRoadMove[]{
+ if(g.phase!=='move'||g.left<=0)return [];
+ const original=g.players[g.turn],results=new Map<string,ReachableRoadMove>();
+ type RouteState={player:Player;left:number;constructionChoiceMade:boolean;path:string[]};
+ const queue:RouteState[]=[{player:{...original},left:g.left,constructionChoiceMade:g.constructionChoiceMade,path:[]}];
+ const best=new Map<string,number>();
+ for(let i=0;i<queue.length;i++){
+  const state=queue[i],players=g.players.slice();players[g.turn]=state.player;
+  const simulation={...g,players,left:state.left,constructionChoiceMade:state.constructionChoiceMade};
+  for(const edge of allowed(simulation)){
+   const step=moveCost(simulation,edge),left=state.left-step,path=[...state.path,edge.to];
+   const spentPass=isConstruction(simulation,edge)&&g.roll!==5&&state.player.passCount>0;
+   const player={...state.player,pos:edge.to,road:edge.road,passCount:state.player.passCount-Number(spentPass)};
+   const cost=g.left-left;
+   if(edge.to!==original.pos){
+    const previous=results.get(edge.to);
+    if(!previous||cost<previous.cost||(cost===previous.cost&&path.length<previous.path.length))results.set(edge.to,{...edge,path,cost});
+   }
+   // Preserve a construction pass if a different route to the same location
+   // leaves it available, and don't re-explore more expensive loops.
+   const key=player.pos+'|'+player.road+'|'+player.passCount;
+   if(left>0&&left>(best.get(key)??-1)){best.set(key,left);queue.push({player,left,constructionChoiceMade:false,path});}
+  }
+ }
+ return [...results.values()].sort((a,b)=>a.cost-b.cost||a.to.localeCompare(b.to));
+}
+/** Click any reachable road space. Move through the actual graph, spending
+ * each step and starting trivia only at the selected destination or ending at home. */
+export function moveTo(g:Game,to:string){
+ const route=reachableRoadMoves(g).find(candidate=>candidate.to===to);
+ if(!route)throw Error('Choose a yellow dot within your remaining roll on the same road.');
+ const turn=g.turn,round=g.round;
+ for(let i=0;i<route.path.length;i++){
+  if(g.phase!=='move'||g.turn!==turn||g.round!==round)break;
+  move(g,route.path[i],true,i===route.path.length-1);
+ }
+}
 export function roadChangeOptions(g:Game){const p=g.players[g.turn];return g.phase==='move'&&p.road&&g.left>0?neighbors(p.pos).filter(e=>e.road!==p.road&&g.left>=moveCost(g,e)&&canPassCone(g,e)):[];}
 export function switchableRoads(g:Game){const p=g.players[g.turn];return g.phase==='move'&&g.left>0&&p.road?Array.from(new Set(neighbors(p.pos).map(e=>e.road).filter(r=>r!==p.road))):[];}
 function shuffle<T>(items:T[]){for(let j=items.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[items[j],items[k]]=[items[k],items[j]];}return items}
@@ -2191,7 +2315,7 @@ export function cancelScenario(g:Game,cardId:string){
  if(!card||card.effect!=='cancel-event'||!p.hand.includes(cardId))throw Error('Choose a held birthday or Christmas card.');
  p.hand.splice(p.hand.indexOf(cardId),1);discardScenario(g,cardId);discardScenario(g,g.pendingScenario);log(g,`${p.name} cancelled the event with ${card.title}.`);g.pendingScenario=null;g.pendingRoad=null;g.phase=resumeAfterCard(g);
 }
-function startQuestion(g:Game,id:number){const card=cards.find(c=>c.id===id)!;g.pending=id;g.pendingDestination=null;g.destinationChoiceReturnPhase=null;g.pendingQuestion=card.questions[Math.floor(Math.random()*card.questions.length)]||'Share one thing you know about this place.';g.questionDeadline=Date.now()+60000;g.phase='question';g.left=0;log(g,`${g.players[g.turn].name} chose to play ${card.name}. Trivia starts now: 60 seconds.`)}
+function startQuestion(g:Game,id:number){const card=cards.find(c=>c.id===id)!;g.pending=id;g.pendingDestination=null;g.destinationChoiceReturnPhase=null;g.submittedTriviaAnswer=null;g.pendingQuestion=card.questions[Math.floor(Math.random()*card.questions.length)]||'Share one thing you know about this place.';g.questionDeadline=Date.now()+60000;g.phase='question';g.left=0;log(g,`${g.players[g.turn].name} chose to play ${card.name}. Trivia starts now: 60 seconds.`)}
 function askToPlayDestination(g:Game,id:number,returnPhase:'move'|'roll'|'end'){g.pendingDestination=id;g.destinationChoiceReturnPhase=returnPhase;g.phase='destination-choice';}
 function distanceOnRoad(from:string,to:string,road:Road){if(from===to)return 0;const queue:[string,number][]=[[from,0]],seen=new Set([from]);for(let i=0;i<queue.length;i++){const [id,n]=queue[i];for(const e of neighbors(id).filter(edge=>edge.road===road)){if(e.to===to)return n+1;if(!seen.has(e.to)){seen.add(e.to);queue.push([e.to,n+1]);}}}return Infinity}
 function maybeQuestionAtCurrentSpace(g:Game,returnPhase:'move'|'roll'|'end'='move'){const p=g.players[g.turn],id=p.cards.find(cardId=>!p.visited.includes(cardId)&&destinationHubs(cardId).includes(p.pos));if(id!==undefined){askToPlayDestination(g,id,returnPhase);return true}return false}
@@ -2292,13 +2416,23 @@ export function roll(g:Game,value=die()){
  g.roll=value;const allowance=value+g.nextRollBonus;g.nextRollBonus=0;g.left=g.halveNextRoll?Math.ceil(allowance/2):allowance;g.halveNextRoll=false;g.coneMovedThisTurn=false;g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;g.phase='move';log(g,`${g.players[g.turn].name} rolled ${value}.`);
  if(!allowed(g).length&&!roadChangeOptions(g).length&&!nearbyCones(g).length){log(g,'No open road: wait for another roll or take a different route next turn.');endTurn(g);}
 }
-export function move(g:Game,to:string,consumeSavedPass=true){
+export function move(g:Game,to:string,consumeSavedPass=true,stopAtDestination=true){
  const e=allowed(g).find(e=>e.to===to);if(!e)throw Error('That space is not available on this roll.');
  const p=g.players[g.turn],cost=moveCost(g,e);if(consumeSavedPass&&isConstruction(g,e)&&g.roll!==5&&p.passCount>0)p.passCount--;p.pos=to;p.road=e.road;g.left=Math.max(0,g.left-cost);g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;
  const destination=p.cards.find(id=>!p.visited.includes(id)&&destinationHubs(id).includes(to));
- if(destination){askToPlayDestination(g,destination,'move');return;}
+ if(destination&&stopAtDestination){askToPlayDestination(g,destination,'move');return;}
  if(to===p.homeBase&&p.visited.length===p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
  if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length))endTurn(g);
+}
+export const triviaAnswerMaxLength=500;
+export function submitTriviaAnswer(g:Game,response:string){
+ if(g.phase!=='question'||g.pending===null)throw Error('No destination question is waiting.');
+ if(g.submittedTriviaAnswer!==null)throw Error('Your answer has already been submitted.');
+ if(g.questionDeadline===null||Date.now()>=g.questionDeadline)throw Error('The trivia timer has expired.');
+ if(typeof response!=='string'||!response.trim()||response.length>triviaAnswerMaxLength)throw Error('Enter an answer of 1–500 characters.');
+ // Record the answer before stopping the clock so it is visible to the group
+ // and preserved when the room is rejoined. The supplied cards have no key.
+ g.submittedTriviaAnswer=response.trim();g.questionDeadline=null;
 }
 export function answer(g:Game,correct:boolean){
  if(g.phase!=='question'||g.pending===null)throw Error('No destination question is waiting.');
@@ -2313,7 +2447,7 @@ export function answer(g:Game,correct:boolean){
   }else log(g,`${p.name} missed the question. No matching destination cards are left, so this stop stays on the itinerary for another try.`);
  }
 
- g.pending=null;g.pendingQuestion=null;g.questionDeadline=null;
+ g.pending=null;g.pendingQuestion=null;g.submittedTriviaAnswer=null;g.questionDeadline=null;
  if(p.pos===p.homeBase&&p.visited.length===p.cards.length&&p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
  endTurn(g);
 }

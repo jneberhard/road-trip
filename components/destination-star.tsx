@@ -1,5 +1,6 @@
 // The star is presentation only: its containing map group retains the original
 // location ID and hit target, so every destination remains a single road space.
+import {availableMoveColor,availableMoveOutline} from '../lib/map-display';
 import {destinationStarColor,destinationStarRadius,destinationStarColorForType} from '../lib/destination-marker';
 export {destinationStarColor,destinationStarColorForType};
 
@@ -9,10 +10,11 @@ const starPoints = Array.from({length: 10}, (_, index) => {
   return `${(Math.cos(angle) * radius).toFixed(3)},${(Math.sin(angle) * radius).toFixed(3)}`;
 }).join(' ');
 
-export function DestinationStar({x, y, highlight, home = false, type, destinationId}: {
+export function DestinationStar({x, y, highlight, home = false, type, destinationId, moveAvailable=false}: {
   x: number;
   y: number;
   highlight?: string;
+  moveAvailable?: boolean;
   home?: boolean;
   type?: string;
   destinationId?: number;
@@ -21,6 +23,7 @@ export function DestinationStar({x, y, highlight, home = false, type, destinatio
     {highlight && <circle r={destinationStarRadius+1.2} fill="#fffef5" stroke={highlight} strokeWidth="1.5"/>}
     <polygon data-destination-star="true" points={starPoints} fill={destinationStarColorForType(type,destinationId)}
       stroke={type === 'education' ? '#76550a' : home ? '#713e27' : '#fffef5'} strokeWidth={home ? .9 : .6} strokeLinejoin="round"/>
+    {moveAvailable&&<circle data-move-dot="true" data-star-move-dot="true" cx={0} cy={0} r={3.6} fill={availableMoveColor} stroke={availableMoveOutline} strokeWidth={.55}/>}
   </g>;
 }
 

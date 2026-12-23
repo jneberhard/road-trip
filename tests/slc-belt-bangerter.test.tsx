@@ -29,11 +29,11 @@ assert.deepEqual({x:spaces[bangerterStart].x,y:spaces[bangerterStart].y},project
 const html=renderToStaticMarkup(<SaltLakeRegionalMap game={null} mine={false} busy={false} moves={[]} alternateMoves={[]} zoom={1} clickMapDot={()=>{}} onDestination={()=>{}} onCone={()=>{}}/>);
 for(const name of ['I-215','I-15','SR-154'])assert.ok(html.includes('data-regional-interstate-shield="'+name+'"'),name);
 for(const name of ['I-215','I-15']){
- const re=new RegExp('data-regional-interstate-shield="'+name+'"[^>]*>.*?<rect[^>]*fill="#1769aa"','g');
+ const re=new RegExp('data-regional-interstate-shield="'+name+'"[^>]*>.*?<rect[^>]*fill="#287fbe"','g');
  assert.ok([...html.matchAll(re)].length>=2,name+' blue shields');
 }
 for(const {a,b} of belt.segments){
- const part=html.match(new RegExp('data-road-from="'+a+'" data-road-to="'+b+'"[^>]*>.*?</g>'))?.[0];assert.ok(part?.includes('stroke="#1769aa"'),a+' '+b);
+ const part=html.match(new RegExp('data-road-from="'+a+'" data-road-to="'+b+'"[^>]*>.*?</g>'))?.[0];assert.ok(part?.includes('stroke="#287fbe"'),a+' '+b);
 }
 assert.ok(!spaces['i84-idaho-border']);
 assert.deepEqual({x:spaces['i84-sr30-junction'].x,y:spaces['i84-sr30-junction'].y},projectRoadPoint(sr30.junction as [number,number]));

@@ -6,9 +6,20 @@ import blackDotNumberIds from './black-dot-number-ids.json';
 import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds, type RoadMapSegment } from './game';
 
 export const hiddenTerrainLabels = new Set(['Tushar Mountains', 'Pavant Range', 'Wasatch Plateau', 'Wasatch Range']);
-export const roadDotRadius = 1.3;
+export const roadDotRadius = 1.45;
 export const roadDotColor = '#17221c';
-export const roadColors = { Freeway: '#1769aa', Highway: '#d44444', 'State road': '#27834d', 'County road': '#565b53' } as const;
+export const availableMoveColor = '#ffda27';
+export const availableMoveOutline = '#806006';
+export const roadColors = { Freeway: '#287fbe', Highway: '#d44444', 'State road': '#27834d', 'County road': '#565b53' } as const;
+// Use one styling rule for both the player and admin statewide maps.
+const statewideRoadWidths = {Freeway:2.3,Highway:1.8,'State road':1.5,'County road':.9} as const;
+const regionalRoadWidths = {Freeway:1.3,Highway:1.05,'State road':.85,'County road':.65} as const;
+export function roadStrokeWidth(segment:Pick<RoadMapSegment,'road'>&{visuallyExaggerated?:boolean},regional=false){
+  // The regional map is a different scale. Every interstate within either
+  // view uses its own single width, regardless of route or special spurs.
+  if(regional)return regionalRoadWidths[segment.road];
+  return segment.road!=='Freeway'&&segment.visuallyExaggerated?1.9:statewideRoadWidths[segment.road];
+}
 export const destinationColor = (type: string) => type === 'easy' ? '#2478cc' : type === 'hard' ? '#d54b3f' : '#318b57';
 export const cityLabels = new Set(['salt-lake-city','ogden','logan','brigham-city','tremonton','i84-idaho-border','i84-sr30-junction','malad-city','pocatello','preston','garden-city','park-valley','oasis','provo','orem','spanish-fork','nephi','fillmore','delta','salina','richfield','price','green-river','moab','blanding','bluff','monticello','vernal','roosevelt','duchesne','heber-city','park-city','tooele','cedar-city','parowan','panguitch','circleville','bryce-canyon','kanab','st-george','mesquite','las-vegas','grand-junction','evanston','rock-springs','cortez','page','grand-canyon','grand-canyon-south-rim','jacob-lake','ely','coalville','milford','hanksville','torrey','escalante','cisco','vernon','simpson-springs','thistle']);
 // Smaller towns appear only at closer zoom, using existing real map hubs.

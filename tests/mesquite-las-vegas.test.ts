@@ -4,7 +4,7 @@ import {blackDotLocationIds,placedMapLabels,roadColors} from '../lib/map-display
 const route=['mesquite','mesquite-las-vegas-1','mesquite-las-vegas-2','mesquite-las-vegas-3','mesquite-las-vegas-4','las-vegas'];
 const segments=roadMapSegments.filter(s=>route.includes(s.a)&&route.includes(s.b));
 assert.equal(segments.length,5);
-assert.equal(roadColors.Freeway,'#1769aa');
+assert.equal(roadColors.Freeway,'#287fbe');
 for(let i=1;i<route.length;i++){
   const [a,b]=[route[i-1],route[i]];
   const segment=segments.find(s=>s.a===a&&s.b===b);

@@ -10,6 +10,13 @@ for(const [key,spans] of Object.entries(audit.spans)){
  // Shared US-163 approaches near Bluff now use one red corridor instead
  // of the retired copies. Their US-191 overlap is represented by a single edge.
  if(!spaces[a]||!spaces[b]){assert.ok((a==='bluff'&&/^bluff-(valley-of-the-gods|goosenecks|navajo-mountain)-1$/.test(b))||[a,b].includes('monticello-bears-ears-2')||[a,b].includes('blanding-dark-canyon-1')||[a,b].some(id=>['moab-arches-1','moab-canyonlands-1','moab-dead-horse-point-1'].includes(id)),key);assert.ok(neighbors('bluff').some(e=>e.to==='us191-junction-bluff--bluff-monument-valley-1--2'&&e.road==='Highway'));continue;}
+ // The new Blanding shared mainline splits the old approach at SR-95.
+ if(key==='blanding>blanding-hovenweep-1'){
+  const junction='us191-junction-natural-bridges-blanding-2--blanding--1';
+  assert.ok(neighbors(a).some(e=>e.to===junction&&e.road==='Highway'));
+  assert.ok(neighbors(junction).some(e=>e.to===b&&e.road==='Highway'));
+  continue;
+ }
  const direct=roadMapSegments.find(s=>s.a===a&&s.b===b);
  if(spans.length===1&&spans[0][0]===0&&spans[0][1]===1){
   assert.ok(direct&&direct.road==='Highway',key);

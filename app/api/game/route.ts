@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { rooms } from "../../../db/schema";
-import { answer, beginConeMove, beginRoadChange, botTurn, cancelScenario, changeRoad, chooseDestination, confirmRoadChange, createGame, dismissCardReveal, discardHeldCard, dismissConstructionChoice, endTurn, hydrateGame, keepCardPrivate, move, passConstruction, placeCone, playChangeRoadCard, playConstructionPass, relocateCone, resolveScenario, roll, showCardToPlayer, startGame, stayOnRoad, type Game, type Road, type StopMix } from "../../../lib/game";
+import { answer, beginConeMove, beginRoadChange, botTurn, cancelScenario, changeRoad, chooseDestination, confirmRoadChange, createGame, dismissCardReveal, discardHeldCard, dismissConstructionChoice, endTurn, hydrateGame, keepCardPrivate, moveTo, passConstruction, placeCone, playChangeRoadCard, playConstructionPass, relocateCone, resolveScenario, roll, showCardToPlayer, startGame, stayOnRoad, submitTriviaAnswer, type Game, type Road, type StopMix } from "../../../lib/game";
 import { blackDotLocationIds } from "../../../lib/map-display";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,7 @@ type Action = {
   scenarioId?: string;
   choice?: string;
   correct?: boolean;
+  triviaAnswer?: string;
   confirm?: boolean;
   play?: boolean;
   recipientSeat?: number;
@@ -159,11 +160,17 @@ async function roomAction(body: Action, joinRetries = 7): Promise<Response> {
         } else if (body.action === "roll") roll(game);
         else if (body.action === "move") {
           if (!body.to) throw new Error("Choose a road space.");
-          move(game, body.to);
+          moveTo(game, body.to);
         } else if (body.action === "end") {
           if (game.phase !== "move") throw new Error("Roll before ending your turn.");
           endTurn(game);
-        } else if (body.action === "answer") answer(game, !!body.correct);
+        } else if (body.action === "submit-trivia-answer") {
+          submitTriviaAnswer(game, body.triviaAnswer ?? "");
+        } else if (body.action === "answer") {
+          if (!game.submittedTriviaAnswer) throw new Error("Submit an answer before marking it correct or incorrect.");
+          if (typeof body.correct !== "boolean") throw new Error("Choose correct or incorrect.");
+          answer(game, body.correct);
+        }
         else throw new Error("Unknown action.");
       }
     }

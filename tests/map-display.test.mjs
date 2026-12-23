@@ -49,7 +49,7 @@ const firstFreeway = map.paintedRoadSegments.findIndex(segment => segment.road =
 assert.ok(firstFreeway > 0);
 assert.equal(map.paintedRoadSegments.length, map.roadMapSegments.length);
 assert.ok(map.paintedRoadSegments.slice(firstFreeway).every(segment => segment.road === 'Freeway'));
-assert.equal(map.roadColors.Freeway, '#1769aa');
+assert.equal(map.roadColors.Freeway, '#287fbe');
 
 const markers=[...map.destinationMarkerPositions.values()];
 for(let i=0;i<markers.length;i++) for(let j=i+1;j<markers.length;j++){
