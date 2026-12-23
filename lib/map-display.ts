@@ -6,9 +6,10 @@ import blackDotNumberIds from './black-dot-number-ids.json';
 import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mountainShapes, projectRoadPoint, riverLabels, roadMapSegments, spaces, stateLabels, boardJunctionIds, type RoadMapSegment } from './game';
 
 export const hiddenTerrainLabels = new Set(['Tushar Mountains', 'Pavant Range', 'Wasatch Plateau', 'Wasatch Range']);
-// Keep vehicle markers compact so they don't dominate nearby road spaces.
-export function playerCarScale(active:boolean,regional=false){
-  return regional ? .65 : active ? .44 : .32;
+// Compensate for map zoom so vehicles and their active-player rings retain
+// the compact on-screen size they have at the fit-to-board view.
+export function playerCarScale(active:boolean,regional=false,zoom=1){
+  return (regional ? .65 : active ? .44 : .32) / Math.max(1,zoom);
 }
 export const roadDotRadius = 1.45;
 export const roadDotColor = '#17221c';
