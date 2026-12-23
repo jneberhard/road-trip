@@ -91,7 +91,7 @@ for (let pass = 0; pass < 150; pass++) {
 // True geographic anchors and movement never change. Pick the closest free
 // half-unit position, with a 10.5-unit circle clearance to every road space
 // and the existing 17.2-unit separation between destination stars.
-const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','golden-spike','spiral-jetty','blanding'];
+const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','golden-spike','spiral-jetty','blanding','uvu','byu'];
 const southeasternRoadDots=Object.values(spaces).filter(s=>!destinationHubIds.has(s.id));
 for(const id of southeasternClearanceIds){
   const marker=displayMarkerSeeds.find(m=>m.hub===id)!;
@@ -104,6 +104,8 @@ for(const id of southeasternClearanceIds){
     if(best&&distance>=best.distance)continue;
     if(id==='hill-aerospace-museum'&&dx>0)continue;
     if(id==='weber-state'&&dx<0)continue;
+    if(id==='uvu'&&dx>0)continue;
+    if(id==='byu'&&dx<0)continue;
     if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<10.5))continue;
     if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<8*2+1.25))continue;
     best={x,y,distance};
@@ -216,6 +218,15 @@ export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id 
 export const roadDotMinimumDisplayGap=3.8;
 const dotDisplayIds=[...new Set([...blackDotLocationIds,...homeBases.filter(id=>!destinationHubIds.has(id))])];
 const dotDisplayList=dotDisplayIds.map(id=>({id,x:spaces[id].x,y:spaces[id].y}));
+// The Sundance intersection lies close to the Mount Timpanogos star at board
+// scale. Separate the visible junction slightly rather than relocating the
+// mountain to the wrong side of its canyon. All painted roads use this dot.
+const sundanceDot=dotDisplayList.find(dot=>dot.id==='spanish-fork-mount-timpanogos-2');
+const mountStar=destinationMarkerPositions.get('mount-timpanogos');
+if(sundanceDot&&mountStar){
+  const dx=sundanceDot.x-mountStar.x,dy=sundanceDot.y-mountStar.y,d=Math.hypot(dx,dy);
+  if(d>0&&d<10.5){sundanceDot.x=mountStar.x+dx*10.5/d;sundanceDot.y=mountStar.y+dy*10.5/d;}
+}
 for(let pass=0;pass<100;pass++){
  let changed=false;
  for(let i=0;i<dotDisplayList.length;i++)for(let j=i+1;j<dotDisplayList.length;j++){
@@ -253,8 +264,8 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x:roadDotPosition(id)?.x??x, y:roadDotPosition(id)?.y??y, anchorX:roadDotPosition(id)?.x??x, anchorY:roadDotPosition(id)?.y??y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 // Retain useful town names even though their adjacent destination star
 // is now the single playable marker.
-for(const [id,location,text] of [['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){
- const point=spaces[location];
+for(const [id,location,text] of [['orem','uvu','Orem'],['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){
+ const point=id==='orem'?destinationMarkerPositions.get(location)??spaces[location]:spaces[location];
  seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:detailedTownIds.has(id)?3:2,detail:detailedTownIds.has(id)});
 }
 for (const destination of destinations) for (const hub of destinationHubs(destination)) {
@@ -311,7 +322,7 @@ function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
 }
 // Reserve nearby labels for requested crowded Wasatch Front towns before
 // packing destination names, rather than pushing their names far away.
-const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper','cortez']);
+const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper','cortez','orem','provo']);
 // Cortez's geographic point is correct. Its label was previously pushed
 // below the Colorado–New Mexico border by the collision solver. Reserve
 // the label before destination text and do not accept a saved placement

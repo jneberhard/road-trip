@@ -8,7 +8,7 @@ assert.ok(destinationHubIds.has(railroad));
 assert.ok(spaces[soldier].x<spaces[railroad].x);
 assert.ok(destinationMarkerPositions.get(soldier)!.x<destinationMarkerPositions.get(railroad)!.x);
 assert.ok(placedMapLabels.some(l=>l.id==='heber-city'&&l.location===railroad));
-assert.deepEqual(neighbors(railroad).map(e=>[e.to,e.road]).sort(),[['heber-city-duchesne-1','Highway'],['heber-city-mirror-lake-1','County road'],['park-city','Highway'],[soldier,'County road']]);
+assert.deepEqual(neighbors(railroad).map(e=>[e.to,e.road]).sort(),[['heber-city-duchesne-1','Highway'],['heber-city-mirror-lake-1','County road'],['park-city','Highway'],[soldier,'County road'],['spanish-fork-mount-timpanogos-2','Highway']]);
 const road=roadMapSegments.find(s=>s.a===railroad&&s.b===soldier)!;
 assert.ok(road.estimatedMinutes!>0&&road.estimatedMinutes!<20);
 for(const id of ['heber-city','junction-us40-us189','heber-city-heber-valley-railroad-1']){

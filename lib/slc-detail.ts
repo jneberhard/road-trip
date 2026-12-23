@@ -5,10 +5,14 @@ import {destinationMarkerPositions,placedMapLabels,roadDotPosition,type MapLabel
 // https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?where=STATE%3D%2749%27%20AND%20COUNTY%3D%27035%27&returnExtentOnly=true&outSR=4326&f=json
 const northwest=projectRoadPoint([-112.260216,40.921848]);
 const southeast=projectRoadPoint([-111.553188,40.414169]);
-export const saltLakeDetailArea={x:northwest.x,y:northwest.y,width:southeast.x-northwest.x,height:southeast.y-northwest.y};
+const countyExtent={x:northwest.x,y:northwest.y,width:southeast.x-northwest.x,height:southeast.y-northwest.y};
+// Slightly inset the statewide portal toward the northwest, exposing the
+// southeastern Utah County/Heber routes. The separate regional view still
+// covers the full original county extent and neighboring access roads.
+export const saltLakeDetailArea={...countyExtent,width:countyExtent.width-8,height:countyExtent.height-6};
 export const saltLakeDetailCenter={x:saltLakeDetailArea.x+saltLakeDetailArea.width/2,y:saltLakeDetailArea.y+saltLakeDetailArea.height/2};
 const pad=10;
-export const saltLakePreviewBounds={x:saltLakeDetailArea.x-pad,y:saltLakeDetailArea.y-pad,width:saltLakeDetailArea.width+pad*2,height:saltLakeDetailArea.height+pad*2};
+export const saltLakePreviewBounds={x:countyExtent.x-pad,y:countyExtent.y-pad,width:countyExtent.width+pad*2,height:countyExtent.height+pad*2};
 export const saltLakeDetailViewBox=`${saltLakePreviewBounds.x} ${saltLakePreviewBounds.y} ${saltLakePreviewBounds.width} ${saltLakePreviewBounds.height}`;
 export function insideSaltLakeDetailArea(point:{x:number;y:number}):boolean {
   const {x,y,width,height}=saltLakeDetailArea;

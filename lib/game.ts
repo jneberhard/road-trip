@@ -1,3 +1,4 @@
+import utahCountyCorridor from './utah-county-corridor.json';
 import templeSquareNorth from './temple-square-north.json';
 import moabShared from './moab-shared-corridor.json';
 import sr95Shared from './sr95-shared-corridor.json';
@@ -33,6 +34,7 @@ import sanJuanRiver from './san-juan-river.json';
 import coloradoRiver from './colorado-river.json';
 import greenRiver from './green-river.json';
 import flamingGorgeShoreline from './flaming-gorge-shoreline.json';
+import flamingGorgeI80 from './flaming-gorge-i80.json';
 import priceRiver from './price-river.json';
 import sevierRiver from './sevier-river.json';
 import sevierLake from './sevier-lake.json';
@@ -2057,6 +2059,80 @@ const templeLocalPath=projectPath(templeSquareNorth.local as LonLat[]);
 templeLocalPath[0]={x:spaces['temple-square'].x,y:spaces['temple-square'].y};
 slcAddSegment('temple-square',templeNorthStreet,'County road',templeLocalPath,4.5);
 slcAddSegment(templeNorthStreet,templeNorthFreeway,'State road',projectPath(templeSquareNorth.state as LonLat[]),2);
+// Utah County: one I-15 mainline rather than overlapping freeway copies.
+// Universities are ordinary destination spaces; the UVU star is the
+// University Parkway interchange, and the red gameplay corridor continues
+// one move east along University Parkway to BYU and then real US-189.
+const ucNorth='interstate-access-spanish-fork-camp-floyd-2--spanish-fork-camp-floyd-3--1';
+const ucOldUVU='salt-lake-city-spanish-fork-3',ucCaveExit='spanish-fork-timpanogos-cave-2',ucSouthDot='spanish-fork-timpanogos-cave-1';
+const ucProvoExit='interstate-access-spanish-fork--spanish-fork-mount-timpanogos-1--1',ucSpanishExit='junction-i15-us6';
+const ucOldProvo='spanish-fork-mount-timpanogos-1',ucSundance='spanish-fork-mount-timpanogos-2';
+const ucMainNorth=repairSegment(ucNorth,ucOldUVU,'Freeway'),ucMainSouth=repairSegment(ucOldUVU,'spanish-fork','Freeway');
+const ucMainPath=[...repairOriented(ucMainNorth,ucNorth),...repairOriented(ucMainSouth,ucOldUVU).slice(1)];
+const ucMainMinutes=(ucMainNorth.estimatedMinutes??10)+(ucMainSouth.estimatedMinutes??16);
+const ucProvoAccess=repairSegment(ucProvoExit,ucOldProvo,'County road');
+const ucOldByu=repairSegment('provo','byu','County road');
+const ucSpineIds=new Set([ucNorth,ucOldUVU,ucCaveExit,ucSouthDot,ucProvoExit,ucSpanishExit,'spanish-fork','orem','provo']);
+for(const segment of roadMapSegments.filter(s=>(
+ (s.road==='Freeway'&&ucSpineIds.has(s.a)&&ucSpineIds.has(s.b))||
+ ['orem',ucOldProvo,ucSundance].includes(s.a)||['orem',ucOldProvo,ucSundance].includes(s.b)||
+ edgeKey(s.a,s.b)===edgeKey('provo','byu')
+)))slcRemoveSegment(segment);
+function ucNearestOnLine(path:MapPoint[],target:MapPoint){
+ let best=path[0],distance=Infinity;
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((target.x-a.x)*dx+(target.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+  const point={x:a.x+dx*t,y:a.y+dy*t},d=Math.hypot(target.x-point.x,target.y-point.y);
+  if(d<distance){best=point;distance=d;}
+ }
+ return best;
+}
+function ucHubPoint(id:string,name:string,point:MapPoint){
+ slcMakeNode(id,name,point);
+ const index=hubs.findIndex(([hub])=>hub===id);
+ if(index>=0){const [hub,label]=hubs[index];hubs[index]=[hub,label,point.x,point.y];}
+}
+const ucJunctions:[string,string,MapPoint][]=[
+ [ucCaveExit,'I-15 · Orem / Timpanogos Cave exit',spaces[ucCaveExit]],
+ ['uvu','Utah Valley University · I-15 / University Parkway',projectRoadPoint(utahCountyCorridor.uvuExit as LonLat)],
+ [ucSouthDot,'I-15 · Provo interchange',spaces[ucSouthDot]],
+ [ucProvoExit,'I-15 / US-189 · Provo exit',spaces[ucProvoExit]],
+ [ucSpanishExit,spaces[ucSpanishExit].name,spaces[ucSpanishExit]]
+];
+let ucRemainder=ucMainPath,ucPrevious=ucNorth;
+const ucWholeLength=segmentLength(ucMainPath);
+for(const [id,name,target] of ucJunctions){
+ const point=ucNearestOnLine(ucRemainder,target),[first,rest]=splitAtPoint(ucRemainder,point);
+ ucHubPoint(id,name,point);
+ slcAddSegment(ucPrevious,id,'Freeway',first,ucMainMinutes*segmentLength(first)/ucWholeLength,15);
+ ucPrevious=id;ucRemainder=rest;
+}
+slcAddSegment(ucPrevious,'spanish-fork','Freeway',ucRemainder,ucMainMinutes*segmentLength(ucRemainder)/ucWholeLength,15);
+// Keep Provo's home base accessible from its real US-189 interchange.
+slcAddSegment(ucProvoExit,'provo','Highway',repairOriented(ucProvoAccess,ucProvoExit),ucProvoAccess.estimatedMinutes??5);
+ucHubPoint('byu','Brigham Young University',projectRoadPoint(utahCountyCorridor.byuJunction as LonLat));
+// SR-265's actual University Parkway geometry is a short board connector
+// on the requested continuous red corridor; the US-189 shield belongs only
+// on the actual US-189 portion north of BYU.
+slcAddSegment('uvu','byu','Highway',projectPath(utahCountyCorridor.universityParkway as LonLat[]),utahCountyCorridor.minutes.universityParkway);
+slcAddSegment('provo','byu','Highway',repairOriented(ucOldByu,'provo'),ucOldByu.estimatedMinutes??5);
+const ucCanyonPath=projectPath(utahCountyCorridor.us189 as LonLat[]);
+const ucCanyonJunction=ucNearestOnLine(ucCanyonPath,projectRoadPoint(utahCountyCorridor.sr92Junction as LonLat));
+const [ucCanyonWest,ucCanyonEast]=splitAtPoint(ucCanyonPath,ucCanyonJunction);
+slcMakeNode(ucSundance,'US-189 / SR-92 · Sundance turnoff',ucCanyonJunction);
+const ucCanyonMinutes=utahCountyCorridor.minutes.us189;
+const ucCanyonWestMinutes=ucCanyonMinutes*segmentLength(ucCanyonWest)/(segmentLength(ucCanyonWest)+segmentLength(ucCanyonEast));
+slcAddSegment('byu',ucSundance,'Highway',ucCanyonWest,ucCanyonWestMinutes);
+slcAddSegment(ucSundance,'heber-valley-railroad','Highway',ucCanyonEast,ucCanyonMinutes-ucCanyonWestMinutes);
+slcAddSegment(ucSundance,'mount-timpanogos','State road',projectPath(utahCountyCorridor.mountTimpanogos as LonLat[]),utahCountyCorridor.minutes.mountTimpanogos);
+repairRetire([ucOldUVU,'orem',ucOldProvo],['uvu','provo',ucCaveExit]);
+// Real US-191 northbound from the Flaming Gorge/Dutch John destination
+// to the I-80 merge west of Rock Springs. Join the existing I-80
+// mainline rather than drawing a duplicate freeway into the city.
+const flamingI80='junction-i80-us191';
+slcMakeNode(flamingI80,'I-80 / US-191 · Rock Springs west junction',projectRoadPoint(flamingGorgeI80.junction as LonLat));
+slcSplitFreeway('evanston-rock-springs-5','rock-springs',flamingI80,80);
+addRoute('flaming-gorge',flamingI80,'Highway',flamingGorgeI80.us191 as LonLat[],flamingGorgeI80.durationMinutes,'flaming-gorge-i80');
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -2068,7 +2144,7 @@ for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.t
 // and cone eligibility are independent of marker shape.
 export const displayJunctionIds=new Set<string>();
 const interstateCorridors:{route:'15'|'70'|'84';legs:[string,string][]}[]=[
- {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','provo'],['provo','orem'],['orem','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
+ {route:'15',legs:[['st-george','cedar-city'],['cedar-city','beaver'],['beaver','fillmore'],['fillmore','nephi'],['nephi','payson'],['payson','spanish-fork'],['spanish-fork','uvu'],['uvu','lehi'],['lehi','draper'],['draper','sandy'],['sandy','salt-lake-city'],['salt-lake-city','farmington'],['farmington','kaysville'],['kaysville','layton'],['layton','ogden'],['ogden','brigham-city'],['brigham-city','tremonton'],['tremonton','malad-city'],['malad-city','pocatello']]},
  {route:'15',legs:[['mesquite','las-vegas']]},
  {route:'70',legs:[['cove-fort','salina'],['salina','green-river'],['green-river','cisco']]},
  {route:'84',legs:[['i84-idaho-border','tremonton']]},
