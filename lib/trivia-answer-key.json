@@ -3,7 +3,7 @@
     "id": 1,
     "questions": [
       {
-        "question": "What river goes through Evanston Wyoming?",
+        "question": "Which river winds through northeastern Utah and crosses into Wyoming near Evanston?",
         "answer": "Bear River",
         "groups": [
           [
@@ -11,46 +11,51 @@
             "bear"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What river goes through Evanston Wyoming?",
+        "source": "https://water.utah.gov/interstate-streams/bear-river/"
       },
       {
-        "question": "Why was Evanston founded?",
-        "answer": "Construction of the Union Pacific Railroad",
+        "question": "Which railroad built the transcontinental line through northern Utah from the east?",
+        "answer": "Union Pacific Railroad",
         "groups": [
           [
             "union pacific",
-            "railroad",
-            "railway",
-            "railroad construction"
+            "union pacific railroad"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Why was Evanston founded?",
+        "source": "https://www.nps.gov/gosp/index.htm"
       },
       {
-        "question": "How did Evanston Wyoming get its name?",
-        "answer": "James A. Evans, a railroad surveyor",
+        "question": "Which Utah county is home to Coalville, Echo and Park City?",
+        "answer": "Summit County",
         "groups": [
           [
-            "james evans",
-            "james a evans",
-            "surveyor evans"
+            "summit",
+            "summit county"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How did Evanston Wyoming get its name?"
       },
       {
-        "question": "What mountain range is south of Evanston?",
+        "question": "Which Utah mountain range near the Wyoming border runs predominantly east to west?",
         "answer": "Uinta Mountains",
         "groups": [
           [
             "uinta",
-            "uintas"
+            "uintas",
+            "uinta mountains"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What mountain range is south of Evanston?",
+        "source": "https://water.utah.gov/wp-content/uploads/2020/06/Bear-River-2004.pdf"
       },
       {
-        "question": "What is the name of the canyon between Evanston and  Coalville? ",
+        "question": "Which canyon does I-80 follow east of Coalville in Summit County, Utah?",
         "answer": "Echo Canyon",
         "groups": [
           [
@@ -58,7 +63,9 @@
             "echo"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the name of the canyon between Evanston and  Coalville? ",
+        "source": "https://connect.udot.utah.gov/business/motor-carriers/motor-carrier-contacts/motor-carrier-ports-of-entry/"
       },
       {
         "question": "Name the four primary (two-digit) interstates that pass through Utah.",
@@ -94,37 +101,41 @@
     "id": 2,
     "questions": [
       {
-        "question": "How many states did the pony express trail go through?",
-        "answer": "Eight states",
+        "question": "Which historic Utah Pony Express station in the West Desert was named for explorer James H. Simpson?",
+        "answer": "Simpson Springs",
         "groups": [
           [
-            "@8"
+            "simpson springs",
+            "simpson"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How many states did the pony express trail go through?",
+        "source": "https://www.blm.gov/visit/simpson-springs-campground"
       },
       {
-        "question": "On average, how fast did mail travel by pony express?",
-        "answer": "About ten days coast to coast, roughly 200 miles per day",
+        "question": "Approximately how many miles long is the Pony Express Backcountry Byway across Utah’s West Desert? (Within 15 miles.)",
+        "answer": "About 133 miles",
         "groups": [
           [
-            "@9..11",
-            "@180..210",
-            "ten days",
-            "200 miles per day"
+            "@118..148"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "On average, how fast did mail travel by pony express?",
+        "source": "https://www.blm.gov/visit/pony-express-national-historic-trail-nht-backcountry-byway-bcb-east-access"
       },
       {
-        "question": "In months, how long were there riders for the pony express?",
-        "answer": "18 months",
+        "question": "In which year did Pony Express service begin crossing Utah Territory?",
+        "answer": "1860",
         "groups": [
           [
-            "@18..19"
+            "@1860"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "In months, how long were there riders for the pony express?",
+        "source": "https://historytogo.utah.gov/post/pony-express-ut/"
       },
       {
         "question": "How many counties are there in the State of Utah?",
@@ -152,7 +163,7 @@
         "required": 1
       },
       {
-        "question": "Why did the Pony Espress stop?",
+        "question": "Which communication technology replaced the Pony Express mail service that crossed Utah Territory?",
         "answer": "The transcontinental telegraph made it obsolete",
         "groups": [
           [
@@ -160,7 +171,8 @@
             "telegraph line"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Why did the Pony Espress stop?"
       }
     ]
   },
@@ -168,7 +180,7 @@
     "id": 3,
     "questions": [
       {
-        "question": "What activity is the Bonneville Salt Flats most known for?",
+        "question": "What activity are Utah’s Bonneville Salt Flats most famous for?",
         "answer": "Land-speed racing and records",
         "groups": [
           [
@@ -180,7 +192,8 @@
             "speed trials"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What activity is the Bonneville Salt Flats most known for?"
       },
       {
         "question": "How deep was Lake Bonneville where the salt flats are today?",
@@ -287,7 +300,7 @@
     "id": 4,
     "questions": [
       {
-        "question": "What is the fastest jet on display at the museum?",
+        "question": "What is the fastest aircraft displayed at Hill Aerospace Museum in northern Utah?",
         "answer": "SR-71 Blackbird",
         "groups": [
           [
@@ -296,10 +309,11 @@
             "blackbird"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the fastest jet on display at the museum?"
       },
       {
-        "question": "How much does it cost to get into the museum?",
+        "question": "How much does general admission cost at Hill Aerospace Museum in Utah?",
         "answer": "Free admission",
         "groups": [
           [
@@ -309,7 +323,8 @@
             "@0"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How much does it cost to get into the museum?"
       },
       {
         "question": "Hill AFB is home to what fighter jet?",
@@ -327,21 +342,16 @@
         "required": 1
       },
       {
-        "question": "What is a Jackalope?",
-        "answer": "A mythical jackrabbit with antelope horns",
+        "question": "In which Utah city is Hill Aerospace Museum located?",
+        "answer": "Roy, Utah",
         "groups": [
           [
-            "rabbit",
-            "jackrabbit",
-            "hare"
-          ],
-          [
-            "antlers",
-            "horns",
-            "antelope horns"
+            "roy"
           ]
         ],
-        "required": 2
+        "required": 1,
+        "originalQuestion": "What is a Jackalope?",
+        "source": "https://www.aerospaceutah.org/"
       },
       {
         "question": "What Utah family had a variety show in the 1970's?",
@@ -374,7 +384,7 @@
     "id": 5,
     "questions": [
       {
-        "question": "What was lagoon's first roller coaster and is it still in operation?",
+        "question": "What was Lagoon in Farmington, Utah’s first roller coaster, and is it still operating?",
         "answer": "The wooden Roller Coaster (1921), still operating",
         "groups": [
           [
@@ -390,7 +400,8 @@
             "open"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "What was lagoon's first roller coaster and is it still in operation?"
       },
       {
         "question": "Which of Lagoon's coasters was named by \"People Magazine\" in 1984 as one of the top 10 coaster rides in the country?",
@@ -426,7 +437,7 @@
         "required": 1
       },
       {
-        "question": "What is the communter train called?",
+        "question": "What is the name of Utah’s Wasatch Front commuter rail service?",
         "answer": "FrontRunner",
         "groups": [
           [
@@ -434,7 +445,8 @@
             "front runner"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the communter train called?"
       },
       {
         "question": "What mountain range does a majority of Utah live by?",
@@ -572,7 +584,7 @@
         "required": 1
       },
       {
-        "question": "What does 'deseret' mean?",
+        "question": "What does Deseret, the proposed name of Utah before statehood, mean?",
         "answer": "Honeybee",
         "groups": [
           [
@@ -581,7 +593,8 @@
             "bee"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What does 'deseret' mean?"
       },
       {
         "question": "What sporting event corresponds with the \"Days of 47\"?",
@@ -611,7 +624,7 @@
     "id": 8,
     "questions": [
       {
-        "question": "How far is the hike from the road to the caves?",
+        "question": "How far is the hike from the road to Timpanogos Cave in American Fork Canyon, Utah?",
         "answer": "1.5 miles one way",
         "groups": [
           [
@@ -620,7 +633,8 @@
             "one and a half"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How far is the hike from the road to the caves?"
       },
       {
         "question": "Is the Great Heart of Timpanogos a stalactite or a stalagmite?",
@@ -635,7 +649,7 @@
         "originalQuestion": "About how big is the great heart of timpanogos?"
       },
       {
-        "question": "How was the first cave discovered?",
+        "question": "How was Hansen Cave, the first of Utah’s Timpanogos Cave system to be discovered, found?",
         "answer": "Martin Hansen discovered Hansen Cave while following mountain lion tracks",
         "groups": [
           [
@@ -648,20 +662,22 @@
             "tracks"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "How was the first cave discovered?"
       },
       {
-        "question": "About how long does it take to drive from Evanston to Wendover?",
-        "answer": "About two to two and a half hours",
+        "question": "Which Utah interstate runs west from Salt Lake City across the Great Salt Lake Desert to Wendover?",
+        "answer": "I-80",
         "groups": [
           [
-            "@1.75..3",
-            "@105..180",
-            "two hours",
-            "two and a half hours"
+            "interstate 80",
+            "i 80",
+            "@80"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "About how long does it take to drive from Evanston to Wendover?",
+        "source": "https://www.blm.gov/sites/blm.gov/files/documents/files/utah_bonnevillesaltflats_brochure.pdf"
       },
       {
         "question": "What is the average depth of Utah Lake?",
@@ -756,16 +772,19 @@
         "required": 1
       },
       {
-        "question": "What is the most grown fruit in Utah?",
-        "answer": "Cherries",
+        "question": "What is Utah’s official state fruit?",
+        "answer": "Cherry",
         "groups": [
           [
             "cherry",
             "cherries",
+            "tart cherry",
             "tart cherries"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the most grown fruit in Utah?",
+        "source": "https://www.utah.gov/about/state-symbols.html"
       },
       {
         "question": "What major fruit is grown in Green River?",
@@ -785,27 +804,29 @@
     "id": 10,
     "questions": [
       {
-        "question": "What is the average depth of Bear Lake (answer within 10 feet)?",
+        "question": "What is the average depth of Bear Lake on the Utah–Idaho border? (Within 10 feet.)",
         "answer": "About 85–94 feet (depends on water level and source)",
         "groups": [
           [
             "@75..104"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the average depth of Bear Lake (answer within 10 feet)?"
       },
       {
-        "question": "How much shoreline does bear lake have (answer within 5 miles)?",
+        "question": "How many miles of shoreline does Bear Lake, shared by Utah and Idaho, have? (Within 5 miles.)",
         "answer": "About 48 miles",
         "groups": [
           [
             "@43..53"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How much shoreline does bear lake have (answer within 5 miles)?"
       },
       {
-        "question": "Bear Lake has become famous for the surrounding valley's crops of what?",
+        "question": "What crop is grown famously around Bear Lake in northern Utah?",
         "answer": "Raspberries",
         "groups": [
           [
@@ -813,20 +834,21 @@
             "raspberry"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Bear Lake has become famous for the surrounding valley's crops of what?"
       },
       {
-        "question": "How is most of the electricity used by Utah made?",
-        "answer": "Coal and natural gas (historically coal was the largest single source)",
+        "question": "Name one fossil fuel used to generate electricity in Utah’s power plants.",
+        "answer": "Coal or natural gas",
         "groups": [
           [
             "coal",
             "natural gas",
-            "gas",
-            "fossil fuels"
+            "gas"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How is most of the electricity used by Utah made?"
       },
       {
         "question": "Name two places where the Utah State Prison is.",
@@ -863,27 +885,29 @@
     "id": 11,
     "questions": [
       {
-        "question": "How long is the loop hike to Lofty Lake?",
+        "question": "How long is the loop hike to Lofty Lake in Utah’s Uinta Mountains?",
         "answer": "Approximately 4 miles round trip",
         "groups": [
           [
             "@3..5"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How long is the loop hike to Lofty Lake?"
       },
       {
-        "question": "What is the elevation of Lofty Lake?",
+        "question": "What is the approximate elevation of Lofty Lake in Utah’s Uinta Mountains, in feet?",
         "answer": "About 10,800 feet",
         "groups": [
           [
             "@10500..11100"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the elevation of Lofty Lake?"
       },
       {
-        "question": "What fish can you find in Lofty Lake?",
+        "question": "What type of fish can you find in Lofty Lake in Utah’s Uinta Mountains?",
         "answer": "Trout (brook or cutthroat)",
         "groups": [
           [
@@ -893,7 +917,8 @@
             "cutthroat trout"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What fish can you find in Lofty Lake?"
       },
       {
         "question": "What is the tallest peak in Utah?",
@@ -950,14 +975,15 @@
         "originalQuestion": "How many tons of ore does a dumptruck carry (answer within 20 tons)."
       },
       {
-        "question": "How tall are the tires on the largest dumptruck at the mine?",
+        "question": "How tall, approximately, are the tires on the largest haul trucks at Utah’s Bingham Canyon Mine?",
         "answer": "Roughly 12 feet tall",
         "groups": [
           [
             "@11..14"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How tall are the tires on the largest dumptruck at the mine?"
       },
       {
         "question": "In which mountain range is the Bingham Canyon Mine located?",
@@ -972,14 +998,15 @@
         "originalQuestion": "How long does it take a dumptruck to go from the bottom to the top of the mine?"
       },
       {
-        "question": "How many Congressmen does Utah have in the U.S. house of representatives?",
+        "question": "How many seats in the U.S. House of Representatives was Utah apportioned after the 2020 census?",
         "answer": "Four representatives",
         "groups": [
           [
             "@4"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How many Congressmen does Utah have in the U.S. house of representatives?"
       },
       {
         "question": "What is Utah's nickname?",
@@ -1019,14 +1046,15 @@
         "required": 1
       },
       {
-        "question": "How many floors does the church office building have?",
+        "question": "How many floors are in the Church Office Building in downtown Salt Lake City, Utah?",
         "answer": "28 stories",
         "groups": [
           [
             "@28"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How many floors does the church office building have?"
       },
       {
         "question": "When was the Tabernacle on Temple Square first completed?",
@@ -1039,7 +1067,7 @@
         "required": 1
       },
       {
-        "question": "What is the state bird?",
+        "question": "What is Utah’s official state bird?",
         "answer": "California gull",
         "groups": [
           [
@@ -1049,7 +1077,8 @@
             "gull"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the state bird?"
       },
       {
         "question": "What religious denomination built the Salt Lake Temple?",
@@ -1124,7 +1153,7 @@
         "required": 1
       },
       {
-        "question": "What is the state flower?",
+        "question": "What is Utah’s state flower?",
         "answer": "Sego lily",
         "groups": [
           [
@@ -1132,7 +1161,8 @@
             "sego"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the state flower?"
       },
       {
         "question": "What year did Utah become a state?",
@@ -1239,7 +1269,7 @@
         "required": 1
       },
       {
-        "question": "Approximately how many sunny days a year is Utah often said to receive? (Within 30 days.)",
+        "question": "Approximately how many sunny days per year is Utah often reported to receive? (Within 30 days.)",
         "answer": "Around 250–300 sunny days, varying by location",
         "groups": [
           [
@@ -1247,7 +1277,10 @@
           ]
         ],
         "required": 1,
-        "originalQuestion": "On average, how many days are sunny in Utah per year? (within 10 days)"
+        "originalQuestion": "On average, how many days are sunny in Utah per year? (within 10 days)",
+        "priorQuestions": [
+          "Approximately how many sunny days a year is Utah often said to receive? (Within 30 days.)"
+        ]
       },
       {
         "question": "Which Utah resort combined with Canyons Resort in 2015 to become one of the largest ski areas in the United States?",
@@ -1302,7 +1335,7 @@
         "required": 1
       },
       {
-        "question": "The county seat and name of this county make up the last and first name of the 13th president of the United States. What is it?",
+        "question": "Which Utah county and its county seat together make up the first and last name of the 13th U.S. president?",
         "answer": "Fillmore, Millard County (Millard Fillmore)",
         "groups": [
           [
@@ -1312,7 +1345,11 @@
             "millard"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "The county seat and name of this county make up the last and first name of the 13th president of the United States. What is it?",
+        "priorQuestions": [
+          "Which Utah county and its seat are named for the 13th U.S. president, Millard Fillmore?"
+        ]
       },
       {
         "question": "The first capitol of Utah was in what city?",
@@ -1419,17 +1456,18 @@
     "id": 18,
     "questions": [
       {
-        "question": "The aquarium opened in it's current location in what year?",
+        "question": "In what year did Loveland Living Planet Aquarium open at its Draper, Utah location?",
         "answer": "2014",
         "groups": [
           [
             "@2014"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "The aquarium opened in it's current location in what year?"
       },
       {
-        "question": "About how many million visitors does the aquarium receive in a typical year?",
+        "question": "About how many million visitors does Utah’s Loveland Living Planet Aquarium receive annually?",
         "answer": "Nearly one million visitors per year (approximate)",
         "groups": [
           [
@@ -1438,17 +1476,21 @@
           ]
         ],
         "required": 1,
-        "originalQuestion": "About how many visitors are there at the Aquarium each year?"
+        "originalQuestion": "About how many visitors are there at the Aquarium each year?",
+        "priorQuestions": [
+          "About how many million visitors does the aquarium receive in a typical year?"
+        ]
       },
       {
-        "question": "How many gallons of water does the largest aquarium tank hold?",
+        "question": "How many gallons of water does the largest tank at Loveland Living Planet Aquarium in Draper hold?",
         "answer": "Approximately 300,000 gallons",
         "groups": [
           [
             "@280000..320000"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How many gallons of water does the largest aquarium tank hold?"
       },
       {
         "question": "What Utah city was Butch Cassidy born in?",
@@ -1461,20 +1503,22 @@
         "required": 1
       },
       {
-        "question": "This was first inplanted in a human in the 1980s.  What was it?",
-        "answer": "Artificial heart (Jarvik-7)",
+        "question": "In 1982, what groundbreaking permanent artificial device was implanted at University of Utah Hospital?",
+        "answer": "The Jarvik-7 artificial heart",
         "groups": [
           [
             "artificial heart",
             "jarvik 7",
             "jarvik",
-            "artificial human heart"
+            "heart"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "This was first inplanted in a human in the 1980s.  What was it?",
+        "source": "https://healthcare.utah.edu/healthfeed/2012/12/first-artificial-heart-30-years-later"
       },
       {
-        "question": "This fast food chain that serves chicken had it's first restaurant in Utah.",
+        "question": "Which fried-chicken restaurant chain opened its first Kentucky Fried Chicken franchise in Salt Lake City, Utah?",
         "answer": "KFC (Kentucky Fried Chicken)",
         "groups": [
           [
@@ -1482,7 +1526,8 @@
             "kentucky fried chicken"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "This fast food chain that serves chicken had it's first restaurant in Utah."
       }
     ]
   },
@@ -1513,26 +1558,30 @@
         "originalQuestion": "How many runways are at the SLC International airport?"
       },
       {
-        "question": "How many concourses does the airport have?",
+        "question": "How many concourses does Salt Lake City International Airport in Utah have?",
         "answer": "Two concourses",
         "groups": [
           [
             "@2"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How many concourses does the airport have?"
       },
       {
-        "question": "Utah was part of what country in the early 1800's?",
-        "answer": "Mexico (previously Spanish territory)",
+        "question": "Which country governed the Utah region from independence from Spain in 1821 until the U.S. acquired it in 1848?",
+        "answer": "Mexico",
         "groups": [
           [
-            "mexico",
-            "new spain",
-            "spain"
+            "mexico"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Utah was part of what country in the early 1800's?",
+        "source": "https://archives.utah.gov/2021/02/25/utahs-road-to-statehood-the-earliest-utah-settlers/",
+        "priorQuestions": [
+          "Utah was part of which country after Mexican independence in 1821 and before the U.S. acquired the region in 1848?"
+        ]
       },
       {
         "question": "What was the proposed name of the state in 1850?",
@@ -1738,7 +1787,7 @@
     "id": 22,
     "questions": [
       {
-        "question": "Where did the name come from?",
+        "question": "Why is the Utah land-art sculpture Spiral Jetty named Spiral Jetty?",
         "answer": "The artwork coils into a spiral like a jetty",
         "groups": [
           [
@@ -1748,7 +1797,8 @@
             "spiral shape"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Where did the name come from?"
       },
       {
         "question": "What is located 10 miles east of Halls Crossing?",
@@ -1775,7 +1825,7 @@
         "required": 1
       },
       {
-        "question": "Park City has hosted what independent film festival since 1978?",
+        "question": "Which independent film festival was long held in Park City, Utah?",
         "answer": "Sundance Film Festival",
         "groups": [
           [
@@ -1783,7 +1833,8 @@
             "sundance film festival"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Park City has hosted what independent film festival since 1978?"
       },
       {
         "question": "What is the \"Central Utah Relocation Center\"?",
@@ -1861,7 +1912,7 @@
         "required": 4
       },
       {
-        "question": "The oldest and largest organism in the world is a colony of trees in Utah's Fishlake Forest nicknamed \"Pando.\" What kind of trees are they?",
+        "question": "Pando, Utah’s enormous clonal grove in Fishlake National Forest, consists of what kind of trees?",
         "answer": "Quaking aspen",
         "groups": [
           [
@@ -1869,21 +1920,23 @@
             "aspen"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "The oldest and largest organism in the world is a colony of trees in Utah's Fishlake Forest nicknamed \"Pando.\" What kind of trees are they?"
       },
       {
-        "question": "What kind of natural attraction is the Muddy Puddy (Muddy Potty)?",
-        "answer": "Soaking in the hot spring (Muddy Puddy/Muddy Potty)",
+        "question": "In which Wasatch County town in Utah can you swim in the geothermal Homestead Crater?",
+        "answer": "Midway, Utah",
         "groups": [
           [
-            "soaking",
-            "hot spring",
-            "bathing",
-            "swimming"
+            "midway"
           ]
         ],
         "required": 1,
-        "originalQuestion": "What activity used to be done at Muddy Puddy?"
+        "originalQuestion": "What activity used to be done at Muddy Puddy?",
+        "priorQuestions": [
+          "What kind of natural attraction is the Muddy Puddy (Muddy Potty)?"
+        ],
+        "source": "https://www.homesteadresort.com/adventures/crater/"
       },
       {
         "question": "What is \"House on Fire\"?",
@@ -1922,7 +1975,7 @@
         "required": 2
       },
       {
-        "question": "What do some people do that get them injured while hiking the trail?",
+        "question": "What risky activity on the snowfields of Utah’s Mount Timpanogos can lead to hiking injuries?",
         "answer": "Sliding down the snowfield, falling, or going off the trail",
         "groups": [
           [
@@ -1936,7 +1989,8 @@
             "off trail"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What do some people do that get them injured while hiking the trail?"
       },
       {
         "question": "What scenic road connects American Fork Canyon and Provo Canyon near the Timpanogos trailheads?",
@@ -1976,15 +2030,19 @@
         "required": 1
       },
       {
-        "question": "Which arch in Arches National Park collapsed entirely in 2008?",
-        "answer": "Landscape Arch lost a large slab in 1991; Wall Arch collapsed in 2008",
+        "question": "Which natural arch in Utah’s Arches National Park collapsed completely in 2008?",
+        "answer": "Wall Arch",
         "groups": [
           [
             "wall arch"
           ]
         ],
         "required": 1,
-        "originalQuestion": "Which arch partially collapsed in 2000"
+        "originalQuestion": "Which arch partially collapsed in 2000",
+        "priorQuestions": [
+          "Which arch in Arches National Park collapsed entirely in 2008?"
+        ],
+        "source": "https://www.nps.gov/arch/learn/news/news080808.htm"
       }
     ]
   },
@@ -1992,7 +2050,7 @@
     "id": 25,
     "questions": [
       {
-        "question": "What animal competition is held at Soldier Hollow, usually in the spring?",
+        "question": "What animal competition is held at Utah’s Soldier Hollow, near Midway?",
         "answer": "Sheepdog trials (Soldier Hollow Classic)",
         "groups": [
           [
@@ -2002,7 +2060,8 @@
             "sheepdog trials"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What animal competition is held at Soldier Hollow, usually in the spring?"
       },
       {
         "question": "What winter attraction is in the Soldier Hollow area?",
@@ -2080,7 +2139,7 @@
         "required": 1
       },
       {
-        "question": "What religious groups first settled the Salt Lake Valley?",
+        "question": "Which religious group established the 1847 pioneer settlement in Utah’s Salt Lake Valley?",
         "answer": "Latter-day Saints (Mormon pioneers)",
         "groups": [
           [
@@ -2092,7 +2151,8 @@
             "church of jesus christ of latter day saints"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What religious groups first settled the Salt Lake Valley?"
       }
     ]
   },
@@ -2110,16 +2170,16 @@
         "required": 1
       },
       {
-        "question": "Aside from camping, what was the first activity at Cherry Hill?",
-        "answer": "Miniature golf",
+        "question": "In which Utah city is Cherry Hill campground and water park located?",
+        "answer": "Kaysville, Utah",
         "groups": [
           [
-            "miniature golf",
-            "mini golf",
-            "putt putt"
+            "kaysville"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Aside from camping, what was the first activity at Cherry Hill?",
+        "source": "https://cherry-hill.com/play/"
       },
       {
         "question": "How big (in acres) is Cherry Hill?",
@@ -2171,7 +2231,7 @@
     "id": 27,
     "questions": [
       {
-        "question": "How old are the Geodes?",
+        "question": "How old are the volcanic rocks that originally formed Utah’s Dugway geodes?",
         "answer": "About 6–8 million years",
         "groups": [
           [
@@ -2179,10 +2239,11 @@
             "@5000000..9000000"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How old are the Geodes?"
       },
       {
-        "question": "What do you find inside a Geode?",
+        "question": "What mineral crystals are commonly found inside Utah’s Dugway geodes?",
         "answer": "Quartz crystals, including amethyst or rose quartz",
         "groups": [
           [
@@ -2193,7 +2254,8 @@
             "rock crystal"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What do you find inside a Geode?"
       },
       {
         "question": "How much does it cost to dig in the Geode Beds on BLM land?",
@@ -2222,7 +2284,7 @@
         "originalQuestion": "Where do you go do see the Ice Castles?"
       },
       {
-        "question": "Around Christmas time, this place attracts thousands of visitors because of their Christmas lights.",
+        "question": "Which downtown Salt Lake City landmark is famous for Christmas lights?",
         "answer": "Temple Square",
         "groups": [
           [
@@ -2230,10 +2292,11 @@
             "temple square lights"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Around Christmas time, this place attracts thousands of visitors because of their Christmas lights."
       },
       {
-        "question": "What two railroad lines met at Promotory Point?",
+        "question": "Which two railway companies met at Utah’s Promontory Summit to complete the transcontinental railroad?",
         "answer": "Union Pacific and Central Pacific",
         "groups": [
           [
@@ -2243,7 +2306,8 @@
             "central pacific"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "What two railroad lines met at Promotory Point?"
       }
     ]
   },
@@ -2251,7 +2315,7 @@
     "id": 28,
     "questions": [
       {
-        "question": "According to legend, how did starvation get it's name?",
+        "question": "According to local legend, how did Utah’s Starvation Reservoir area receive its name?",
         "answer": "Legends tell of starvation after a cache of food was stolen; settlers also suffered from hunger",
         "groups": [
           [
@@ -2264,7 +2328,8 @@
             "food cache"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "According to legend, how did starvation get it's name?"
       },
       {
         "question": "When was the starvation dam built?",
@@ -2344,15 +2409,24 @@
         "required": 1
       },
       {
-        "question": "What nationality were most of the railroad workers?",
-        "answer": "Chinese and Irish immigrant workers",
+        "question": "Name the two immigrant nationalities prominently represented among workers who built the railroads that met in Utah at Promontory Summit.",
+        "answer": "Chinese and Irish immigrants",
         "groups": [
           [
             "chinese",
-            "irish"
+            "china"
+          ],
+          [
+            "irish",
+            "ireland"
           ]
         ],
-        "required": 1
+        "required": 2,
+        "originalQuestion": "What nationality were most of the railroad workers?",
+        "priorQuestions": [
+          "Which two immigrant nationalities were prominent among workers building the railroads that met at Utah’s Promontory Summit?"
+        ],
+        "source": "https://www.nps.gov/gosp/index.htm"
       },
       {
         "question": "What year did the US mint produce the Utah quarter which features the meeting of the rails?",
@@ -2390,14 +2464,15 @@
         "required": 2
       },
       {
-        "question": "Philo T Farnsworth, the inventor of the Television, was born in what city?",
+        "question": "Utah-born television inventor Philo T. Farnsworth was born in which Utah town?",
         "answer": "Beaver",
         "groups": [
           [
             "beaver"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Philo T Farnsworth, the inventor of the Television, was born in what city?"
       }
     ]
   },
@@ -2405,49 +2480,53 @@
     "id": 30,
     "questions": [
       {
-        "question": "What heats the water at Lava Hot Springs?",
-        "answer": "Geothermal heat inside the Earth",
+        "question": "Which hot springs resort near Honeyville in northern Utah is known for geothermal mineral pools?",
+        "answer": "Crystal Hot Springs",
         "groups": [
           [
-            "geothermal",
-            "earth heat",
-            "heat from earth",
-            "underground heat",
-            "magma",
-            "hot rocks"
+            "crystal hot springs",
+            "crystal"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What heats the water at Lava Hot Springs?",
+        "source": "https://www.crystalhotsprings.net/contact/"
       },
       {
-        "question": "How many gallons per second come out of the springs? (within 5 gallons)",
-        "answer": "About 29 gallons per second (2.5 million per day)",
+        "question": "In which Sevier County town in Utah are Mystic Hot Springs located?",
+        "answer": "Monroe, Utah",
         "groups": [
           [
-            "@24..34"
+            "monroe"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How many gallons per second come out of the springs? (within 5 gallons)",
+        "source": "https://mystichotsprings.com/contact/"
       },
       {
-        "question": "How hot are the hot springs? (within 5 degrees)",
-        "answer": "About 102–112°F",
+        "question": "Utah’s Homestead Crater at Midway is a hot spring inside a dome made of what mineral?",
+        "answer": "Calcite",
         "groups": [
           [
-            "@97..117"
+            "calcite",
+            "calcium carbonate"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How hot are the hot springs? (within 5 degrees)",
+        "source": "https://www.homesteadresort.com/adventures/crater/"
       },
       {
-        "question": "What year was the \"Last Indian Uprising\" in the state of Utah?",
+        "question": "What year did the Posey War take place in southeastern Utah?",
         "answer": "1923 (Posey War)",
         "groups": [
           [
             "@1923"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What year was the \"Last Indian Uprising\" in the state of Utah?"
       },
       {
         "question": "What range of mountains go from about Price, down to Green River and on to Grand Junction Colorado?",
@@ -2476,7 +2555,7 @@
     "id": 31,
     "questions": [
       {
-        "question": "How were the lava tubes created?",
+        "question": "How were the Meadow Lava Tubes near Fillmore, Utah created?",
         "answer": "Lava flowed and the outer layer cooled, while molten lava drained from inside",
         "groups": [
           [
@@ -2490,7 +2569,8 @@
             "flowed out"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "How were the lava tubes created?"
       },
       {
         "question": "What type of volcanic rock typically forms the walls of lava tubes such as those near Meadow?",
@@ -2505,7 +2585,7 @@
         "originalQuestion": "How long ago were the lava tubes created?"
       },
       {
-        "question": "Name one recommended piece of equipment for exploring the dark lava tubes.",
+        "question": "Name one recommended piece of equipment for safely exploring Utah’s Meadow Lava Tubes.",
         "answer": "A flashlight or headlamp; sturdy shoes; extra light",
         "groups": [
           [
@@ -2518,7 +2598,10 @@
           ]
         ],
         "required": 1,
-        "originalQuestion": "Is special equipment needed to explore the lava tubes?"
+        "originalQuestion": "Is special equipment needed to explore the lava tubes?",
+        "priorQuestions": [
+          "Name one recommended piece of equipment for exploring the dark lava tubes."
+        ]
       },
       {
         "question": "Where are the Genealogical Archives located?",
@@ -2686,21 +2769,22 @@
         "required": 1
       },
       {
-        "question": "What are the drawings on the rock called?",
-        "answer": "Petroglyphs (carved) or pictographs (painted)",
+        "question": "What are the ancient drawings carved into rock surfaces in Utah’s Nine Mile Canyon called?",
+        "answer": "Petroglyphs (rock carvings)",
         "groups": [
           [
             "petroglyph",
             "petroglyphs",
-            "pictograph",
-            "pictographs",
+            "rock carvings",
             "rock art"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What are the drawings on the rock called?",
+        "source": "https://www.blm.gov/visit/9-mile-canyon"
       },
       {
-        "question": "What is the state insect?",
+        "question": "What is Utah’s official state insect?",
         "answer": "Honeybee",
         "groups": [
           [
@@ -2709,7 +2793,8 @@
             "bee"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the state insect?"
       },
       {
         "question": "What is significant about the Wendover Airfield?",
@@ -2759,7 +2844,7 @@
         "required": 1
       },
       {
-        "question": "Name two activites done at Little Sahara State Park.",
+        "question": "Name two activities people enjoy at Utah’s Little Sahara Recreation Area.",
         "answer": "Off-roading, sandboarding, hiking, camping, biking, sledding, dune climbing",
         "groups": [
           [
@@ -2793,7 +2878,8 @@
             "wildlife viewing"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "Name two activites done at Little Sahara State Park."
       },
       {
         "question": "How much area does Little Sahara cover?",
@@ -2831,7 +2917,7 @@
         "originalQuestion": "What it Utah's hockey team?"
       },
       {
-        "question": "What famous wild west lawman is from Utah, also known as \"Modern-day Samson\".",
+        "question": "Which lawman in Utah Territory was famously nicknamed “the modern-day Samson”?",
         "answer": "Orrin Porter Rockwell",
         "groups": [
           [
@@ -2840,7 +2926,8 @@
             "rockwell"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What famous wild west lawman is from Utah, also known as \"Modern-day Samson\"."
       }
     ]
   },
@@ -2848,7 +2935,7 @@
     "id": 35,
     "questions": [
       {
-        "question": "How are arches formed?",
+        "question": "How were the sandstone arches of Utah’s Arches National Park formed?",
         "answer": "Weathering and erosion of sandstone, aided by water, ice and wind",
         "groups": [
           [
@@ -2864,7 +2951,8 @@
             "sandstone"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "How are arches formed?"
       },
       {
         "question": "Which arch in Arches National Park spans roughly 290 feet?",
@@ -2930,7 +3018,7 @@
     "id": 36,
     "questions": [
       {
-        "question": "Visitors to this National Park are in awe by what color of many of the formations?",
+        "question": "What colors are many of the hoodoos in Utah’s Bryce Canyon National Park?",
         "answer": "Red, orange and pink",
         "groups": [
           [
@@ -2939,7 +3027,8 @@
             "pink"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Visitors to this National Park are in awe by what color of many of the formations?"
       },
       {
         "question": "How was Bryce Canyon formed?",
@@ -3020,7 +3109,7 @@
     "id": 37,
     "questions": [
       {
-        "question": "Name one of the three basic sections of this National Park",
+        "question": "Name one of the three primary districts of Utah’s Canyonlands National Park.",
         "answer": "Island in the Sky, Needles, or Maze (plus Horseshoe Canyon)",
         "groups": [
           [
@@ -3030,7 +3119,8 @@
             "horseshoe canyon"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Name one of the three basic sections of this National Park"
       },
       {
         "question": "Which two main rivers run through Canyonlands?",
@@ -3058,7 +3148,7 @@
         "required": 1
       },
       {
-        "question": "What should you be careful of when hiking a slot canyon?",
+        "question": "What danger should hikers watch for in Utah’s narrow slot canyons?",
         "answer": "Flash floods",
         "groups": [
           [
@@ -3069,7 +3159,8 @@
             "storm"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What should you be careful of when hiking a slot canyon?"
       },
       {
         "question": "What is the name of the resort the was on the Great Salt Lake?",
@@ -3157,7 +3248,7 @@
         "required": 1
       },
       {
-        "question": "What is the most common of Utah's \"Large Animals\"?",
+        "question": "What widespread deer species can visitors often see in Utah, including Capitol Reef National Park?",
         "answer": "Mule deer",
         "groups": [
           [
@@ -3165,7 +3256,8 @@
             "deer"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the most common of Utah's \"Large Animals\"?"
       },
       {
         "question": "About how many pipes are in the Tabernacle on Temple Square?",
@@ -3183,8 +3275,8 @@
     "id": 39,
     "questions": [
       {
-        "question": "What ancient people lived at Mesa Verde?",
-        "answer": "Ancestral Pueblo people (formerly called Anasazi)",
+        "question": "Which ancient people built the Edge of the Cedars Pueblo in Blanding, Utah?",
+        "answer": "Ancestral Pueblo people",
         "groups": [
           [
             "ancestral pueblo",
@@ -3194,35 +3286,33 @@
             "anasazi"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What ancient people lived at Mesa Verde?",
+        "source": "https://stateparks.utah.gov/parks/edge-of-the-cedars/"
       },
       {
-        "question": "About when did the people stop inhabiting Mesa Verde?",
-        "answer": "Around 1300 CE (late 1200s)",
+        "question": "In which Utah city is the Edge of the Cedars State Park Museum?",
+        "answer": "Blanding",
         "groups": [
           [
-            "@1250..1350",
-            "late 1200s",
-            "13th century"
+            "blanding"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "About when did the people stop inhabiting Mesa Verde?",
+        "source": "https://stateparks.utah.gov/parks/edge-of-the-cedars/"
       },
       {
-        "question": "Why was Mesa Verde abandoned?",
-        "answer": "Drought, resource pressure, and migration to other communities",
+        "question": "Which canyon on Cedar Mesa in southeastern Utah, reached from Kane Gulch Ranger Station, contains many Ancestral Puebloan cliff sites?",
+        "answer": "Grand Gulch",
         "groups": [
           [
-            "drought",
-            "dry climate",
-            "water scarcity",
-            "food scarcity",
-            "resource pressure",
-            "migration",
-            "conflict"
+            "grand gulch"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Why was Mesa Verde abandoned?",
+        "source": "https://www.blm.gov/visit/kane-gulch-ranger-station"
       },
       {
         "question": "Utah was the _____ state admitted to the Union.",
@@ -3246,7 +3336,7 @@
         "required": 1
       },
       {
-        "question": "What is the nation’s second largest on-site language school (located in Provo, UT)?",
+        "question": "What training center in Provo, Utah teaches languages to Latter-day Saint missionaries?",
         "answer": "Missionary Training Center (MTC)",
         "groups": [
           [
@@ -3254,7 +3344,8 @@
             "mtc"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the nation’s second largest on-site language school (located in Provo, UT)?"
       }
     ]
   },
@@ -3262,63 +3353,43 @@
     "id": 40,
     "questions": [
       {
-        "question": "What is the highest peak in Great Basin National Park? (Answer within 1,000 ft)",
-        "answer": "Wheeler Peak, 13,063 feet",
+        "question": "Which western Utah county contains Delta and Fillmore and borders Nevada near Great Basin National Park?",
+        "answer": "Millard County",
         "groups": [
           [
-            "wheeler peak",
-            "wheeler",
-            "@12063..14063"
+            "millard",
+            "millard county"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the highest peak in Great Basin National Park? (Answer within 1,000 ft)"
       },
       {
-        "question": "Name three activites people come to the Great Basin National Park to do.",
-        "answer": "Hiking, touring Lehman Caves, stargazing, camping, backpacking, wildlife viewing, scenic driving",
+        "question": "What broad geographic basin includes much of western Utah, with many valleys that have no drainage to an ocean?",
+        "answer": "Great Basin",
         "groups": [
           [
-            "hiking",
-            "backpacking"
-          ],
-          [
-            "cave tour",
-            "caving",
-            "lehman caves"
-          ],
-          [
-            "stargazing",
-            "astronomy",
-            "dark skies"
-          ],
-          [
-            "camping"
-          ],
-          [
-            "wildlife viewing",
-            "birdwatching"
-          ],
-          [
-            "scenic driving",
-            "scenic drive"
-          ],
-          [
-            "fishing"
+            "great basin"
           ]
         ],
-        "required": 3
+        "required": 1,
+        "originalQuestion": "Name three activites people come to the Great Basin National Park to do.",
+        "source": "https://historytogo.utah.gov/post/great-basin/"
       },
       {
-        "question": "What is the name of the cave located in Great Basin National Park?",
-        "answer": "Lehman Caves",
+        "question": "Which Utah state park museum in Fillmore preserves the former territorial capitol?",
+        "answer": "Territorial Statehouse State Park Museum",
         "groups": [
           [
-            "lehman cave",
-            "lehman caves",
-            "lehman"
+            "territorial statehouse",
+            "statehouse",
+            "state house",
+            "territorial state house"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the name of the cave located in Great Basin National Park?",
+        "source": "https://stateparks.utah.gov/parks/territorial-statehouse/"
       },
       {
         "question": "Who is the firearm maker that was born in Utah?",
@@ -3361,46 +3432,41 @@
     "id": 41,
     "questions": [
       {
-        "question": "About how deep is the Grand Canyon?",
-        "answer": "About one mile or 5,000–6,000 feet",
+        "question": "About how many feet above the surrounding terrain do the cliffs of Island in the Sky in Utah’s Canyonlands National Park rise?",
+        "answer": "Over 1,000 feet",
         "groups": [
           [
-            "@0.8..1.2",
-            "@4500..6500",
-            "one mile",
-            "mile deep"
+            "@850..1150"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "About how deep is the Grand Canyon?",
+        "source": "https://www.nps.gov/cany/planyourvisit/islandinthesky.htm"
       },
       {
-        "question": "How was the Grand Canyon formed?",
-        "answer": "The Colorado River eroded and carved the rock over millions of years",
+        "question": "Which river flows through Moab, Utah, Lake Powell, and later the Grand Canyon?",
+        "answer": "Colorado River",
         "groups": [
           [
             "colorado river",
             "colorado"
-          ],
-          [
-            "erosion",
-            "eroded",
-            "carved",
-            "cutting",
-            "water"
           ]
         ],
-        "required": 2
+        "required": 1,
+        "originalQuestion": "How was the Grand Canyon formed?",
+        "source": "https://www.nps.gov/glca/index.htm"
       },
       {
-        "question": "What has a higher elevation, the North Rim or South Rim of the Grand Canyon?",
-        "answer": "North Rim",
+        "question": "Which Utah county contains the Needles district of Canyonlands National Park?",
+        "answer": "San Juan County",
         "groups": [
           [
-            "north rim",
-            "north"
+            "san juan",
+            "san juan county"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What has a higher elevation, the North Rim or South Rim of the Grand Canyon?"
       },
       {
         "question": "Which gelatin dessert became Utah's official state snack in 2001?",
@@ -3427,14 +3493,17 @@
         "required": 1
       },
       {
-        "question": "What state is directly north of Utah?",
-        "answer": "Idaho",
+        "question": "Which Utah county contains Garden City and the Utah shoreline of Bear Lake?",
+        "answer": "Rich County",
         "groups": [
           [
-            "idaho"
+            "rich county",
+            "rich"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What state is directly north of Utah?",
+        "source": "https://stateparks.utah.gov/parks/bear-lake/"
       }
     ]
   },
@@ -3442,7 +3511,7 @@
     "id": 42,
     "questions": [
       {
-        "question": "How are the bridges formed?",
+        "question": "How were the natural stone bridges at Utah’s Natural Bridges National Monument formed?",
         "answer": "Flowing water eroded through sandstone in stream meanders",
         "groups": [
           [
@@ -3458,17 +3527,19 @@
             "cut"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "How are the bridges formed?"
       },
       {
-        "question": "How many main bridges are there?",
+        "question": "How many main bridges are protected at Utah’s Natural Bridges National Monument?",
         "answer": "Three",
         "groups": [
           [
             "@3"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How many main bridges are there?"
       },
       {
         "question": "Is Bridge View Drive a one-way scenic loop or a two-way road?",
@@ -3483,14 +3554,16 @@
         "originalQuestion": "The loop to see the bridges, do you drive it clockwise, counter-clockwise, or either way?"
       },
       {
-        "question": "What state can you see south of Monument Valley?",
-        "answer": "Arizona",
+        "question": "Which Utah town on US-163 sits beside the San Juan River just north of Monument Valley?",
+        "answer": "Mexican Hat, Utah",
         "groups": [
           [
-            "arizona"
+            "mexican hat"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What state can you see south of Monument Valley?",
+        "source": "https://www.visitutah.com/places-to-go/cities-and-towns/mexican-hat"
       },
       {
         "question": "What did the Seagulls eat that saved the early settlers in the Salt Lake Valley?",
@@ -3567,24 +3640,28 @@
         "originalQuestion": "How many national monuments are there in Utah?"
       },
       {
-        "question": "What rock is used in Navajo jewelry?",
+        "question": "Which blue-green stone is traditional in Navajo jewelry made in southeastern Utah?",
         "answer": "Turquoise",
         "groups": [
           [
             "turquoise"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What rock is used in Navajo jewelry?"
       },
       {
-        "question": "What state is directly west of Utah?",
-        "answer": "Nevada",
+        "question": "Which western Utah county contains the Bonneville Salt Flats and Wendover?",
+        "answer": "Tooele County",
         "groups": [
           [
-            "nevada"
+            "tooele",
+            "tooele county"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What state is directly west of Utah?",
+        "source": "https://www.blm.gov/visit/bonneville-salt-flats"
       }
     ]
   },
@@ -3592,19 +3669,15 @@
     "id": 44,
     "questions": [
       {
-        "question": "Name one resource that is now locked away and can't be mined in the Grand Staircase National Monument.",
-        "answer": "Coal (also coal-bed methane and other minerals)",
+        "question": "Which fossil fuel occurs in the Kaiparowits Plateau area of Utah’s Grand Staircase-Escalante region?",
+        "answer": "Coal",
         "groups": [
           [
-            "coal",
-            "methane",
-            "coal bed methane",
-            "minerals",
-            "oil",
-            "gas"
+            "coal"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Name one resource that is now locked away and can't be mined in the Grand Staircase National Monument."
       },
       {
         "question": "Name one hike in the Grand Staircase National Monument",
@@ -3629,18 +3702,15 @@
         "required": 1
       },
       {
-        "question": "Is \"The Wave\" inside the Grand Staircase National Monument?",
-        "answer": "No; The Wave is in Vermilion Cliffs National Monument in Arizona",
+        "question": "Which Utah town is the namesake of the Escalante Canyons and is a gateway to Grand Staircase-Escalante?",
+        "answer": "Escalante, Utah",
         "groups": [
           [
-            "no",
-            "false",
-            "vermilion cliffs",
-            "vermilion cliffs national monument",
-            "arizona"
+            "escalante"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Is \"The Wave\" inside the Grand Staircase National Monument?"
       },
       {
         "question": "What professional Soccer team is in Utah?",
@@ -3656,21 +3726,19 @@
         "required": 1
       },
       {
-        "question": "Name a Pop Music group from Utah.",
-        "answer": "Imagine Dragons, Neon Trees, The Osmonds, One Voice Children's Choir, The Aces, The Piano Guys",
+        "question": "Name a popular music group with roots in Utah.",
+        "answer": "Examples: Neon Trees, The Osmonds, The Aces, The Piano Guys",
         "groups": [
           [
-            "imagine dragons",
             "neon trees",
             "osmonds",
             "osmond",
             "the aces",
-            "piano guys",
-            "one voice",
-            "mormon tabernacle choir"
+            "piano guys"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Name a Pop Music group from Utah."
       },
       {
         "question": "What is between Lehi and Draper called?",
@@ -3739,7 +3807,7 @@
         "required": 1
       },
       {
-        "question": "This 5,000 square foot home and gift shop is carved into a big sandstone outcropping.",
+        "question": "Which famous carved sandstone home and gift shop is located near Moab, Utah?",
         "answer": "Hole N' the Rock near Moab",
         "groups": [
           [
@@ -3748,7 +3816,8 @@
             "hole n rock"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "This 5,000 square foot home and gift shop is carved into a big sandstone outcropping."
       },
       {
         "question": "Name one of Utah's two U.S. senators serving in 2026.",
@@ -3796,7 +3865,7 @@
         "required": 1
       },
       {
-        "question": "Did opening the Hole-in-the-Rock route take only a day, or many weeks of labor?",
+        "question": "Did Utah’s Hole-in-the-Rock pioneers open their route in a day, or after weeks of labor?",
         "answer": "Several months were spent opening the route; the descent itself was in 1880",
         "groups": [
           [
@@ -3807,10 +3876,13 @@
           ]
         ],
         "required": 1,
-        "originalQuestion": "How long did the settlers use Hole in the Rock?"
+        "originalQuestion": "How long did the settlers use Hole in the Rock?",
+        "priorQuestions": [
+          "Did opening the Hole-in-the-Rock route take only a day, or many weeks of labor?"
+        ]
       },
       {
-        "question": "Before Microsoft Office became dominant, the most commonly used office typing software was what?",
+        "question": "Which word-processing program was developed by Utah County computer innovators in the early personal-computer era?",
         "answer": "WordPerfect",
         "groups": [
           [
@@ -3818,7 +3890,12 @@
             "word perfect"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Before Microsoft Office became dominant, the most commonly used office typing software was what?",
+        "source": "https://ilovehistory.utah.gov/post/utahs-computer-innovators/",
+        "priorQuestions": [
+          "Which word processing program was developed by a company based in Orem, Utah, before Microsoft Word became dominant?"
+        ]
       },
       {
         "question": "This farm in Juab country grows a lot of lavender.",
@@ -3881,14 +3958,15 @@
         "required": 3
       },
       {
-        "question": "When was the Flaming Gorge Dam completed?",
+        "question": "In what year was Flaming Gorge Dam, located in northeastern Utah, completed?",
         "answer": "1964 (construction completed in 1964; power in 1963)",
         "groups": [
           [
             "@1963..1964"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "When was the Flaming Gorge Dam completed?"
       },
       {
         "question": "About how long (in miles) is Flaming Gorge reservoir?",
@@ -3941,59 +4019,67 @@
     "id": 48,
     "questions": [
       {
-        "question": "Name two movies that were filmed in Monument Valley.",
-        "answer": "Stagecoach, The Searchers, Forrest Gump, Back to the Future III, The Lone Ranger, etc.",
+        "question": "Name two films that were filmed at locations in Utah.",
+        "answer": "Examples: Footloose, High School Musical, The World’s Fastest Indian, Butch Cassidy and the Sundance Kid, The Searchers, Forrest Gump, Stagecoach",
         "groups": [
           [
-            "stagecoach"
+            "footloose"
           ],
           [
-            "the searchers",
-            "searchers"
+            "high school musical"
+          ],
+          [
+            "worlds fastest indian",
+            "world s fastest indian"
+          ],
+          [
+            "butch cassidy and the sundance kid",
+            "butch cassidy"
+          ],
+          [
+            "searchers",
+            "the searchers"
           ],
           [
             "forrest gump",
             "forest gump"
           ],
           [
-            "back to the future iii",
-            "back to the future 3"
+            "stagecoach"
           ],
           [
             "the lone ranger",
             "lone ranger"
           ],
           [
-            "she wore a yellow ribbon"
+            "the covered wagon"
           ],
           [
-            "the eiger sanction"
-          ],
-          [
-            "once upon a time in the west"
+            "deadwood coach"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "Name two movies that were filmed in Monument Valley.",
+        "source": "https://www.visitutah.com/articles/movies-filmed-in-utah"
       },
       {
-        "question": "What are the two monuments that are most famous called?",
-        "answer": "East Mitten and West Mitten buttes",
+        "question": "What shape of hat does the distinctive rock formation just outside Mexican Hat, Utah resemble?",
+        "answer": "A sombrero (wide-brimmed hat)",
         "groups": [
           [
-            "east mitten",
-            "east mitten butte",
-            "east"
-          ],
-          [
-            "west mitten",
-            "west mitten butte",
-            "west"
+            "sombrero",
+            "hat",
+            "wide brim",
+            "wide brimmed hat",
+            "mexican hat"
           ]
         ],
-        "required": 2
+        "required": 1,
+        "originalQuestion": "What are the two monuments that are most famous called?",
+        "source": "https://www.visitutah.com/places-to-go/cities-and-towns/mexican-hat"
       },
       {
-        "question": "What indian nation owns Monument Valley?",
+        "question": "Which Tribal Nation manages Monument Valley Navajo Tribal Park along the Utah–Arizona border?",
         "answer": "Navajo Nation",
         "groups": [
           [
@@ -4001,7 +4087,8 @@
             "dine"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What indian nation owns Monument Valley?"
       },
       {
         "question": "What is the largest indian tribe in Utah?",
@@ -4042,7 +4129,7 @@
     "id": 49,
     "questions": [
       {
-        "question": "Name one of the three tribes that contributed to Newspaper Rock.",
+        "question": "Name one Indigenous culture represented in the rock art at Utah’s Newspaper Rock.",
         "answer": "Ancestral Pueblo, Fremont, Ute or Navajo peoples",
         "groups": [
           [
@@ -4054,7 +4141,8 @@
             "navajo"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Name one of the three tribes that contributed to Newspaper Rock."
       },
       {
         "question": "Is there a fee to view Newspaper rock?",
@@ -4139,7 +4227,7 @@
         "required": 1
       },
       {
-        "question": "What happens to Topaz when left in the sun?",
+        "question": "What happens to amber-colored topaz from Utah’s Topaz Mountain when it is exposed to sunlight?",
         "answer": "Amber topaz fades or becomes colorless in sunlight",
         "groups": [
           [
@@ -4153,27 +4241,24 @@
             "bleach"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What happens to Topaz when left in the sun?"
       },
       {
-        "question": "Name one natural or treated color of topaz.",
-        "answer": "Topaz can occur in many colors, including colorless, yellow, amber, pink and blue",
+        "question": "Which mountain range in western Utah contains Topaz Mountain?",
+        "answer": "Thomas Range",
         "groups": [
           [
-            "many",
-            "multiple",
-            "various",
-            "clear",
-            "colorless",
-            "yellow",
-            "amber",
-            "pink",
-            "blue",
-            "brown"
+            "thomas range",
+            "thomas mountains"
           ]
         ],
         "required": 1,
-        "originalQuestion": "How many colors can Topaz be?"
+        "originalQuestion": "How many colors can Topaz be?",
+        "priorQuestions": [
+          "Name one natural or treated color of topaz."
+        ],
+        "source": "https://ugspub.nr.utah.gov/publications/misc_pubs/MP-87-6.pdf"
       },
       {
         "question": "Which two universities traditionally compete for the Old Wagon Wheel football trophy?",
@@ -4192,18 +4277,20 @@
         "originalQuestion": "Who currently holds the College Football \"Wagon Wheel\"?"
       },
       {
-        "question": "Where did Forest Gump stop his long run?",
-        "answer": "Monument Valley, on US-163 near Mexican Hat",
+        "question": "Which Utah highway passes the famous Forrest Gump Point overlooking Monument Valley?",
+        "answer": "US-163",
         "groups": [
           [
-            "monument valley",
             "us 163",
+            "u s 163",
             "highway 163",
-            "mexican hat",
-            "forrest gump point"
+            "route 163",
+            "@163"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Where did Forest Gump stop his long run?",
+        "source": "https://www.visitutah.com/articles/selfie-at-forrest-gump-point"
       },
       {
         "question": "Where was cotton first grown in Utah?",
@@ -4226,32 +4313,35 @@
     "id": 51,
     "questions": [
       {
-        "question": "What are the rocks of the Wave made of?",
+        "question": "Which type of sandstone is the source of the sand at Utah’s Coral Pink Sand Dunes?",
         "answer": "Navajo sandstone",
         "groups": [
           [
-            "sandstone",
-            "navajo sandstone"
+            "navajo sandstone",
+            "sandstone"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What are the rocks of the Wave made of?",
+        "source": "https://stateparks.utah.gov/parks/coral-pink/history/"
       },
       {
-        "question": "How do you get reservations to hike the Wave?",
-        "answer": "Obtain a permit through the BLM lottery on Recreation.gov",
+        "question": "Which famous hike in Utah’s Zion National Park requires a permit for the final chains section?",
+        "answer": "Angels Landing",
         "groups": [
           [
-            "lottery",
-            "permit",
-            "recreation gov",
-            "blm"
+            "angels landing",
+            "angel s landing",
+            "angel landing"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How do you get reservations to hike the Wave?",
+        "source": "https://www.nps.gov/zion/planyourvisit/angels-landing-hiking-permits.htm"
       },
       {
-        "question": "When hiking the Wave, what should you take with you?",
-        "answer": "Plenty of water and navigation equipment (map or GPS), plus sun protection",
+        "question": "Name one important item to carry when hiking remote desert trails in southern Utah.",
+        "answer": "Water, navigation equipment, sun protection or other appropriate essentials",
         "groups": [
           [
             "water",
@@ -4261,10 +4351,14 @@
             "navigation",
             "sun protection",
             "sunscreen",
-            "hat"
+            "hat",
+            "first aid",
+            "food"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "When hiking the Wave, what should you take with you?",
+        "source": "https://www.nps.gov/zion/planyourvisit/angels-landing-hiking-permits.htm"
       },
       {
         "question": "Name three game birds that are hunted in Utah.",
@@ -4479,7 +4573,7 @@
         "originalQuestion": "How many state parks are there in Utah?"
       },
       {
-        "question": "Where does the Salt Lake Real soccer team play?",
+        "question": "In which Utah stadium or city does Real Salt Lake play its home soccer matches?",
         "answer": "America First Field, Sandy (formerly Rio Tinto Stadium)",
         "groups": [
           [
@@ -4489,7 +4583,8 @@
             "sandy"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Where does the Salt Lake Real soccer team play?"
       },
       {
         "question": "What are three ways electricity is produced in Utah?",
@@ -4527,44 +4622,42 @@
     "id": 54,
     "questions": [
       {
-        "question": "Where were the immigrants headed before they were ambushed?",
-        "answer": "California",
+        "question": "In which southwestern Utah county is the Mountain Meadows memorial located?",
+        "answer": "Washington County",
         "groups": [
           [
-            "california"
+            "washington county",
+            "washington"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Where were the immigrants headed before they were ambushed?"
       },
       {
-        "question": "Who ambushed the immigrants?",
-        "answer": "Local militia members and some Indigenous participants; historical responsibility rests with militia leaders",
+        "question": "Which Utah state highway passes near Mountain Meadows between St. George and Enterprise?",
+        "answer": "SR-18",
         "groups": [
           [
-            "militia",
-            "local militia",
-            "mormon militia",
-            "utah territorial militia",
-            "iron county militia"
+            "sr 18",
+            "state route 18",
+            "highway 18",
+            "@18"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Who ambushed the immigrants?"
       },
       {
-        "question": "What was the cause of tension between the immigrants and the locals?",
-        "answer": "Utah War tensions, fears of federal troops, suspicion, and escalating conflict",
+        "question": "What Utah city is the county seat of Washington County, south of Mountain Meadows?",
+        "answer": "St. George",
         "groups": [
           [
-            "utah war",
-            "tension",
-            "suspicion",
-            "federal troops",
-            "army",
-            "fear",
-            "conflict"
+            "st george",
+            "saint george"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What was the cause of tension between the immigrants and the locals?"
       },
       {
         "question": "What was mined in the Tintic mining district?",
@@ -4607,7 +4700,7 @@
         "required": 1
       },
       {
-        "question": "Name one location of a fish hatchery.",
+        "question": "Name one Utah location with a state or federal fish hatchery.",
         "answer": "Fish hatcheries include Springville, Midway, Kamas, Loa, Mammoth Creek, Garrison, Egan, Fountain Green, Mantua, Logan",
         "groups": [
           [
@@ -4624,7 +4717,8 @@
             "jones hole"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Name one location of a fish hatchery."
       }
     ]
   },
@@ -4705,15 +4799,17 @@
         "originalQuestion": "What is the #1 attraction in Utah?"
       },
       {
-        "question": "Who was abducted by Brian Mitchell in 2002?",
-        "answer": "Elizabeth Smart",
+        "question": "Which Utah river does Coyote Gulch drain into?",
+        "answer": "Escalante River",
         "groups": [
           [
-            "elizabeth smart",
-            "smart"
+            "escalante river",
+            "escalante"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Who was abducted by Brian Mitchell in 2002?",
+        "source": "https://www.nps.gov/glca/planyourvisit/floating-the-escalante-river.htm"
       }
     ]
   },
@@ -4749,16 +4845,21 @@
         "required": 1
       },
       {
-        "question": "Which major river does Dark Canyon drain into?",
-        "answer": "Dark Canyon drains toward the Colorado River",
+        "question": "Which national forest in southeastern Utah includes Dark Canyon Wilderness?",
+        "answer": "Manti-La Sal National Forest",
         "groups": [
           [
-            "colorado river",
-            "colorado"
+            "manti la sal",
+            "manti lasal",
+            "manti la sal national forest"
           ]
         ],
         "required": 1,
-        "originalQuestion": "About how far is the entrance to dark canyon to Lake Powell?"
+        "originalQuestion": "About how far is the entrance to dark canyon to Lake Powell?",
+        "priorQuestions": [
+          "Which major river does Dark Canyon drain into?"
+        ],
+        "source": "https://www.fs.usda.gov/Internet/FSE_DOCUMENTS/stelprdb5370798.pdf"
       },
       {
         "question": "Where is the Utah State Correctional facility?",
@@ -4849,7 +4950,7 @@
         "required": 1
       },
       {
-        "question": "During World War II, what language was used for secret mesages?",
+        "question": "Which Indigenous language spoken by Navajo communities in southeastern Utah was used by World War II Code Talkers?",
         "answer": "Navajo",
         "groups": [
           [
@@ -4857,10 +4958,11 @@
             "dine"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "During World War II, what language was used for secret mesages?"
       },
       {
-        "question": "What festival is held yearly in Provo?",
+        "question": "Which annual Independence Day celebration is held in Provo, Utah?",
         "answer": "America's Freedom Festival",
         "groups": [
           [
@@ -4869,7 +4971,8 @@
             "america s freedom festival"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What festival is held yearly in Provo?"
       },
       {
         "question": "What city holds \"Strawberry Days\"?",
@@ -4913,17 +5016,16 @@
         "originalQuestion": "What is the population of Navajo Mountain?"
       },
       {
-        "question": "Where is the closest airport to Navajo Mountain? (That a small plane can land at)",
-        "answer": "Navajo Mountain Airport (Navajo Mountain airstrip)",
+        "question": "Which reservoir lies close to Navajo Mountain on the Utah side of the state line?",
+        "answer": "Lake Powell",
         "groups": [
           [
-            "navajo mountain airport",
-            "navajo mountain airstrip",
-            "navajo mountain",
-            "page airport"
+            "lake powell",
+            "powell"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Where is the closest airport to Navajo Mountain? (That a small plane can land at)"
       },
       {
         "question": "What Utah city is home to Onion Days?",
@@ -5013,14 +5115,15 @@
         "required": 1
       },
       {
-        "question": "Regarding land, what does BLM stand for?",
+        "question": "What does BLM stand for, the agency that manages extensive public lands in Utah?",
         "answer": "Bureau of Land Management",
         "groups": [
           [
             "bureau of land management"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Regarding land, what does BLM stand for?"
       },
       {
         "question": "Which mountain range contains Mount Peale, its highest summit?",
@@ -5117,7 +5220,7 @@
     "id": 61,
     "questions": [
       {
-        "question": "How long ago did these Dinosaurs roam this area?",
+        "question": "About how long ago did the dinosaurs displayed at the Utah quarry of Dinosaur National Monument live?",
         "answer": "Around 150 million years ago",
         "groups": [
           [
@@ -5125,20 +5228,22 @@
             "@140000000..160000000"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How long ago did these Dinosaurs roam this area?"
       },
       {
-        "question": "When were fossils first discovered in this area?",
+        "question": "When were the fossils at the famous Carnegie Quarry near Jensen, Utah discovered?",
         "answer": "1909",
         "groups": [
           [
             "@1909"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "When were fossils first discovered in this area?"
       },
       {
-        "question": "What are so many located so close together?",
+        "question": "Why are so many dinosaur fossils concentrated together in the Utah quarry of Dinosaur National Monument?",
         "answer": "A river deposited and buried bones together in sediment at the quarry",
         "groups": [
           [
@@ -5154,7 +5259,8 @@
             "accumulated"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "What are so many located so close together?"
       },
       {
         "question": "What is the county seat of Summit County?",
@@ -5198,17 +5304,17 @@
     "id": 62,
     "questions": [
       {
-        "question": "What river is near rainbow bridge?",
-        "answer": "Bridge Creek, a tributary of the Colorado River",
+        "question": "Which creek carved Rainbow Bridge in southeastern Utah?",
+        "answer": "Bridge Creek",
         "groups": [
           [
             "bridge creek",
-            "colorado river",
-            "colorado",
-            "lake powell"
+            "bridge"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What river is near rainbow bridge?",
+        "source": "https://www.nps.gov/articles/nps-geodiversity-atlas-rainbow-bridge-national-monument-utah.htm"
       },
       {
         "question": "How is the best way to access Rainbow Bridge?",
@@ -5266,28 +5372,17 @@
         "required": 1
       },
       {
-        "question": "Name one Utah Olympian.",
-        "answer": "Examples: Derek Parra, Eric Heiden, Apolo Ohno, Nathan Chen, Mikaela Shiffrin (Utah training), Noelle Pikus-Pace, Joss Christensen, Ted Ligety, Steven Holcomb, Ashley Caldwell, David Boudia, Breezy Johnson",
+        "question": "Which Salt Lake City figure skater won Olympic gold in men’s singles at the 2022 Beijing Winter Olympics?",
+        "answer": "Nathan Chen",
         "groups": [
           [
-            "derek parra",
-            "eric heiden",
-            "apolo ohno",
             "nathan chen",
-            "mikaela shiffrin",
-            "noelle pikus pace",
-            "joss christensen",
-            "ted ligety",
-            "steven holcomb",
-            "ashley caldwell",
-            "david boudia",
-            "breezy johnson",
-            "shaun white",
-            "nikki stone",
-            "jeret peterson"
+            "chen"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Name one Utah Olympian.",
+        "source": "https://www.teamusa.com/profiles/nathan-chen-866079"
       }
     ]
   },
@@ -5295,7 +5390,7 @@
     "id": 63,
     "questions": [
       {
-        "question": "What ancient people lived hat Hovenweep?",
+        "question": "Which ancient people built the structures at Hovenweep on the Utah–Colorado border?",
         "answer": "Ancestral Puebloan people",
         "groups": [
           [
@@ -5305,10 +5400,11 @@
             "anasazi"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What ancient people lived hat Hovenweep?"
       },
       {
-        "question": "What does the word \"Hovenweep' mean?",
+        "question": "What does the Paiute name Hovenweep mean, the name of a national monument on Utah’s border?",
         "answer": "Deserted valley",
         "groups": [
           [
@@ -5317,10 +5413,11 @@
             "lonely valley"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What does the word \"Hovenweep' mean?"
       },
       {
-        "question": "How long ago did humans first inhabit this area?",
+        "question": "Approximately how many years ago did people first inhabit the Hovenweep area on the Utah–Colorado border?",
         "answer": "At least 10,000 years ago",
         "groups": [
           [
@@ -5329,7 +5426,8 @@
             "ten thousand"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How long ago did humans first inhabit this area?"
       },
       {
         "question": "What was the first year the women were allowed to vote in Utah?",
@@ -5401,7 +5499,7 @@
         "required": 2
       },
       {
-        "question": "How long has it taken for the Goosenecks to form?",
+        "question": "Utah State Parks describes the Goosenecks as the result of about how many million years of geological activity?",
         "answer": "300 million years of geological activity",
         "groups": [
           [
@@ -5409,7 +5507,8 @@
             "@250000000..350000000"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How long has it taken for the Goosenecks to form?"
       },
       {
         "question": "What is Utah's tallest year-round waterfall?",
@@ -5535,8 +5634,8 @@
         "originalQuestion": "What is the wettest month in Utah?"
       },
       {
-        "question": "In 1824, who became the first white man to see the Great Salt Lake? ",
-        "answer": "Jim Bridger",
+        "question": "Which mountain man is traditionally credited with visiting Utah’s Great Salt Lake in 1824?",
+        "answer": "Jim Bridger (traditional attribution; the historical priority is disputed)",
         "groups": [
           [
             "jim bridger",
@@ -5544,7 +5643,9 @@
             "bridger"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "In 1824, who became the first white man to see the Great Salt Lake? ",
+        "source": "https://historytogo.utah.gov/post/weber-john/"
       },
       {
         "question": "What \"All-you-can-eat\" eating establishment was first opened in Utah?",
@@ -5644,30 +5745,20 @@
     "id": 67,
     "questions": [
       {
-        "question": "What states make up the \"Four Corners\"?",
-        "answer": "Arizona, Colorado, New Mexico and Utah",
+        "question": "Which southeastern Utah county meets Colorado, Arizona, and New Mexico at Four Corners?",
+        "answer": "San Juan County",
         "groups": [
           [
-            "arizona",
-            "az"
-          ],
-          [
-            "colorado",
-            "co"
-          ],
-          [
-            "new mexico",
-            "nm"
-          ],
-          [
-            "utah",
-            "ut"
+            "san juan",
+            "san juan county"
           ]
         ],
-        "required": 4
+        "required": 1,
+        "originalQuestion": "What states make up the \"Four Corners\"?",
+        "source": "https://hazards.utah.gov/wp-content/uploads/San-Juan-County-Plan.pdf"
       },
       {
-        "question": "Who owns the Four Corners Monument?",
+        "question": "Which Tribal Nation manages the Four Corners Monument at Utah’s southeastern corner?",
         "answer": "Navajo Nation",
         "groups": [
           [
@@ -5675,10 +5766,11 @@
             "dine"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "Who owns the Four Corners Monument?"
       },
       {
-        "question": "What can be purchased at the Four Corners Monument?",
+        "question": "What kinds of traditional goods can visitors buy from Navajo artisans at Four Corners near southeastern Utah?",
         "answer": "Native arts, jewelry, crafts, and traditional foods",
         "groups": [
           [
@@ -5695,7 +5787,8 @@
             "turquoise"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What can be purchased at the Four Corners Monument?"
       },
       {
         "question": "Where did Utah get it's name from?",
@@ -5709,7 +5802,7 @@
         "required": 1
       },
       {
-        "question": "What is the traditional bread called?",
+        "question": "What traditional fried bread is popular in the Navajo communities of southeastern Utah?",
         "answer": "Frybread (Navajo fry bread)",
         "groups": [
           [
@@ -5719,10 +5812,11 @@
             "navajo fry bread"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is the traditional bread called?"
       },
       {
-        "question": "In the summer, what is found on somelakes that make it dangerous to swim in?",
+        "question": "What can bloom on some Utah lakes during the summer, making swimming unsafe?",
         "answer": "Harmful algal blooms (cyanobacteria)",
         "groups": [
           [
@@ -5733,7 +5827,8 @@
             "harmful algae"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "In the summer, what is found on somelakes that make it dangerous to swim in?"
       }
     ]
   },
@@ -5741,24 +5836,33 @@
     "id": 68,
     "questions": [
       {
-        "question": "When was the Glen Canyon Dam completed?",
-        "answer": "1966",
+        "question": "In what year did Glen Canyon Dam begin impounding water to create Lake Powell, which extends into Utah and Arizona?",
+        "answer": "1963",
         "groups": [
           [
-            "@1966"
+            "@1963"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "When was the Glen Canyon Dam completed?",
+        "source": "https://www.usbr.gov/uc/rm/crsp/gc/",
+        "priorQuestions": [
+          "In what year did Glen Canyon Dam begin holding back the Colorado River to form Lake Powell in Utah and Arizona?"
+        ]
       },
       {
-        "question": "How many electrical generators does the Glen Canyon Dam have?",
-        "answer": "Eight generators",
+        "question": "Which Utah marina is the southern terminal of the Lake Powell ferry, opposite Bullfrog?",
+        "answer": "Halls Crossing",
         "groups": [
           [
-            "@8"
+            "halls crossing",
+            "hall s crossing",
+            "hall crossing"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "How many electrical generators does the Glen Canyon Dam have?",
+        "source": "https://connect.udot.utah.gov/current-conditions/lake-powell-ferry-crossing/"
       },
       {
         "question": "Name three rivers that flow into Lake Powell.",
@@ -5855,8 +5959,8 @@
         "required": 1
       },
       {
-        "question": "Besides bills and coins issued by the U.S. Treasury and Mint, what else is legal tender in the state of Utah?",
-        "answer": "Gold and silver coins issued by the federal government",
+        "question": "Utah’s Specie Legal Tender Act recognizes qualifying U.S.-issued coins made from which two precious metals?",
+        "answer": "Gold and silver",
         "groups": [
           [
             "gold"
@@ -5865,33 +5969,40 @@
             "silver"
           ]
         ],
-        "required": 2
+        "required": 2,
+        "originalQuestion": "Besides bills and coins issued by the U.S. Treasury and Mint, what else is legal tender in the state of Utah?",
+        "source": "https://le.utah.gov/xcode/Title59/Chapter1/C59-1-P15_1800010118000101.pdf"
       },
       {
-        "question": "What equipment converts sunlight directly into electricity at a solar farm?",
-        "answer": "Solar photovoltaic panels",
+        "question": "What renewable energy source uses underground heat at facilities near Milford, Utah?",
+        "answer": "Geothermal energy",
         "groups": [
           [
-            "solar panels",
-            "photovoltaic",
-            "solar photovoltaic",
-            "pv"
+            "geothermal",
+            "geo thermal",
+            "heat from earth",
+            "underground heat"
           ]
         ],
         "required": 1,
-        "originalQuestion": "Where is the largest Solar Farm in Utah?"
+        "originalQuestion": "Where is the largest Solar Farm in Utah?",
+        "priorQuestions": [
+          "What equipment converts sunlight directly into electricity at a solar farm?"
+        ],
+        "source": "https://utahforge.com/"
       },
       {
-        "question": "It is illegal to do this in only two states, Utah being one of them.",
+        "question": "What activity involving wagers is generally prohibited by Utah law?",
         "answer": "Gambling",
         "groups": [
           [
             "gambling",
-            "lottery",
+            "wagering",
             "casino gambling"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "It is illegal to do this in only two states, Utah being one of them."
       }
     ]
   },
@@ -5929,17 +6040,16 @@
         "required": 1
       },
       {
-        "question": "What County is Dead Horse point in?",
-        "answer": "San Juan County (the access road also crosses Grand County)",
+        "question": "In which Utah county is the Dead Horse Point overlook itself located?",
+        "answer": "San Juan County",
         "groups": [
           [
             "san juan",
-            "san juan county",
-            "grand",
-            "grand county"
+            "san juan county"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What County is Dead Horse point in?"
       },
       {
         "question": "Where is the largest wind farm in Utah?",
@@ -6012,24 +6122,26 @@
         "required": 1
       },
       {
-        "question": "What is a large room that is circular and underground, and used for spiritual ceremonies called?",
+        "question": "What is the name of the circular underground ceremonial room found at Utah’s Edge of the Cedars Pueblo?",
         "answer": "Kiva",
         "groups": [
           [
             "kiva"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is a large room that is circular and underground, and used for spiritual ceremonies called?"
       },
       {
-        "question": "What is a Navajo house called?",
+        "question": "What is a traditional Navajo dwelling, found in Navajo communities of southeastern Utah, called?",
         "answer": "Hogan",
         "groups": [
           [
             "hogan"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "What is a Navajo house called?"
       },
       {
         "question": "Why did people first settle in Park City?",
@@ -6102,7 +6214,7 @@
         "required": 1
       },
       {
-        "question": "About how long does it take to drive East/West across the state (Evanston - Wendover)? Answer within 30 minutes",
+        "question": "Approximately how many hours does it take to drive I-80 across northern Utah, from the Wyoming state line to the Nevada state line at Wendover? (Within 30 minutes.)",
         "answer": "Approximately 2–3 hours",
         "groups": [
           [
@@ -6110,7 +6222,8 @@
             "@105..180"
           ]
         ],
-        "required": 1
+        "required": 1,
+        "originalQuestion": "About how long does it take to drive East/West across the state (Evanston - Wendover)? Answer within 30 minutes"
       },
       {
         "question": "About how long does it take to drive North/South across the state (Tremonton-Saint George)? Answer within 30 minutes",
