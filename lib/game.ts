@@ -2133,6 +2133,26 @@ const flamingI80='junction-i80-us191';
 slcMakeNode(flamingI80,'I-80 / US-191 · Rock Springs west junction',projectRoadPoint(flamingGorgeI80.junction as LonLat));
 slcSplitFreeway('evanston-rock-springs-5','rock-springs',flamingI80,80);
 addRoute('flaming-gorge',flamingI80,'Highway',flamingGorgeI80.us191 as LonLat[],flamingGorgeI80.durationMinutes,'flaming-gorge-i80');
+// Use Bear Lake's destination star as the actual US-89/SR-30 Garden City
+// intersection (UDOT Functional Class 0030PM at its US-89 endpoint).
+// The old separate marina destination spur and duplicated Logan approach
+// are unnecessary once the star is the junction itself.
+const bearTown='garden-city',bearStar='bear-lake',bearMarina='junction-us89-bear-lake-marina';
+const bearTownPoint=projectRoadPoint([-111.39341326795423,41.9466589824647]);
+const bearWest=repairSegment('logan-garden-city-2',bearTown,'Highway');
+const bearSouth=repairSegment('evanston-garden-city-4',bearTown,'State road');
+const bearNorth=repairJoined(bearTown,bearMarina,'garden-city-preston-1','Highway');
+const bearDuplicate=['logan-bear-lake-1','logan-bear-lake-2','logan-bear-lake-3'];
+for(const segment of roadMapSegments.filter(s=>[bearTown,bearStar,bearMarina,...bearDuplicate].some(id=>s.a===id||s.b===id)))slcRemoveSegment(segment);
+slcMakeNode(bearStar,'Bear Lake · US-89 / SR-30 Garden City junction',bearTownPoint);
+const bearHub=hubs.findIndex(([id])=>id===bearStar);
+if(bearHub>=0){const [id,name]=hubs[bearHub];hubs[bearHub]=[id,name,bearTownPoint.x,bearTownPoint.y];}
+slcAddSegment('logan-garden-city-2',bearStar,'Highway',repairOriented(bearWest,'logan-garden-city-2'),bearWest.estimatedMinutes??16);
+slcAddSegment(bearStar,'garden-city-preston-1','Highway',bearNorth.points,bearNorth.minutes);
+slcAddSegment('evanston-garden-city-4',bearStar,'State road',repairOriented(bearSouth,'evanston-garden-city-4'),bearSouth.estimatedMinutes??16);
+repairRetire([bearTown,bearMarina], [bearStar]);
+repairRetire(bearDuplicate,['logan','logan-garden-city-1','logan-garden-city-2',bearStar]);
+retargetedRoadDots.set('junction-bear-lake-marina-legacy',bearStar);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){

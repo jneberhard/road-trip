@@ -264,7 +264,7 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x:roadDotPosition(id)?.x??x, y:roadDotPosition(id)?.y??y, anchorX:roadDotPosition(id)?.x??x, anchorY:roadDotPosition(id)?.y??y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 // Retain useful town names even though their adjacent destination star
 // is now the single playable marker.
-for(const [id,location,text] of [['orem','uvu','Orem'],['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){
+for(const [id,location,text] of [['garden-city','bear-lake','Garden City'],['orem','uvu','Orem'],['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){
  const point=id==='orem'?destinationMarkerPositions.get(location)??spaces[location]:spaces[location];
  seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:detailedTownIds.has(id)?3:2,detail:detailedTownIds.has(id)});
 }
@@ -322,7 +322,7 @@ function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
 }
 // Reserve nearby labels for requested crowded Wasatch Front towns before
 // packing destination names, rather than pushing their names far away.
-const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper','cortez','orem','provo']);
+const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper','cortez','orem','provo','garden-city']);
 // Cortez's geographic point is correct. Its label was previously pushed
 // below the Colorado–New Mexico border by the collision solver. Reserve
 // the label before destination text and do not accept a saved placement
