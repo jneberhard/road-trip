@@ -4,10 +4,10 @@ import {SaltLakeRegionalMap} from '../components/salt-lake-regional-map';
 import {createGame} from '../lib/game';
 import {playerCarScale} from '../lib/map-display';
 import {maxMapZoom} from '../lib/map-zoom';
-assert.ok(playerCarScale(true)<=.68*.67);
-assert.ok(playerCarScale(false)<=.48*.67);
-assert.equal(playerCarScale(true,true),.65);
-assert.equal(playerCarScale(false,true),.65);
+assert.equal(playerCarScale(true),.88);
+assert.equal(playerCarScale(false),.64);
+assert.equal(playerCarScale(true,true),1.3);
+assert.equal(playerCarScale(false,true),1.3);
 for(const zoom of [1,1.5,2,6,12])for(const regional of [false,true])for(const active of [false,true]){
  assert.ok(Math.abs(playerCarScale(active,regional,zoom)*zoom-playerCarScale(active,regional))<1e-9);
 }
@@ -17,6 +17,6 @@ assert.match(markup,/width:1200%/);
 for(const i of [0,1]){
  const match=markup.match(new RegExp('data-regional-driver="'+i+'" transform="translate\\([^"]+\\) scale\\(([^)]+)\\)"'));
  assert.ok(match);
- assert.ok(Math.abs(Number(match[1])*maxMapZoom-.65)<1e-9);
+ assert.ok(Math.abs(Number(match[1])*maxMapZoom-1.3)<1e-9);
 }
-console.log('Smaller active/inactive cars, regional player markers and 12x zoom render verified.');
+console.log('Double-size active/inactive cars with constant on-screen size, regional player markers and 12x zoom render verified.');

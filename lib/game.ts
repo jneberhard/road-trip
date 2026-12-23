@@ -1,3 +1,4 @@
+import cedarI15Mainline from './cedar-i15-mainline.json';
 import utahCountyCorridor from './utah-county-corridor.json';
 import templeSquareNorth from './temple-square-north.json';
 import moabShared from './moab-shared-corridor.json';
@@ -34,6 +35,7 @@ import sanJuanRiver from './san-juan-river.json';
 import coloradoRiver from './colorado-river.json';
 import greenRiver from './green-river.json';
 import flamingGorgeShoreline from './flaming-gorge-shoreline.json';
+import canyonlandsNeedles from './canyonlands-needles.json';
 import flamingGorgeI80 from './flaming-gorge-i80.json';
 import priceRiver from './price-river.json';
 import sevierRiver from './sevier-river.json';
@@ -2133,13 +2135,102 @@ const flamingI80='junction-i80-us191';
 slcMakeNode(flamingI80,'I-80 / US-191 · Rock Springs west junction',projectRoadPoint(flamingGorgeI80.junction as LonLat));
 slcSplitFreeway('evanston-rock-springs-5','rock-springs',flamingI80,80);
 addRoute('flaming-gorge',flamingI80,'Highway',flamingGorgeI80.us191 as LonLat[],flamingGorgeI80.durationMinutes,'flaming-gorge-i80');
+// Use Bear Lake's destination star as the actual US-89/SR-30 Garden City
+// intersection (UDOT Functional Class 0030PM at its US-89 endpoint).
+// The old separate marina destination spur and duplicated Logan approach
+// are unnecessary once the star is the junction itself.
+const bearTown='garden-city',bearStar='bear-lake',bearMarina='junction-us89-bear-lake-marina';
+const bearTownPoint=projectRoadPoint([-111.39341326795423,41.9466589824647]);
+const bearWest=repairSegment('logan-garden-city-2',bearTown,'Highway');
+const bearSouth=repairSegment('evanston-garden-city-4',bearTown,'State road');
+const bearNorth=repairJoined(bearTown,bearMarina,'garden-city-preston-1','Highway');
+const bearDuplicate=['logan-bear-lake-1','logan-bear-lake-2','logan-bear-lake-3'];
+for(const segment of roadMapSegments.filter(s=>[bearTown,bearStar,bearMarina,...bearDuplicate].some(id=>s.a===id||s.b===id)))slcRemoveSegment(segment);
+slcMakeNode(bearStar,'Bear Lake · US-89 / SR-30 Garden City junction',bearTownPoint);
+const bearHub=hubs.findIndex(([id])=>id===bearStar);
+if(bearHub>=0){const [id,name]=hubs[bearHub];hubs[bearHub]=[id,name,bearTownPoint.x,bearTownPoint.y];}
+slcAddSegment('logan-garden-city-2',bearStar,'Highway',repairOriented(bearWest,'logan-garden-city-2'),bearWest.estimatedMinutes??16);
+slcAddSegment(bearStar,'garden-city-preston-1','Highway',bearNorth.points,bearNorth.minutes);
+slcAddSegment('evanston-garden-city-4',bearStar,'State road',repairOriented(bearSouth,'evanston-garden-city-4'),bearSouth.estimatedMinutes??16);
+repairRetire([bearTown,bearMarina], [bearStar]);
+repairRetire(bearDuplicate,['logan','logan-garden-city-1','logan-garden-city-2',bearStar]);
+retargetedRoadDots.set('junction-bear-lake-marina-legacy',bearStar);
+// Cedar City's destination is a through-stop on I-15. The previous
+// merged city marker used the green urban access road north of SUU; that
+// incorrectly required a scenario card during a freeway journey. Align the
+// two blue segments with the official UDOT I-15 northbound mainline.
+const cedarSouthI15='st-george-cedar-city-2';
+const cedarOldSouthRoad=repairSegment(cedarSouthI15,'suu','Freeway');
+const cedarOldNorthRoad=repairSegment('suu',cedarAccess,'State road');
+slcRemoveSegment(cedarOldSouthRoad);slcRemoveSegment(cedarOldNorthRoad);
+const cedarSuuI15=projectRoadPoint(cedarI15Mainline.suuInterstate as LonLat);
+const cedarI15NorthPoint=projectRoadPoint(cedarI15Mainline.northJunction as LonLat);
+ucHubPoint('suu','Southern Utah University · I-15',cedarSuuI15);
+slcMakeNode(cedarAccess,'I-15 · North Cedar City junction',cedarI15NorthPoint);
+const cedarI15SouthPath=projectPath(cedarI15Mainline.south as LonLat[]);
+const cedarI15NorthPath=projectPath(cedarI15Mainline.north as LonLat[]);
+const cedarI15TravelMinutes=20.73;
+const cedarI15SouthMinutes=cedarI15TravelMinutes*segmentLength(cedarI15SouthPath)/(segmentLength(cedarI15SouthPath)+segmentLength(cedarI15NorthPath));
+slcAddSegment(cedarSouthI15,'suu','Freeway',cedarI15SouthPath,cedarI15SouthMinutes,15);
+slcAddSegment('suu',cedarAccess,'Freeway',cedarI15NorthPath,cedarI15TravelMinutes-cedarI15SouthMinutes,15);
+// East Zion follows SR-9 to its actual terminus at US-89 Mount Carmel
+// Junction. Reuse dot 464 as the common intersection, remove the overlapping
+// US-89 copy from the Panguitch route, and make red/green changes real.
+const mountCarmel='zion-kanab-2',mountCarmelDuplicate='panguitch-kanab-4';
+const mountCarmelPoint=projectRoadPoint([-112.68111972409415,37.223228589864966]);
+const zionWest=repairSegment('zion','zion-kanab-1','Highway');
+const zionToKanab=repairJoined('zion-kanab-1',mountCarmel,'fort-kanab','Highway');
+const [zionToCarmel]=splitAtPoint(zionToKanab.points,mountCarmelPoint);
+const carmelMain=repairJoined('panguitch-kanab-3',mountCarmelDuplicate,'junction-us89-hancock','Highway');
+const [carmelNorth,carmelSouth]=splitAtPoint(carmelMain.points,mountCarmelPoint);
+slcRemoveSegment(zionWest);
+slcMakeNode(mountCarmel,'US-89 / SR-9 · Mount Carmel Junction',mountCarmelPoint);
+slcAddSegment('zion','zion-kanab-1','State road',repairOriented(zionWest,'zion'),zionWest.estimatedMinutes??16);
+slcAddSegment('zion-kanab-1',mountCarmel,'State road',zionToCarmel,zionToKanab.minutes*segmentLength(zionToCarmel)/segmentLength(zionToKanab.points));
+const carmelNorthMinutes=carmelMain.minutes*segmentLength(carmelNorth)/(segmentLength(carmelNorth)+segmentLength(carmelSouth));
+slcAddSegment('panguitch-kanab-3',mountCarmel,'Highway',carmelNorth,carmelNorthMinutes);
+slcAddSegment(mountCarmel,'junction-us89-hancock','Highway',carmelSouth,carmelMain.minutes-carmelNorthMinutes);
+repairRetire([mountCarmelDuplicate],[mountCarmel,'junction-us89-hancock']);
+// Every I-15 driver must pass the real Exit 16 SR-9 junction. A former
+// direct St. George–Cedar City edge bypassed the two interstate exits while
+// the old Hurricane/Enterprise route made those exits a dead-end detour.
+const zionI15Exit='interstate-access-hurricane--hurricane-enterprise-1--1';
+const enterpriseI15Exit='interstate-access-hurricane-enterprise-1--hurricane-enterprise-2--1';
+const i15StGeorgeNorth='st-george-cedar-city-1';
+const oldStGeorgeThrough=repairSegment('st-george',i15StGeorgeNorth,'Freeway');
+const stGeorgeThrough=repairOriented(oldStGeorgeThrough,'st-george');
+const enterpriseOnI15=ucNearestOnLine(stGeorgeThrough,spaces[enterpriseI15Exit]);
+const [stGeorgeToEnterprise,afterEnterprise]=splitAtPoint(stGeorgeThrough,enterpriseOnI15);
+const zionOnI15=ucNearestOnLine(afterEnterprise,projectRoadPoint([-113.45249218147447,37.16778285739678]));
+const [enterpriseToZion,zionToCedar]=splitAtPoint(afterEnterprise,zionOnI15);
+for(const segment of [oldStGeorgeThrough,repairSegment('st-george',zionI15Exit,'Freeway'),repairSegment(zionI15Exit,enterpriseI15Exit,'Freeway')])slcRemoveSegment(segment);
+slcMakeNode(enterpriseI15Exit,'I-15 · St. George / Enterprise access',enterpriseOnI15);
+slcMakeNode(zionI15Exit,'I-15 / SR-9 · Exit 16, Zion National Park',zionOnI15);
+const stGeorgeLength=segmentLength(stGeorgeThrough),stGeorgeMinutes=oldStGeorgeThrough.estimatedMinutes??17;
+for(const [a,b,path] of [['st-george',enterpriseI15Exit,stGeorgeToEnterprise],[enterpriseI15Exit,zionI15Exit,enterpriseToZion],[zionI15Exit,i15StGeorgeNorth,zionToCedar]] as [string,string,MapPoint[]][]){
+ slcAddSegment(a,b,'Freeway',path,stGeorgeMinutes*segmentLength(path)/stGeorgeLength,15);
+}
+// The hidden duplicate Page-to-Monument-Valley path included the same
+// color-changing junction as the visible Page–Kayenta corridor. Use one
+// shared real road and one junction everywhere along this approach.
+for(const n of [1,2,3,5,6])mergeDuplicateJunction('page-kayenta-'+n,'page-monument-valley-'+n);
+// Canyonlands' Needles district is a separate access point for the same
+// park. Follow SR-211 west from the existing Newspaper Rock stop, then
+// BLM/County Road 1291 to the actual Needles Visitor Center; there is no
+// paved road between the two districts.
+const needlesStar='canyonlands-needles',needlesJunction='junction-sr211-needles';
+spaces[needlesStar]={id:needlesStar,name:'Canyonlands · Needles',hub:true,...projectRoadPoint(canyonlandsNeedles.visitorCenter as LonLat)};
+slcMakeNode(needlesJunction,'SR-211 / National Park Highway · Needles approach',projectRoadPoint(canyonlandsNeedles.junction as LonLat));
+addRoute('newspaper-rock',needlesJunction,'State road',canyonlandsNeedles.state as LonLat[],canyonlandsNeedles.stateMinutes,'newspaper-rock-needles');
+slcAddSegment(needlesJunction,needlesStar,'County road',projectPath(canyonlandsNeedles.local as LonLat[]),canyonlandsNeedles.localMinutes);
+spaces.canyonlands.name='Canyonlands · Island in the Sky';
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
  const candidates=neighborsBySpace.get(from)??[];
  candidates.push({...edge,to});neighborsBySpace.set(from,candidates);
 }
-for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.to)).size>=3)boardJunctionIds.add(id);
+for(const [id,adjacent] of neighborsBySpace)if(new Set(adjacent.map(edge=>edge.to)).size>=3||new Set(adjacent.map(edge=>edge.road)).size>=2)boardJunctionIds.add(id);
 // All road junctions are ordinary round dots. Their graph connectivity
 // and cone eligibility are independent of marker shape.
 export const displayJunctionIds=new Set<string>();
@@ -2211,7 +2302,7 @@ export const destinationLocations=[
  'dinosaur-nm','rainbow-bridge','hovenweep','goosenecks','san-rafael-swell','wilberg-mine','four-corners','glen-canyon-dam','goblin-valley','dead-horse-point',
  'blanding','fremont-indian','usu','uofu','weber-state','uvu','byu','snow-college','suu','utah-tech',
 ] as const;
-export const destinations=cards.map(card=>({id:card.id,hub:destinationLocations[card.id-1],alternateHubs:card.id===41?['grand-canyon-south-rim']:[],type:card.id<=32?'easy' as StopType:card.id<=72?'hard' as StopType:'education' as StopType}));
+export const destinations=cards.map(card=>({id:card.id,hub:destinationLocations[card.id-1],alternateHubs:card.id===41?['grand-canyon-south-rim']:card.id===37?[needlesStar]:[],type:card.id<=32?'easy' as StopType:card.id<=72?'hard' as StopType:'education' as StopType}));
 export function destinationHubs(destination:number|typeof destinations[number]){const selected=typeof destination==='number'?destinations.find(item=>item.id===destination):destination;return selected?[selected.hub,...selected.alternateHubs]:[]}
 export const homeBases=['st-george','richfield','blanding','provo','fillmore','salt-lake-city','ogden','logan'] as const;
 export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};

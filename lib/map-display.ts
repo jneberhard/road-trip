@@ -7,9 +7,9 @@ import { bookCliffsShape, destinationHubs, destinations, homeBases, hubs, mounta
 
 export const hiddenTerrainLabels = new Set(['Tushar Mountains', 'Pavant Range', 'Wasatch Plateau', 'Wasatch Range']);
 // Compensate for map zoom so vehicles and their active-player rings retain
-// the compact on-screen size they have at the fit-to-board view.
+// the larger on-screen size they have at the fit-to-board view.
 export function playerCarScale(active:boolean,regional=false,zoom=1){
-  return (regional ? .65 : active ? .44 : .32) / Math.max(1,zoom);
+  return (regional ? 1.3 : active ? .88 : .64) / Math.max(1,zoom);
 }
 export const roadDotRadius = 1.45;
 export const roadDotColor = '#17221c';
@@ -91,7 +91,7 @@ for (let pass = 0; pass < 150; pass++) {
 // True geographic anchors and movement never change. Pick the closest free
 // half-unit position, with a 10.5-unit circle clearance to every road space
 // and the existing 17.2-unit separation between destination stars.
-const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','golden-spike','spiral-jetty','blanding','uvu','byu'];
+const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','golden-spike','spiral-jetty','blanding','uvu','byu','utah-tech','snow-canyon'];
 const southeasternRoadDots=Object.values(spaces).filter(s=>!destinationHubIds.has(s.id));
 for(const id of southeasternClearanceIds){
   const marker=displayMarkerSeeds.find(m=>m.hub===id)!;
@@ -106,6 +106,8 @@ for(const id of southeasternClearanceIds){
     if(id==='weber-state'&&dx<0)continue;
     if(id==='uvu'&&dx>0)continue;
     if(id==='byu'&&dx<0)continue;
+    if(id==='utah-tech'&&dy<0)continue;
+    if(id==='snow-canyon'&&dx>0)continue;
     if(localDots.some(p=>Math.hypot(p.x-x,p.y-y)<10.5))continue;
     if(otherMarkers.some(p=>Math.hypot(p.x-x,p.y-y)<8*2+1.25))continue;
     best={x,y,distance};
@@ -221,11 +223,12 @@ const dotDisplayList=dotDisplayIds.map(id=>({id,x:spaces[id].x,y:spaces[id].y}))
 // The Sundance intersection lies close to the Mount Timpanogos star at board
 // scale. Separate the visible junction slightly rather than relocating the
 // mountain to the wrong side of its canyon. All painted roads use this dot.
-const sundanceDot=dotDisplayList.find(dot=>dot.id==='spanish-fork-mount-timpanogos-2');
-const mountStar=destinationMarkerPositions.get('mount-timpanogos');
-if(sundanceDot&&mountStar){
-  const dx=sundanceDot.x-mountStar.x,dy=sundanceDot.y-mountStar.y,d=Math.hypot(dx,dy);
-  if(d>0&&d<10.5){sundanceDot.x=mountStar.x+dx*10.5/d;sundanceDot.y=mountStar.y+dy*10.5/d;}
+for(const [dotId,starId] of [['spanish-fork-mount-timpanogos-2','mount-timpanogos'],['interstate-access-parowan-cedar-city-1--cedar-city--1','suu']]){
+ const dot=dotDisplayList.find(dot=>dot.id===dotId),star=destinationMarkerPositions.get(starId);
+ if(dot&&star){
+  const dx=dot.x-star.x,dy=dot.y-star.y,d=Math.hypot(dx,dy);
+  if(d>0&&d<10.5){dot.x=star.x+dx*10.5/d;dot.y=star.y+dy*10.5/d;}
+ }
 }
 for(let pass=0;pass<100;pass++){
  let changed=false;
@@ -264,13 +267,13 @@ for (const [text,point] of [['SALT FLATS',[-113.73,40.81]]] as const) {
 const seeds: MapLabel[] = hubs.filter(([id]) => ((cityLabels.has(id)||detailedTownIds.has(id)) && !destinationHubIds.has(id)) || homeBases.includes(id as typeof homeBases[number])).map(([id,text,x,y]) => ({ id, text, x:roadDotPosition(id)?.x??x, y:roadDotPosition(id)?.y??y, anchorX:roadDotPosition(id)?.x??x, anchorY:roadDotPosition(id)?.y??y, location: id, priority: homeBases.includes(id as typeof homeBases[number]) ? 0 : detailedTownIds.has(id)?3:2, detail:detailedTownIds.has(id), home: homeBases.includes(id as typeof homeBases[number]) }));
 // Retain useful town names even though their adjacent destination star
 // is now the single playable marker.
-for(const [id,location,text] of [['orem','uvu','Orem'],['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){
+for(const [id,location,text] of [['garden-city','bear-lake','Garden City'],['orem','uvu','Orem'],['cedar-city','suu','Cedar City'],['kanab','fort-kanab','Kanab'],['escalante','grand-staircase','Escalante'],['farmington','lagoon','Farmington'],['heber-city','heber-valley-railroad','Heber City'],['meadow','meadow-lava-tubes','Meadow'],['cove-fort','junction-i15-i70','Cove Fort'],['fairfield','camp-floyd','Fairfield'],['layton','junction-i15-sr108','Layton']]){
  const point=id==='orem'?destinationMarkerPositions.get(location)??spaces[location]:spaces[location];
  seeds.push({id,text,location,x:point.x,y:point.y,anchorX:point.x,anchorY:point.y,priority:detailedTownIds.has(id)?3:2,detail:detailedTownIds.has(id)});
 }
 for (const destination of destinations) for (const hub of destinationHubs(destination)) {
   const point = destinationMarkerPositions.get(hub) ?? spaces[hub];
-  const name = hub==='dark-canyon'?'Dark Canyon':destination.id === 30 ? 'Yuba Lake · Yuba - SP' : destination.id === 41 ? `Grand Canyon · ${hub === 'grand-canyon' ? 'North Rim' : 'South Rim'}` : cards.find(card => card.id === destination.id)?.name ?? `Destination ${destination.id}`;
+  const name = hub==='dark-canyon'?'Dark Canyon':destination.id === 30 ? 'Yuba Lake · Yuba - SP' : destination.id === 41 ? `Grand Canyon · ${hub === 'grand-canyon' ? 'North Rim' : 'South Rim'}` : destination.id === 37 ? (hub==='canyonlands-needles'?'Canyonlands · Needles':'Canyonlands · Island in the Sky') : cards.find(card => card.id === destination.id)?.name ?? `Destination ${destination.id}`;
   seeds.push({ id: `destination-${destination.id}-${hub}`, text: name, x: point.x, y: point.y, anchorX: point.x, anchorY: point.y, location: hub, priority: 1, color: destinationColor(destination.type) });
 }
 function intersectsRoad(box: LabelBox) {
@@ -290,10 +293,17 @@ function labelBox(x: number, y: number, text: string, detail=false): LabelBox {
   const width = Math.max(12, text.length * (detail?2.35:3.15) + 4);
   return { left: x - width / 2, right: x + width / 2, top: y - 4.5, bottom: y + 2 };
 }
-function destinationLabelBox(x: number, y: number, text: string): LabelBox {
-  // Destination text is 4.3px, smaller than city text, with a 2px halo.
-  const width = Math.max(12, text.length * 2.5 + 4);
-  return { left: x - width / 2, right: x + width / 2, top: y - 3.5, bottom: y + 3.5 };
+export function mapLabelLines(text:string):string[]{
+  if(text==='Timpanogos Cave')return ['Timpanogos','Cave'];
+  if(text==='Mt. Timpanogos Hike')return ['Mt. Timpanogos','Hike'];
+  return [text];
+}
+export function destinationLabelBox(x: number, y: number, text: string): LabelBox {
+  const lines=mapLabelLines(text);
+  // Destination text is 3.6px, with a halo and measured compact line boxes.
+  const width = Math.max(12, Math.max(...lines.map(line=>line.length)) * 2.1 + 4);
+  const halfHeight=lines.length===2?5.7:3.2;
+  return { left: x - width / 2, right: x + width / 2, top: y - halfHeight, bottom: y + halfHeight };
 }
 export const placedMapLabels: MapLabel[] = [];
 const placedBoxes: LabelBox[] = [];
@@ -320,9 +330,28 @@ for (const seed of seeds) {
 function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
   return a.left < b.right + padding && a.right > b.left - padding && a.top < b.bottom + padding && a.bottom > b.top - padding;
 }
+const nearbyTimpanogosLabels=new Set(['timpanogos-cave','mount-timpanogos']);
+const saltLakePortalLabelNW=projectRoadPoint([-112.260216,40.921848]),saltLakePortalLabelSE=projectRoadPoint([-111.553188,40.414169]);
+const saltLakePortalLabelBox={left:saltLakePortalLabelNW.x,right:saltLakePortalLabelSE.x-8,top:saltLakePortalLabelNW.y,bottom:saltLakePortalLabelSE.y-6};
+// These two long destination names share a very crowded corridor. Reserve
+// nearby two-line labels before city and other destination text are packed.
+for(const seed of seeds.filter(s=>nearbyTimpanogosLabels.has(s.location)&&s.color)){
+ const b=destinationLabelBox(0,0,seed.text),hw=b.right,hh=b.bottom;
+ let best:{label:MapLabel;box:LabelBox;score:number}|undefined;
+ for(let dx=-42;dx<=42;dx+=.5)for(let dy=-30;dy<=30;dy+=.5){
+  const label={...seed,x:seed.anchorX+dx,y:seed.anchorY+dy},box=destinationLabelBox(label.x,label.y,label.text);
+  const gap=Math.hypot(Math.max(0,box.left-seed.anchorX,seed.anchorX-box.right),Math.max(0,box.top-seed.anchorY,seed.anchorY-box.bottom));
+  if(gap<7.9||gap>21.5)continue;
+  if(overlaps(box,saltLakePortalLabelBox,1)||box.left<boardBounds.x+2||box.right>boardBounds.x+boardBounds.width-2||placedBoxes.some(other=>overlaps(box,other)))continue;
+  const starConflicts=blackDotPositions.filter(dot=>Math.hypot(Math.max(0,box.left-dot.x,dot.x-box.right),Math.max(0,box.top-dot.y,dot.y-box.bottom))<dot.r+.6).length;
+  const score=starConflicts*100000+gap*4+Math.hypot(dx,dy)*.35+Number(intersectsRoad(box))*3;
+  if(!best||score<best.score)best={label,box,score};
+ }
+ if(best){placedMapLabels.push(best.label);placedBoxes.push(best.box);}
+}
 // Reserve nearby labels for requested crowded Wasatch Front towns before
 // packing destination names, rather than pushing their names far away.
-const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper','cortez','orem','provo']);
+const nearbyTownIds=new Set(['lehi','fairfield','brigham-city','ogden','layton','farmington','kaysville','draper','cortez','orem','provo','garden-city']);
 // Cortez's geographic point is correct. Its label was previously pushed
 // below the Colorado–New Mexico border by the collision solver. Reserve
 // the label before destination text and do not accept a saved placement
@@ -347,23 +376,25 @@ for(const townSeed of seeds.filter(seed=>nearbyTownIds.has(seed.id)).sort((a,b)=
 // Keep a destination's text edge within 22 map units of its marker. Roads
 // are a soft constraint so a busy junction cannot send its name far away.
 const destinationCandidates = new Map<number, { label: MapLabel; box: LabelBox; score: number }[]>();
-for (const seed of seeds.filter(seed => seed.color).sort((a,b) => a.text.localeCompare(b.text))) {
-  if (pinnedLabelDirections[seed.location]) continue;
+
+for (const seed of seeds.filter(seed => seed.color).sort((a,b) => Number(nearbyTimpanogosLabels.has(b.location))-Number(nearbyTimpanogosLabels.has(a.location))||a.text.localeCompare(b.text))) {
+  if (pinnedLabelDirections[seed.location]||nearbyTimpanogosLabels.has(seed.location)&&placedMapLabels.some(l=>l.id===seed.id)) continue;
   const halfWidth = (destinationLabelBox(0, 0, seed.text).right - destinationLabelBox(0, 0, seed.text).left) / 2;
   const candidates: { label: MapLabel; box: LabelBox; score: number }[] = [];
-  for (const gap of [11, 15, 19, 21]) {
+  for (const gap of (seed.location==='soldier-hollow'?[9,11,13,15,17,19,21]:[11, 15, 19, 21])) {
     const offsets = [
       ...[-1, 1].flatMap(side => [0, -halfWidth / 2, halfWidth / 2].map(dx => [dx, side * (gap + 3)])),
-      ...[-1, 1].flatMap(side => [0, -8, 8].map(dy => [side * (halfWidth + gap), dy])),
+      ...[-1, 1].flatMap(side => (seed.location==='soldier-hollow'?[0,-5,5,-8,8,-12,12]:[0,-8,8]).map(dy => [side * (halfWidth + gap), dy])),
     ];
     for (const [dx, dy] of offsets) {
       const label = { ...seed, x: seed.anchorX + dx, y: seed.anchorY + dy }, box = destinationLabelBox(label.x, label.y, label.text);
       if(pairedParks.includes(seed.location as typeof pairedParks[number])&&box.bottom>northPortal-1)continue;
+      if(nearbyTimpanogosLabels.has(seed.location)&&overlaps(box,saltLakePortalLabelBox,1))continue;
       if (box.left < boardBounds.x+2 || box.right > boardBounds.x+boardBounds.width-2 || box.top < boardBounds.y+2 || box.bottom > 1085) continue;
       const dotConflicts = blackDotPositions.filter(dot => overlaps(box, { left: dot.x - dot.r, right: dot.x + dot.r, top: dot.y - dot.r, bottom: dot.y + dot.r })).length;
       const geographyConflicts = fixedMapLabels.filter(other => overlaps(box, other)).length;
       const preferredSide = (seed.location === 'monument-valley'||seed.location==='dark-canyon') ? dx > 0 : seed.location === 'halls-crossing' || seed.location === 'coyote-gulch' || seed.text.startsWith('Snow College') ? dx < 0 : true;
-      const score = dotConflicts * 10000 + geographyConflicts * 100 + Number(intersectsRoad(box)) * 20 + gap + Math.abs(dx) * .05 + Number(!preferredSide) * 5;
+      const score = dotConflicts * 10000 + geographyConflicts * 100 + Number(intersectsRoad(box)) * 20 + gap + Math.abs(dx) * .05 + Number(!preferredSide) * 5 + (nearbyTimpanogosLabels.has(seed.location)?Math.hypot(dx,dy)*.45:0);
       candidates.push({ label, box, score });
     }
   }
@@ -423,5 +454,5 @@ export function resolveMapLabelPosition(label: MapLabel, saved?: {x: number; y: 
     return overlaps(box,fallback) || !!otherPosition && overlaps(box,otherBox(otherPosition.x,otherPosition.y));
   });
   const withinBounds=box.left>=boardBounds.x&&box.right<=boardBounds.x+boardBounds.width&&box.top>=boardBounds.y&&box.bottom<=boardBounds.y+boardBounds.height;
-  return withinBounds && !conflicts && !conflictsWithNames && gap <= 26 ? saved : {x: label.x,y: label.y};
+  return withinBounds && !conflicts && !conflictsWithNames && gap <= (nearbyTimpanogosLabels.has(label.location)?14:26) && (!nearbyTimpanogosLabels.has(label.location)||!overlaps(box,saltLakePortalLabelBox,1)) ? saved : {x: label.x,y: label.y};
 }

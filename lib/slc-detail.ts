@@ -40,7 +40,7 @@ function buildCountyLabels(labels:MapLabel[],regional=false):Map<string,SaltLake
   const bounds=regional?saltLakeRegionalBounds:saltLakePreviewBounds;
   // More important places get first choice of compact label positions.
   for(const {anchor,...label} of anchors.sort((a,b)=>Number(b.location==='salt-lake-city')-Number(a.location==='salt-lake-city')||Number(!!b.color)-Number(!!a.color))){
-    const text=abbreviated[label.location]??label.text,fontSize=regional?(label.color?2.2:2.55):(label.color?2.8:3.2),width=Math.max(8,text.length*fontSize*.55+1.4),height=fontSize+1.5;
+    const text=abbreviated[label.location]??label.text,fontSize=regional?(label.color?1.9:2.55):(label.color?2.4:3.2),width=Math.max(8,text.length*fontSize*.55+1.4),height=fontSize+1.5;
     let best:{x:number;y:number;box:Box;score:number}|undefined;
     for(const radius of [6,9,12,15,18,22,27,33,40]){
       for(let i=0;i<16;i++){

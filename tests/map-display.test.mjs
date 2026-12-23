@@ -16,18 +16,20 @@ for (const destination of map.destinations) for (const hub of map.destinationHub
   assert.equal(label.color, expectedColors[destination.type], `${hub}: label category color`);
   assert.equal(label.anchorX, marker.x);
   assert.equal(label.anchorY, marker.y);
-  const halfWidth = Math.max(12, label.text.length * 2.5 + 4) / 2;
-  const gap = Math.hypot(Math.max(0, Math.abs(label.x - marker.x) - halfWidth), Math.max(0, Math.abs(label.y - marker.y) - 3.5));
+  const box = map.destinationLabelBox(label.x,label.y,label.text);
+  const gap = Math.hypot(Math.max(0, box.left-marker.x,marker.x-box.right), Math.max(0, box.top-marker.y,marker.y-box.bottom));
   assert.ok(gap <= 22, `${hub}: label is too distant (${gap})`);
+  if(['timpanogos-cave','mount-timpanogos'].includes(hub)){assert.equal(map.mapLabelLines(label.text).length,2);assert.ok(gap<=14,hub+' compact label beside its star');}
   maxGap = Math.max(maxGap, gap);
   if (hub.startsWith('grand-canyon')) { assert.ok(label.x < marker.x); assert.equal(label.y, marker.y); }
   if (hub === 'navajo-mountain' || hub === 'rainbow-bridge') { assert.equal(label.x, marker.x); assert.ok(label.y < marker.y); }
   if (hub === 'hole-in-rock') { assert.equal(label.x, marker.x); assert.equal(label.y - marker.y, 12); }
 }
+function overlap(a,b){const p=map.destinationLabelBox(a.x,a.y,a.text),q=map.destinationLabelBox(b.x,b.y,b.text);return p.left<q.right+2&&p.right>q.left-2&&p.top<q.bottom+2&&p.bottom>q.top-2;}
 const overlaps = [];
 for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
   const a = labels[i], b = labels[j];
-  if (Math.abs(a.y - b.y) < 9 && Math.abs(a.x - b.x) < (a.text.length + b.text.length) * 2.5 / 2 + 6) overlaps.push(`${a.text} / ${b.text}`);
+  if (overlap(a,b)) overlaps.push(`${a.text} / ${b.text}`);
 }
 assert.deepEqual(overlaps, [], 'Destination labels must not overlap');
 console.log(`Passed: all ${labels.length} destination labels present, matching category label colors, nearby (maximum text-edge gap ${maxGap.toFixed(1)}), and non-overlapping; requested placements preserved.`);
@@ -60,7 +62,7 @@ const saved=map.defaultMapSettings.labelPositions;
 const resolved=labels.map(label=>({...label,...map.resolveMapLabelPosition(label,saved[label.id],saved)}));
 for(let i=0;i<resolved.length;i++) for(let j=i+1;j<resolved.length;j++){
  const a=resolved[i],b=resolved[j];
- assert.ok(Math.abs(a.y-b.y)>=9||Math.abs(a.x-b.x)>=(a.text.length+b.text.length)*2.5/2+6,`${a.location}/${b.location}: saved names overlap`);
+ assert.ok(!overlap(a,b),`${a.location}/${b.location}: saved names overlap`);
 }
 assert.ok(map.blackDotLocationIds.size>=430,'Maintain ample cone-eligible road spaces despite intentionally removed duplicate dots');
 assert.equal(new Set([...map.numberedBlackDots.values()].map(dot=>dot.number)).size,map.numberedBlackDots.size,'Visible dot numbers must be unique');
