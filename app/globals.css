@@ -126,3 +126,8 @@
 .construction-wait-hint{margin:0 0 5px;color:#687363;text-align:center}
 .construction-sidebar{background:#f4ead8;border-radius:6px;padding:11px;margin:12px 0;font-size:12px;line-height:1.5}
 .construction-sidebar p{margin:0 0 9px}
+
+.trivia-result-score{display:flex;align-items:center;gap:12px;font-size:36px;margin:12px 0 17px;font-weight:800}
+.trivia-result-score.passed{color:#327348}.trivia-result-score.missed{color:#ab5438}
+.trivia-answer-key-label{margin-top:19px}
+.trivia-answer-key{background:#edf2e8;border:1px solid #cbd9c3;border-radius:8px;padding:12px;line-height:1.55;margin:0 0 17px;font-size:14px;white-space:pre-wrap}

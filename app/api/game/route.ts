@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { rooms } from "../../../db/schema";
-import { answer, beginConeMove, beginRoadChange, botTurn, cancelScenario, changeRoad, chooseDestination, confirmRoadChange, createGame, dismissCardReveal, discardHeldCard, dismissConstructionChoice, reviewConstructionChoice, waitAtConstruction, endTurn, hydrateGame, keepCardPrivate, moveTo, passConstruction, placeCone, playChangeRoadCard, playConstructionPass, relocateCone, resolveScenario, roll, showCardToPlayer, startGame, stayOnRoad, submitTriviaAnswer, type Game, type Road, type StopMix } from "../../../lib/game";
+import { continueTrivia, expireTriviaQuestion, beginConeMove, beginRoadChange, botTurn, cancelScenario, changeRoad, chooseDestination, confirmRoadChange, createGame, dismissCardReveal, discardHeldCard, dismissConstructionChoice, reviewConstructionChoice, waitAtConstruction, endTurn, hydrateGame, keepCardPrivate, moveTo, passConstruction, placeCone, playChangeRoadCard, playConstructionPass, relocateCone, resolveScenario, roll, showCardToPlayer, startGame, stayOnRoad, submitTriviaAnswer, type Game, type Road, type StopMix } from "../../../lib/game";
 import { blackDotLocationIds } from "../../../lib/map-display";
 
 export const dynamic = "force-dynamic";
@@ -74,7 +74,9 @@ async function roomAction(body: Action, joinRetries = 7): Promise<Response> {
     if (!/^[A-Z2-9]{6}$/.test(code)) throw new Error("Enter a six-character game code.");
     const [row] = await db.select().from(rooms).where(eq(rooms.code, code)).limit(1);
     if (!row) return response({ error: "Game code not found." }, 404);
+    const beforeTrivia={phase:row.state.phase,question:row.state.pendingQuestion,submitted:row.state.submittedTriviaAnswer,deadline:row.state.questionDeadline};
     const game = hydrateGame(row.state as Game, blackDotLocationIds);
+    const triviaMigrated=beforeTrivia.phase==='question'&&(game.phase!==beforeTrivia.phase||game.pendingQuestion!==beforeTrivia.question||game.submittedTriviaAnswer!==beforeTrivia.submitted||game.questionDeadline!==beforeTrivia.deadline);
     let seat = game.players.findIndex((player) => player.token && player.token === body.token);
     let token = body.token;
 
@@ -89,13 +91,20 @@ async function roomAction(body: Action, joinRetries = 7): Promise<Response> {
       game.players[openSeat].name = (body.name || "Driver").slice(0, 24);
     } else {
       if (seat < 0) return response({ error: "Join this room before playing." }, 403);
+      // Persist a migrated legacy prompt/result before accepting any answer
+      // so an old browser cannot submit a response to a changed question.
+      if(triviaMigrated){
+        const [migrated]=await db.update(rooms).set({state:game,rev:row.rev+1,updated:new Date()}).where(and(eq(rooms.code,code),eq(rooms.rev,row.rev))).returning({rev:rooms.rev});
+        if(!migrated)return response({error:"The game changed. Please try again."},409);
+        return response({game:publicGame(game,seat,migrated.rev),seat,...(body.action==="get"?{}:{error:"Trivia has been updated. Please review the current question or result."})},body.action==="get"?200:409);
+      }
       const timedOut = game.phase === "question" && game.questionDeadline !== null && Date.now() >= game.questionDeadline;
       if (body.action === "get") {
-        if (timedOut) answer(game, false);
+        if (timedOut) expireTriviaQuestion(game);
         else return response({ game: publicGame(game,seat,row.rev), seat });
       } else if (body.action === "expire-question") {
         if (!timedOut) throw new Error("The trivia timer has not expired.");
-        answer(game, false);
+        expireTriviaQuestion(game);
       } else if (body.rev !== row.rev) return response({ error: "The game changed. Please try again.", game: publicGame(game,seat,row.rev) }, 409);
       else if (body.action === "dismiss-card-reveal") {
         if (!body.revealId) throw new Error("Choose a shared card to dismiss.");
@@ -170,10 +179,10 @@ async function roomAction(body: Action, joinRetries = 7): Promise<Response> {
           endTurn(game);
         } else if (body.action === "submit-trivia-answer") {
           submitTriviaAnswer(game, body.triviaAnswer ?? "");
+        } else if (body.action === "continue-trivia") {
+          continueTrivia(game);
         } else if (body.action === "answer") {
-          if (!game.submittedTriviaAnswer) throw new Error("Submit an answer before marking it correct or incorrect.");
-          if (typeof body.correct !== "boolean") throw new Error("Choose correct or incorrect.");
-          answer(game, body.correct);
+          throw new Error("Trivia is now graded automatically. Refresh the game.");
         }
         else throw new Error("Unknown action.");
       }

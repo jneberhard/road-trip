@@ -11,7 +11,7 @@
       "How did Evanston Wyoming get its name?",
       "What mountain range is south of Evanston?",
       "What is the name of the canyon between Evanston and  Coalville? ",
-      "There are 4 interstates in Utah. What are they?"
+      "Name the four primary (two-digit) interstates that pass through Utah."
     ]
   },
   {
@@ -39,7 +39,7 @@
       "What activity is the Bonneville Salt Flats most known for?",
       "How deep was Lake Bonneville where the salt flats are today?",
       "Name a movie where filming was done on the Bonneville salt flats.",
-      "What is the population of Utah? (In millions)",
+      "Approximately how many million people lived in Utah around 2025?",
       "Fry sauce originated in Utah by what fast food chain?",
       "Name five ski resorts in Utah."
     ]
@@ -56,7 +56,7 @@
       "Hill AFB is home to what fighter jet?",
       "What is a Jackalope?",
       "What Utah family had a variety show in the 1970's?",
-      "Name a current Utah state senator."
+      "Which chamber of the Utah Legislature has 29 members?"
     ]
   },
   {
@@ -83,9 +83,9 @@
     "questions": [
       "What is a \"liger\" and did Hogle Zoo have one?",
       "What year did Elephants last live at hogle zoo?",
-      "What is the oldest animal in the zoo?",
+      "What large mammals were relocated from Hogle Zoo in 2023?",
       "What is one industry on the Great Salt Lake?",
-      "What is the largest School District in Utah?",
+      "Which Utah County school district was Utah's largest before its 2027 reorganization?",
       "In 1969, what actor purchased the land known as Sundance?"
     ]
   },
@@ -101,7 +101,7 @@
       "What is another name for the Heber Valley Railroad?",
       "What does 'deseret' mean?",
       "What sporting event corresponds with the \"Days of 47\"?",
-      "In what city is the biggest 4th of July parade in?"
+      "Which Utah city hosts America's Freedom Festival Grand Parade?"
     ]
   },
   {
@@ -112,7 +112,7 @@
     "description": "Timpanogos Cave is 1,090 feet above the floor of American Fork Canyon near Mount Timpanogos in the Wasatch Mountains, reached by a steep 1.5 mile trail up the rocky slopes. The hike is quite strenuous and culminates as part of a ranger-led guided tour.",
     "questions": [
       "How far is the hike from the road to the caves?",
-      "About how big is the great heart of timpanogos?",
+      "Is the Great Heart of Timpanogos a stalactite or a stalagmite?",
       "How was the first cave discovered?",
       "About how long does it take to drive from Evanston to Wendover?",
       "What is the average depth of Utah Lake?",
@@ -146,7 +146,7 @@
       "Bear Lake has become famous for the surrounding valley's crops of what?",
       "How is most of the electricity used by Utah made?",
       "Name two places where the Utah State Prison is.",
-      "What is the second busiest airport in Utah?"
+      "Which commercial airport serves Provo and Utah County?"
     ]
   },
   {
@@ -171,9 +171,9 @@
     "color": "Blue",
     "description": "The Bingham Canyon Mine, more commonly known as Kennecott Copper Mine among locals, is an open-pit mining operation extracting a large porphyry copper deposit. The mine is the largest man-made excavation, and deepest open-pit mine in the world.",
     "questions": [
-      "How many tons of ore does a dumptruck carry (answer within 20 tons).",
+      "About how many US tons did the large Kennecott haul trucks introduced in 2012–2013 carry (within 20 tons)?",
       "How tall are the tires on the largest dumptruck at the mine?",
-      "How long does it take a dumptruck to go from the bottom to the top of the mine?",
+      "In which mountain range is the Bingham Canyon Mine located?",
       "How many Congressmen does Utah have in the U.S. house of representatives?",
       "What is Utah's nickname?",
       "Utah is the __________ largest state in the United States."
@@ -190,7 +190,7 @@
       "How many floors does the church office building have?",
       "When was the Tabernacle on Temple Square first completed?",
       "What is the state bird?",
-      "What is the predominate religion in the state and what percentage of the population belong to this group?",
+      "What religious denomination built the Salt Lake Temple?",
       "The Salt Lake Temple is made from what rock and where did they get it?"
     ]
   },
@@ -220,8 +220,8 @@
       "Name at least four animals that live on Antelope Island?",
       "What year were bison first introduced to Antelope Island?",
       "What man-made feature in Utah can you see from space?",
-      "On average, how many days are sunny in Utah per year? (within 10 days)",
-      "What is the largest Ski resort?"
+      "Approximately how many sunny days a year is Utah often said to receive? (Within 30 days.)",
+      "Which Utah resort combined with Canyons Resort in 2015 to become one of the largest ski areas in the United States?"
     ]
   },
   {
@@ -262,7 +262,7 @@
     "description": "The Loveland Living Planet Aquarium currently houses 4,500 animals representing 550 species. The public aquarium currently consists of five main exhibits.",
     "questions": [
       "The aquarium opened in it's current location in what year?",
-      "About how many visitors are there at the Aquarium each year?",
+      "About how many million visitors does the aquarium receive in a typical year?",
       "How many gallons of water does the largest aquarium tank hold?",
       "What Utah city was Butch Cassidy born in?",
       "This was first inplanted in a human in the 1980s.  What was it?",
@@ -277,11 +277,11 @@
     "description": "Salt Lake City International Airport (SLC) serves more than 26 million passengers a year. The airport is the closest commercial airport for more than 2.5 million people and is within a 30-minute drive of nearly 1.3 million jobs.",
     "questions": [
       "Salt Lake City International airport is a hub for what airline?",
-      "How many runways are at the SLC International airport?",
+      "How many runways does SLC International list for commercial air-carrier operations?",
       "How many concourses does the airport have?",
       "Utah was part of what country in the early 1800's?",
       "What was the proposed name of the state in 1850?",
-      "This US Senator from Utah was the first Senator to fly in space."
+      "Which Utah U.S. senator flew aboard the Space Shuttle Discovery in 1985?"
     ]
   },
   {
@@ -295,7 +295,7 @@
       "What year was the current Scofield Reservoir dam completed?",
       "What sport is done at Scofield Reservoir?",
       "What is the Capitol of Utah?",
-      "What is the average age of the population in Utah?  (answer within 5 years)",
+      "What is Utah's approximate median age, in years (within 5 years)?",
       "This city is the geographical center, or navel, of Utah."
     ]
   },
@@ -340,7 +340,7 @@
       "When was the Spiral Jetty built?",
       "What is the Spiral Jetty made of?",
       "The oldest and largest organism in the world is a colony of trees in Utah's Fishlake Forest nicknamed \"Pando.\" What kind of trees are they?",
-      "What activity used to be done at Muddy Puddy?",
+      "What kind of natural attraction is the Muddy Puddy (Muddy Potty)?",
       "What is \"House on Fire\"?"
     ]
   },
@@ -353,10 +353,10 @@
     "questions": [
       "What are the two starting points to hike to the summit of Mt. Timpanogos?",
       "What do some people do that get them injured while hiking the trail?",
-      "What is the record to summit the mountain in a 48 hour period?",
+      "What scenic road connects American Fork Canyon and Provo Canyon near the Timpanogos trailheads?",
       "What is the name of the nation’s first department store (orginated in Utah)?",
       "In what National Park is Cassidy Arch?",
-      "Which arch partially collapsed in 2000"
+      "Which arch in Arches National Park collapsed entirely in 2008?"
     ]
   },
   {
@@ -399,7 +399,7 @@
       "How old are the Geodes?",
       "What do you find inside a Geode?",
       "How much does it cost to dig in the Geode Beds on BLM land?",
-      "Where do you go do see the Ice Castles?",
+      "Which Heber Valley town has historically hosted the Ice Castles attraction?",
       "Around Christmas time, this place attracts thousands of visitors because of their Christmas lights.",
       "What two railroad lines met at Promotory Point?"
     ]
@@ -416,7 +416,7 @@
       "What river feeds Starvation Reservoir?",
       "What great lake use to cover a lot of northern Utah?",
       "Name the two counties in Utah that are also on the periodic table of the elements.",
-      "Who is the wealthiest person in Utah?"
+      "Who became the owner of the Utah Jazz after her husband Larry H. Miller died in 2009?"
     ]
   },
   {
@@ -457,8 +457,8 @@
     "description": "Nine Mile Canyon is a canyon approximately 40 miles long. Promoted as \"the world's longest art gallery\", the canyon is known for its extensive rock art, most of it created by the Fremont culture and the Ute people.",
     "questions": [
       "How were the lava tubes created?",
-      "How long ago were the lava tubes created?",
-      "Is special equipment needed to explore the lava tubes?",
+      "What type of volcanic rock typically forms the walls of lava tubes such as those near Meadow?",
+      "Name one recommended piece of equipment for exploring the dark lava tubes.",
       "Where are the Genealogical Archives located?",
       "Where can you find \"Checkerboard Mesa\"?",
       "Utah was named after what native american tribe?"
@@ -505,7 +505,7 @@
       "Name two activites done at Little Sahara State Park.",
       "How much area does Little Sahara cover?",
       "What famous choral group is from Utah?",
-      "What it Utah's hockey team?",
+      "What name did Utah's NHL team adopt in 2025?",
       "What famous wild west lawman is from Utah, also known as \"Modern-day Samson\"."
     ]
   },
@@ -517,11 +517,11 @@
     "description": "Arches National Park is a national park adjacent to the Colorado River. More than 2,000 natural sandstone arches are located in the park, including the well-known Delicate Arch.",
     "questions": [
       "How are arches formed?",
-      "Spanning 291 feet, the world's longest natural arch can be found in Arches National Park. What is it called?",
+      "Which arch in Arches National Park spans roughly 290 feet?",
       "What arch is featured on the Utah centennial automobile license plates?",
       "How many national parks are there in Utah?",
       "What festival is held yearly in Moab the week of Easter?",
-      "From this restaurant you can overlook temple square."
+      "Which restaurant formerly offered panoramic Temple Square views from the Joseph Smith Memorial Building?"
     ]
   },
   {
@@ -609,7 +609,7 @@
       "About how deep is the Grand Canyon?",
       "How was the Grand Canyon formed?",
       "What has a higher elevation, the North Rim or South Rim of the Grand Canyon?",
-      "The people of Utah consume for of this per capita than any other state.",
+      "Which gelatin dessert became Utah's official state snack in 2001?",
       "What is Utah's most popular fishery, receiving over 1.5 million angling hours annually?",
       "What state is directly north of Utah?"
     ]
@@ -623,7 +623,7 @@
     "questions": [
       "How are the bridges formed?",
       "How many main bridges are there?",
-      "The loop to see the bridges, do you drive it clockwise, counter-clockwise, or either way?",
+      "Is Bridge View Drive a one-way scenic loop or a two-way road?",
       "What state can you see south of Monument Valley?",
       "What did the Seagulls eat that saved the early settlers in the Salt Lake Valley?",
       "What river is between Utah lake and the Great Salt Lake?"
@@ -639,7 +639,7 @@
       "How many \"Bear Ears\" are there?",
       "What ancient people lived in the Bears Ears area?",
       "What US President first declared the Bears Ears as a National Monument?",
-      "How many national monuments are there in Utah?",
+      "Which Utah national monument protects caves in American Fork Canyon?",
       "What rock is used in Navajo jewelry?",
       "What state is directly west of Utah?"
     ]
@@ -671,7 +671,7 @@
       "What kind of rock is the \"Pink Cliffs\" in Cedar Breaks?",
       "Where is Wilson Arch?",
       "This 5,000 square foot home and gift shop is carved into a big sandstone outcropping.",
-      "Name one current Utah Senator"
+      "Name one of Utah's two U.S. senators serving in 2026."
     ]
   },
   {
@@ -683,7 +683,7 @@
     "questions": [
       "What year did the San Juan settlers pass through Hole in the Rock?",
       "Name one of 2 ways to get to the Hole in the Rock.",
-      "How long did the settlers use Hole in the Rock?",
+      "Did opening the Hole-in-the-Rock route take only a day, or many weeks of labor?",
       "Before Microsoft Office became dominant, the most commonly used office typing software was what?",
       "This farm in Juab country grows a lot of lavender.",
       "This Utah singer was a runner-up on the TV show \"American Idol\"."
@@ -743,8 +743,8 @@
     "questions": [
       "What is Utah's official state gem?",
       "What happens to Topaz when left in the sun?",
-      "How many colors can Topaz be?",
-      "Who currently holds the College Football \"Wagon Wheel\"?",
+      "Name one natural or treated color of topaz.",
+      "Which two universities traditionally compete for the Old Wagon Wheel football trophy?",
       "Where did Forest Gump stop his long run?",
       "Where was cotton first grown in Utah?"
     ]
@@ -789,7 +789,7 @@
       "What is there to do at Snow Canyon State park?",
       "What is the average rainfall for Snow Canyon State park?",
       "What sand features are there in Snow Canyon State park? ",
-      "How many state parks are there in Utah?",
+      "Is Snow Canyon administered as a Utah state park or a U.S. national park?",
       "Where does the Salt Lake Real soccer team play?",
       "What are three ways electricity is produced in Utah?"
     ]
@@ -820,7 +820,7 @@
       "What arch to you hike through in the Coyote Gulch Loop?",
       "What are two ways to get out/get into the Coyote Gulch Loop?",
       "Name one geyser in Utah (or where one is located).",
-      "What is the #1 attraction in Utah?",
+      "Which of Utah's Mighty Five national parks was established first?",
       "Who was abducted by Brian Mitchell in 2002?"
     ]
   },
@@ -833,10 +833,10 @@
     "questions": [
       "Why is there a cabin in the East portion of Dark Canyon?",
       "What does Dark Canyon lead to?",
-      "About how far is the entrance to dark canyon to Lake Powell?",
+      "Which major river does Dark Canyon drain into?",
       "Where is the Utah State Correctional facility?",
       "Name three of the LDS temples in Salt Lake County.",
-      "What is the land speed record on the Bonneville Salt Flats?"
+      "What kind of racing record is Bonneville Salt Flats internationally famous for?"
     ]
   },
   {
@@ -846,8 +846,8 @@
     "color": "Red",
     "description": "Valley of the Gods is a Scenic backcountry area near Monument Valley with isolated buttes, towering pinnacles and wide open spaces.",
     "questions": [
-      "Before hiking here, you need a permit from whom?",
-      "What annual festival is held here?",
+      "Who manages Valley of the Gods, where ordinary day hiking generally does not require a permit?",
+      "Which town lies near the eastern end of the Valley of the Gods scenic road?",
       "About how many miles is the Valley of the Gods road?",
       "During World War II, what language was used for secret mesages?",
       "What festival is held yearly in Provo?",
@@ -862,7 +862,7 @@
     "description": "Navajo Mountain is a prominent free-standing laccolith, a dome-shaped body of igneous rock that intruded into sedimentary layers and lifted up the overlying layer. The summit is the highest point on the Navajo Nation.",
     "questions": [
       "How was Navajo Mountain formed?",
-      "What is the population of Navajo Mountain?",
+      "In which Utah county is Navajo Mountain located?",
       "Where is the closest airport to Navajo Mountain? (That a small plane can land at)",
       "What Utah city is home to Onion Days?",
       "Where or what is the \"Waterpocket Fold\"?",
@@ -878,10 +878,10 @@
     "questions": [
       "Kanab, where several movies have been made, is also known as what?",
       "What is a staple of Kanab's economy?",
-      "How many people live in Kanab?",
+      "About how many people lived in Kanab in the mid-2020s?",
       "Fremont Indian State Park & Museum is in what county?",
       "Regarding land, what does BLM stand for?",
-      "Where is Mount Peale, the 2nd highest peak in Utah?"
+      "Which mountain range contains Mount Peale, its highest summit?"
     ]
   },
   {
@@ -895,7 +895,7 @@
       "How long have the dunes been there?",
       "When did Coral Pink Sand Dunes become a state park?",
       "Where can you find Glamping in Utah?",
-      "Where is the longest Zipline in Utah?",
+      "Which Utah mountain resort offers the ZipTour near Mount Timpanogos?",
       "In what city can you find the \"Utah Olympic Oval\"?"
     ]
   },
@@ -969,7 +969,7 @@
       "What famous northern route trail goes through San Rafael swell?",
       "Name three activities done in San Rafael Swell.",
       "Name one hike in the San Rafael Swell.",
-      "What is the wettest month in Utah?",
+      "What type of winter precipitation builds Utah's mountain snowpack?",
       "In 1824, who became the first white man to see the Great Salt Lake? ",
       "What \"All-you-can-eat\" eating establishment was first opened in Utah?"
     ]
@@ -983,7 +983,7 @@
     "questions": [
       "What is most of the coal mined in Utah used for?",
       "What happened in Dec. 1984 at the Wilberg mine?",
-      "What Utah county has the most coal mines?",
+      "Name two central Utah counties historically associated with coal mining.",
       "What is the largest open pit mine in Utah?",
       "What is the name of the largest shopping area in Downtown Salt Lake City?",
       "What is the average depth of Utah Lake?"
@@ -1016,7 +1016,7 @@
       "Name three rivers that flow into Lake Powell.",
       "What is Utah's thriving tech sector called?",
       "Winter inversions give Salt Lake City some of the worst what in the nation?",
-      "What is the most poluted lake in Utah?"
+      "Which large freshwater lake in Utah County often has harmful algal bloom advisories?"
     ]
   },
   {
@@ -1030,7 +1030,7 @@
       "What are the \"Goblins\" made out of?",
       "What year was a \"Goblin\" knocked over by a scout leader? (within 5 years)",
       "Besides bills and coins issued by the U.S. Treasury and Mint, what else is legal tender in the state of Utah?",
-      "Where is the largest Solar Farm in Utah?",
+      "What equipment converts sunlight directly into electricity at a solar farm?",
       "It is illegal to do this in only two states, Utah being one of them."
     ]
   },
@@ -1045,7 +1045,7 @@
       "What does Dead Horse Point overlook?",
       "What County is Dead Horse point in?",
       "Where is the largest wind farm in Utah?",
-      "What city in Utah County is a \"Dry\" city?",
+      "Which Utah County city is named for its mountain-like setting, also an adjective for high mountains?",
       "This famous Comedian was born in Salt Lake City, not in Lanford, IL."
     ]
   },
@@ -1061,7 +1061,7 @@
       "What is a large room that is circular and underground, and used for spiritual ceremonies called?",
       "What is a Navajo house called?",
       "Why did people first settle in Park City?",
-      "Who is the Governor of Utah?"
+      "Who was re-elected governor of Utah in 2024?"
     ]
   },
   {
@@ -1087,10 +1087,10 @@
     "questions": [
       "What is the school mascot of USU?",
       "In how many counties can you find a USU extension?",
-      "USU claims they are the best in Utah for what program.",
+      "What field of study was central to Utah State University's original land-grant mission?",
       "What was Utah State University originally called?",
-      "What is the motto of Utah State University?",
-      "Name one graduate from USU."
+      "In which Utah city was Utah State University founded?",
+      "Name a graduate of Utah State University, such as a notable athlete or public figure."
     ]
   },
   {
@@ -1103,9 +1103,9 @@
       "What is the school mascot of the University of Utah?",
       "What degree is offered at the U of U that is not offered anywhere else in Utah?",
       "When was the U of U founded?",
-      "What is the motto of the University of Utah?",
+      "In which city is the University of Utah’s main campus located?",
       "What was the first name of the University of Utah.",
-      "What percentage of freshmen graduate within 6 years, the highest graduation rate of any public university in the state."
+      "According to the university's 2024–25 student-success reporting, approximately what percentage graduate within six years?"
     ]
   },
   {
@@ -1118,9 +1118,9 @@
       "What is the school mascot of Weber State University?",
       "What are the school colors of Weber State?",
       "When did Weber State become a University?",
-      "This Weber State graduate went on to create a Major Hotel Chain.",
+      "Which major hotel chain founder attended Weber College?",
       "What athletic conference is Weber State in?",
-      "How many students attend Weber State?"
+      "About how many students attended Weber State in the mid-2020s?"
     ]
   },
   {
@@ -1131,11 +1131,11 @@
     "description": "Utah Valley University is the largest public university in the state of Utah, and one of a few in the nation that combines a first-rate teaching university with the openness and vocational programs of a community college. In the fall of 2023 it had 44,653 students.",
     "questions": [
       "What is the school mascot of Utah Valley University?",
-      "What are the school colors of Weber State?",
+      "What are the school colors of Utah Valley University?",
       "How many acres is the main campus of UVU? ",
       "Name a previous name of UVU?",
-      "What classes are offered at UVU and USU that are not offered at other Universities in the state?",
-      "What is the average class size at UVU?"
+      "What type of professional training do UVU and USU both offer through their flight programs?",
+      "What was UVU’s average class size reported in 2022 (within 5 students)?"
     ]
   },
   {
@@ -1162,10 +1162,10 @@
     "questions": [
       "What is the school mascot?",
       "Who was the school named after?",
-      "About how many students attend Snow College?",
+      "Approximately how many students did Snow College enroll in fall 2026?",
       "True or False - Snow college is known for it's vast amount of snowfall each year",
       "Name one Bachelor degree you can get at Snow College.",
-      "After general studies, what is the most common female major at Snow College?"
+      "Which health field prepares graduates for registered nurse licensure at Snow College?"
     ]
   },
   {
@@ -1180,7 +1180,7 @@
       "What are the school colors of SUU?",
       "What festival is held in Cedar City every year?",
       "Why is SUU considered the \"Great Outdoors\" University?",
-      "What percentage of students live within walking distance of campus?"
+      "Do most SUU students live within walking distance of campus, or only a small minority?"
     ]
   },
   {
@@ -1194,7 +1194,7 @@
       "What was the previous name of Utah Tech?",
       "This former BYU President graduated from here.",
       "What year was the school founded?",
-      "This firearm designer graduated from this school.",
+      "In which southern Utah city is Utah Tech's main campus located?",
       "This international festival is held yearly here."
     ]
   }
