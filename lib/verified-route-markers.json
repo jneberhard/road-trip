@@ -880,6 +880,23 @@
       ],
       "label": "US-191",
       "source": "https://routing.openstreetmap.de/routed-car/route/v1/driving/-109.42244,40.914789;-109.219352,41.58611?overview=full&geometries=geojson&steps=true"
+    },
+    {
+      "kind": "SR",
+      "number": 9,
+      "anchor": [
+        -112.77981132848022,
+        37.26211350889505
+      ],
+      "routeId": "0009PM",
+      "segment": [
+        "zion-kanab-1",
+        "zion-kanab-2"
+      ],
+      "offset": [
+        0,
+        -9
+      ]
     }
   ],
   "regional": [

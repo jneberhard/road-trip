@@ -7,7 +7,7 @@ assert.ok(!hubs.some(([id])=>id==='page'));
 assert.ok(!numberedBlackDots.has('hub:page')&&!blackDotLocationIds.has('page'));
 assert.deepEqual(destinationHubs(68),[dam]);
 assert.ok(neighbors(dam).every(e=>e.road==='Highway'));
-assert.deepEqual(neighbors(dam).map(e=>e.to).sort(),['kanab-page-4','page-grand-canyon-south-rim-1','page-kayenta-1','page-monument-valley-1']);
+assert.deepEqual(neighbors(dam).map(e=>e.to).sort(),['kanab-page-4','page-grand-canyon-south-rim-1','page-kayenta-1']);
 const marker=destinationMarkerPositions.get(dam)!;
 assert.equal(marker.x,spaces[dam].x);assert.equal(marker.y,spaces[dam].y);
 const oldPage=projectRoadPoint([-111.454654,36.914723]);

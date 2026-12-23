@@ -8,6 +8,7 @@ const branches=[
  ['junction-us89-sr12',[-112.376927,37.751101],'State road'],
  ['junction-us89-sr20',[-112.412306,37.965202],'State road'],
  ['junction-us89-hancock',[-112.568316,37.14525],'County road'],
+ ['zion-kanab-2',[-112.68111972409415,37.223228589864966],'State road'],
  ['junction-us89-house-rock',[-111.976752,37.126364],'County road'],
 ] as const;
 for(const [id,point,road] of branches){
@@ -27,7 +28,7 @@ for(const [id,point,road] of branches){
 }
 const paths=[
  ['fort-kanab','kanab-page-1','kanab-page-2','junction-us89-house-rock','kanab-page-3','kanab-page-4','glen-canyon-dam'],
- ['fort-kanab','junction-us89-hancock','panguitch-kanab-4','panguitch-kanab-3','panguitch-kanab-2','panguitch-kanab-1','junction-us89-sr12','panguitch','junction-us89-sr20','panguitch-circleville-1','circleville']
+ ['fort-kanab','junction-us89-hancock','zion-kanab-2','panguitch-kanab-3','panguitch-kanab-2','panguitch-kanab-1','junction-us89-sr12','panguitch','junction-us89-sr20','panguitch-circleville-1','circleville']
 ];
 for(const path of paths){
  const game=createGame(1,0);const player=game.players[0];player.pos=path[0];player.road='Highway';player.cards=[];game.phase='roll';roll(game,6);
