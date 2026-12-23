@@ -844,6 +844,42 @@
         0,
         -8
       ]
+    },
+    {
+      "kind": "US",
+      "number": 189,
+      "anchor": [
+        -111.49182974134203,
+        40.406395830140276
+      ],
+      "routeId": "0189PM",
+      "segment": [
+        "spanish-fork-mount-timpanogos-2",
+        "heber-valley-railroad"
+      ],
+      "offset": [
+        12,
+        4
+      ]
+    },
+    {
+      "kind": "US",
+      "number": 191,
+      "anchor": [
+        -109.19309,
+        41.225838
+      ],
+      "routeId": "OSRM:US 191",
+      "segment": [
+        "flaming-gorge-i80-2",
+        "flaming-gorge-i80-3"
+      ],
+      "offset": [
+        9,
+        0
+      ],
+      "label": "US-191",
+      "source": "https://routing.openstreetmap.de/routed-car/route/v1/driving/-109.42244,40.914789;-109.219352,41.58611?overview=full&geometries=geojson&steps=true"
     }
   ],
   "regional": [

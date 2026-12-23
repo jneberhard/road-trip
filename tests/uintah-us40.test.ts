@@ -10,7 +10,7 @@ for(let i=1;i<path.length;i++){
 assert.deepEqual({x:spaces.duchesne.x,y:spaces.duchesne.y},projectRoadPoint([-110.412715,40.163469]));
 for(const [junction,destination] of [['heber-valley-railroad','soldier-hollow']]){
  assert.ok(boardJunctionIds.has(junction));
- assert.ok(neighbors(junction).filter(e=>e.road==='Highway').length===2);
+ assert.ok(neighbors(junction).filter(e=>e.road==='Highway').length===3);
  assert.ok(neighbors(junction).some(e=>e.to===destination&&e.road==='County road'));
  const g=createGame(1,0),driver=g.players[0];driver.pos=junction;driver.road='Highway';g.phase='roll';g.scenarioDeck=['road-bonus-1','road-bonus-2'];roll(g,6);
  assert.ok(!allowed(g).some(e=>e.to===destination));beginRoadChange(g,destination,'County road');confirmRoadChange(g,true);assert.equal(g.scenarioDeck.length,1);
