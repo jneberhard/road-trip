@@ -42,7 +42,7 @@ for(const selected of ['Freeway','Highway'] as const){
  moveTo(g,first.to);assert.equal(g.players[1].road,selected);assert.equal(g.scenarioDeck.length,2);
  moveTo(g,'junction-crescent');
  const alternate=roadChangeOptions(g).find(e=>e.road!==selected)!;beginRoadChange(g,alternate.to,alternate.road);
- confirmRoadChange(g,true);assert.equal(g.scenarioDeck.length,1);assert.equal(g.players[1].roadCardDue,true);
+ confirmRoadChange(g,true);assert.equal(g.scenarioDeck.length,1);assert.equal(g.players[1].roadCardDue,false);assert.equal(g.turn,1);assert.ok(g.pendingScenario);
 }
 // Old saves stuck on a road that is not present at the current position
 // recover even if they were already in the middle of a roll or confirm dialog.

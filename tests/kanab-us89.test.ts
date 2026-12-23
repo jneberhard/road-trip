@@ -24,7 +24,7 @@ for(const [id,point,road] of branches){
  }
  const game=createGame(2,0);game.phase='roll';game.players[0].pos=id;game.players[0].road='Highway';roll(game,6);
  assert.equal(allowed(game).length,2);assert.ok(roadChangeOptions(game).some(e=>e.to===branch[0].to));
- beginRoadChange(game,branch[0].to,road);confirmRoadChange(game,true);assert.ok(game.players[0].roadCardDue);
+ beginRoadChange(game,branch[0].to,road);confirmRoadChange(game,true);assert.ok(game.pendingScenario);assert.equal(game.players[0].roadCardDue,false);
 }
 const paths=[
  ['fort-kanab','kanab-page-1','kanab-page-2','junction-us89-house-rock','kanab-page-3','kanab-page-4','glen-canyon-dam'],

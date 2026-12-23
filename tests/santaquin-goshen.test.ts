@@ -35,7 +35,7 @@ const game=createGame(2,0);const driver=game.players[0];game.phase='roll';driver
 assert.ok(!allowed(game).some(edge=>edge.to===b));
 assert.ok(roadChangeOptions(game).some(edge=>edge.to===b&&edge.road==='Highway'));
 beginRoadChange(game,b,'Highway');confirmRoadChange(game,true);
-assert.equal(driver.road,'Highway');assert.ok(driver.reservedRoadCard&&driver.roadCardDue);
+assert.equal(driver.road,'Highway');assert.ok(game.pendingScenario);assert.equal(driver.roadCardDue,false);
 const collect=createGame(1,0);const g=collect.players[0];g.pos=a;g.road='Highway';collect.phase='roll';roll(collect,4);move(collect,b);assert.equal(g.pos,b);assert.equal(collect.left,3);
 const legacy=createGame(1,0);legacy.players[0].pos=a;legacy.players[0].cones=[a,'nephi|payson'];hydrateGame(legacy);
 assert.equal(legacy.players[0].pos,a);assert.equal(legacy.players[0].cones[0],a);assert.equal(legacy.players[0].cones[1],['nephi','interstate-access-nephi--nephi-goshen-1--1'].sort().join('|'));
