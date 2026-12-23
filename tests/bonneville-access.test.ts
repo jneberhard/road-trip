@@ -19,7 +19,7 @@ game.phase='roll';driver.pos=exit;driver.road='Freeway';roll(game,6);
 assert.ok(!allowed(game).some(e=>e.to===destination));
 assert.ok(roadChangeOptions(game).some(e=>e.to===destination&&e.road==='County road'));
 beginRoadChange(game,destination,'County road');confirmRoadChange(game,true);
-assert.equal(driver.road,'County road');assert.ok(driver.roadCardDue&&driver.reservedRoadCard);
+assert.equal(driver.road,'County road');assert.ok(game.pendingScenario);assert.equal(driver.roadCardDue,false);
 const collect=createGame(1,0),collector=collect.players[0];
 collect.phase='roll';collector.pos=exit;collector.road='County road';collector.cards=[3];roll(collect,6);move(collect,destination);
 assert.equal(collect.pendingDestination,3);chooseDestination(collect,false);assert.equal(collector.pos,destination);

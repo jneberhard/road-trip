@@ -24,7 +24,7 @@ for(const [key,expected] of Object.entries({'golden-spike':access.goldenVisitor,
 const game=createGame(2,0),driver=game.players[0];driver.pos='tremonton-golden-spike-2';driver.road='State road';game.phase='roll';roll(game,6);
 assert.ok(!allowed(game).some(e=>e.to==='golden-spike'));assert.ok(roadChangeOptions(game).some(e=>e.to==='golden-spike'));
 beginRoadChange(game,'golden-spike','County road');confirmRoadChange(game,true);
-assert.equal(driver.road,'County road');assert.ok(driver.roadCardDue);
+assert.equal(driver.road,'County road');assert.ok(game.pendingScenario);assert.equal(driver.roadCardDue,false);
 const journey=createGame(1,0),traveler=journey.players[0];traveler.pos=countyPath[0];traveler.road='County road';traveler.cards=[];journey.phase='roll';roll(journey,6);
 for(const id of countyPath.slice(1))move(journey,id);
 assert.equal(traveler.pos,'spiral-jetty');assert.equal(journey.left,1);

@@ -42,12 +42,10 @@ function gameAtJunction(humans=1){
  beginRoadChange(g,outbound.to,'Highway');
  confirmRoadChange(g,true);
  assert.equal(g.scenarioDeck.length,1);
- assert.equal(g.turn,1);assert.equal(driver.pos,junction);assert.equal(g.pendingScenario,null);
- endTurn(g);
- assert.equal(g.turn,0);assert.equal(g.phase,'event');assert.equal(g.pendingScenario,'road-bonus-1');
+ assert.equal(g.turn,0);assert.equal(driver.pos,junction);assert.equal(g.phase,'event');assert.equal(g.pendingScenario,'road-bonus-1');
  assert.throws(()=>roll(g,4));assert.throws(()=>move(g,outbound.to));
  resolveScenario(g,undefined);
- roll(g,4);
+ assert.equal(g.turn,0);assert.equal(g.phase,'move');
  assert.equal(g.left,6);assert.ok(allowed(g).some(e=>e.to===outbound.to));
  move(g,outbound.to);assert.equal(driver.pos,outbound.to);
 }

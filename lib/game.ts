@@ -2431,10 +2431,10 @@ export const destinationLocations=[
 export const destinations=cards.map(card=>({id:card.id,hub:destinationLocations[card.id-1],alternateHubs:card.id===41?['grand-canyon-south-rim']:card.id===37?[needlesStar]:[],type:card.id<=32?'easy' as StopType:card.id<=72?'hard' as StopType:'education' as StopType}));
 export function destinationHubs(destination:number|typeof destinations[number]){const selected=typeof destination==='number'?destinations.find(item=>item.id===destination):destination;return selected?[selected.hub,...selected.alternateHubs]:[]}
 export const homeBases=['st-george','richfield','blanding','provo','fillmore','salt-lake-city','ogden','logan'] as const;
-export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;lastRoadSegment?:{from:string;to:string;road:Road};cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
+export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;lastRoadSegment?:{from:string;to:string;road:Road};cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;nextRollBonus?:number;halveNextRoll?:boolean;doubleNextTurn?:boolean;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
 export type CardReveal={id:string;ownerSeat:number;recipientSeat:number;cardId:string};
 export type TriviaResult=TriviaGrade&{cardId:number;question:string;response:string;timedOut:boolean};
-export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'trivia-result'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;submittedTriviaAnswer:string|null;questionDeadline:number|null;triviaResult?:TriviaResult|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
+export type Game={players:Player[];turn:number;round:number;roll:number;left:number;movedThisTurn?:boolean;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'trivia-result'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;submittedTriviaAnswer:string|null;questionDeadline:number|null;triviaResult?:TriviaResult|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|'end'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
 export function edgeKey(a:string,b:string){return [a,b].sort().join('|')}
 export function isConstruction(g:Game,e:Edge){const key=edgeKey(e.a,e.b),to=(e as Edge & {to?:string}).to;return e.barrel||g.players.some(p=>p.cones.includes(key)||(!!to&&p.cones.includes(to)))}
 export function die(){return 1+Math.floor(Math.random()*6)}
@@ -2453,7 +2453,7 @@ export function createGame(humans:number,bots:number,name='You',online=false,sto
  }
  const stock=[...pools.easy,...pools.hard,...pools.education];
  const scenarioDeck=scenarioCards.map(c=>c.id);for(let j=scenarioDeck.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[scenarioDeck[j],scenarioDeck[k]]=[scenarioDeck[k],scenarioDeck[j]];}
- return {players,turn:0,round:1,roll:0,left:0,phase:online?'lobby':'cones',pending:null,pendingDestination:null,destinationChoiceReturnPhase:null,pendingQuestion:null,submittedTriviaAnswer:null,questionDeadline:null,pendingScenario:null,pendingRoad:null,roadChangeDot:null,roadChangeType:null,coneToMove:null,coneMovedThisTurn:false,constructionChoiceMade:false,constructionPromptDismissed:false,roadChoicePending:false,cardDrawReturnPhase:null,nextRollBonus:0,halveNextRoll:false,cardReveals:[],scenarioDeck,scenarioDiscard:[],stock,stopMix:{...stopMix},log:[`Place two construction cones each, then collect ${total} stops and return to your assigned home base.`],winner:null,humans,online,rev:0};
+ return {players,turn:0,round:1,roll:0,left:0,movedThisTurn:false,phase:online?'lobby':'cones',pending:null,pendingDestination:null,destinationChoiceReturnPhase:null,pendingQuestion:null,submittedTriviaAnswer:null,questionDeadline:null,pendingScenario:null,pendingRoad:null,roadChangeDot:null,roadChangeType:null,coneToMove:null,coneMovedThisTurn:false,constructionChoiceMade:false,constructionPromptDismissed:false,roadChoicePending:false,cardDrawReturnPhase:null,nextRollBonus:0,halveNextRoll:false,cardReveals:[],scenarioDeck,scenarioDiscard:[],stock,stopMix:{...stopMix},log:[`Place two construction cones each, then collect ${total} stops and return to your assigned home base.`],winner:null,humans,online,rev:0};
 }
 export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  if(!Array.isArray(game.players)||game.players.length===0)throw new Error('This saved game is incomplete. Start a new game to continue.');
@@ -2503,6 +2503,7 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
   if(!key){const fresh=revisedTriviaKeyFor(game.pending,game.pendingQuestion)??getTriviaKeys(game.pending)[0];if(fresh){game.pendingQuestion=fresh.question;game.submittedTriviaAnswer=null;game.questionDeadline=Date.now()+60000;}}
   else if(game.submittedTriviaAnswer){const response=game.submittedTriviaAnswer;game.submittedTriviaAnswer=null;game.questionDeadline=Date.now()+60000;submitTriviaAnswer(game,response);}
  }
+ game.movedThisTurn??=game.phase==='move'&&game.left<game.roll;
  game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];if(game.submittedTriviaAnswer)game.questionDeadline=null;else game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
  if(game.roadChangeDot===oldGoshen)game.roadChangeDot=goshenStar;
  if(game.roadChangeDot===oldEphraim)game.roadChangeDot=snowStar;
@@ -2586,8 +2587,8 @@ export function switchableRoads(g:Game){const p=g.players[g.turn];return g.phase
 function shuffle<T>(items:T[]){for(let j=items.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[items[j],items[k]]=[items[k],items[j]];}return items}
 function drawScenarioId(g:Game){if(!g.scenarioDeck.length){g.scenarioDeck=shuffle(g.scenarioDiscard.splice(0));}return g.scenarioDeck.shift()}
 function discardScenario(g:Game,id:string){g.scenarioDiscard.push(id);g.cardReveals=g.cardReveals.filter(reveal=>reveal.cardId!==id)}
-function resumeAfterCard(g:Game){const phase=g.cardDrawReturnPhase??'move';g.cardDrawReturnPhase=null;return phase}
-function revealRoadCard(g:Game,p:Player,id:string,returnPhase:'move'|'roll'){
+function resumeAfterCard(g:Game){const phase=g.cardDrawReturnPhase??'move';g.cardDrawReturnPhase=null;if(phase==='end')endTurn(g);else g.phase=phase;}
+function revealRoadCard(g:Game,p:Player,id:string,returnPhase:'move'|'roll'|'end'){
  const card=scenarioCards.find(item=>item.id===id)!;
  if(card.type!=='hold')log(g,`${p.name} drew “${card.title}” for changing road type.`);
  g.pendingScenario=id;g.pendingRoad=p.road;g.cardDrawReturnPhase=returnPhase;
@@ -2612,8 +2613,9 @@ export function changeRoad(g:Game,road:Road){
  if(!p.road){if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;p.road=road;log(g,`${p.name} chose ${road} for the first road.`);return;}
  const id=drawScenarioId(g);
  if(!id)throw Error('No scenario cards are available. Stay on this road for now.');
- p.road=road;delete p.lastRoadSegment;p.roadCardDue=true;p.reservedRoadCard=id;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;
- log(g,`${p.name} drew a scenario card to change to ${road}. Reveal it before rolling next turn.`);endTurn(g);
+ p.road=road;delete p.lastRoadSegment;p.roadCardDue=false;delete p.reservedRoadCard;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;
+ const returnPhase=(g.movedThisTurn??g.left<g.roll)?'end':'move';
+ log(g,`${p.name} changed to ${road}. Resolve the scenario now ${returnPhase==='end'?'before ending the turn':'before continuing to drive'}.`);revealRoadCard(g,p,id,returnPhase);
 }
 export function beginRoadChange(g:Game,to:string,road:Road){
  const p=g.players[g.turn],edge=neighbors(p.pos).find(item=>item.to===to&&item.road===road);
@@ -2640,22 +2642,22 @@ export function playConstructionPass(g:Game,id:string){const p=g.players[g.turn]
 export function discardHeldCard(g:Game,id:string){
  if(g.phase!=='hand'||!g.pendingScenario)throw Error('No hand limit choice is waiting.');
  const p=g.players[g.turn],incoming=g.pendingScenario;
- if(id===incoming){discardScenario(g,incoming);log(g,`${p.name} discarded the newly drawn hold card.`);g.pendingScenario=null;g.pendingRoad=null;g.phase=resumeAfterCard(g);}
+ if(id===incoming){discardScenario(g,incoming);log(g,`${p.name} discarded the newly drawn hold card.`);g.pendingScenario=null;g.pendingRoad=null;resumeAfterCard(g);}
  else{const index=p.hand.indexOf(id);if(index<0)throw Error('Choose a card from your hand.');p.hand.splice(index,1);discardScenario(g,id);p.hand.push(incoming);log(g,`${p.name} discarded a held card and kept the new one.`);g.pendingScenario=incoming;g.phase='card-reveal';}
 }
-export function keepCardPrivate(g:Game,id:string){const p=g.players[g.turn],card=scenarioCards.find(item=>item.id===id);if(g.phase!=='card-reveal'||g.pendingScenario!==id||!p.hand.includes(id)||card?.type!=='hold')throw Error('Choose the newly drawn hold card.');g.pendingScenario=null;g.pendingRoad=null;g.phase=resumeAfterCard(g);}
+export function keepCardPrivate(g:Game,id:string){const p=g.players[g.turn],card=scenarioCards.find(item=>item.id===id);if(g.phase!=='card-reveal'||g.pendingScenario!==id||!p.hand.includes(id)||card?.type!=='hold')throw Error('Choose the newly drawn hold card.');g.pendingScenario=null;g.pendingRoad=null;resumeAfterCard(g);}
 export function showCardToPlayer(g:Game,id:string,recipientSeat:number){
  const p=g.players[g.turn],card=scenarioCards.find(item=>item.id===id);if(g.phase!=='card-reveal'||g.pendingScenario!==id||!p.hand.includes(id)||card?.type!=='hold')throw Error('Choose the newly drawn hold card.');
  if(!Number.isInteger(recipientSeat)||recipientSeat<0||recipientSeat>=g.players.length||recipientSeat===g.turn)throw Error('Choose another driver to show the card to.');
  if(g.online&&g.players[recipientSeat].bot)throw Error('Choose another human driver to show the card to.');
- g.cardReveals.push({id:`${g.round}-${g.turn}-${Date.now()}-${g.cardReveals.length}`,ownerSeat:g.turn,recipientSeat,cardId:id});g.pendingScenario=null;g.pendingRoad=null;g.phase=resumeAfterCard(g);
+ g.cardReveals.push({id:`${g.round}-${g.turn}-${Date.now()}-${g.cardReveals.length}`,ownerSeat:g.turn,recipientSeat,cardId:id});g.pendingScenario=null;g.pendingRoad=null;resumeAfterCard(g);
 }
 export function dismissCardReveal(g:Game,revealId:string,recipientSeat:number){const index=g.cardReveals.findIndex(reveal=>reveal.id===revealId&&reveal.recipientSeat===recipientSeat);if(index<0)throw Error('That shared card is no longer available.');g.cardReveals.splice(index,1);}
 export function cancelScenario(g:Game,cardId:string){
  if(g.phase!=='event'||!g.pendingScenario)throw Error('There is no event to cancel.');
  const p=g.players[g.turn],card=scenarioCards.find(c=>c.id===cardId);
  if(!card||card.effect!=='cancel-event'||!p.hand.includes(cardId))throw Error('Choose a held birthday or Christmas card.');
- p.hand.splice(p.hand.indexOf(cardId),1);discardScenario(g,cardId);discardScenario(g,g.pendingScenario);log(g,`${p.name} cancelled the event with ${card.title}.`);g.pendingScenario=null;g.pendingRoad=null;g.phase=resumeAfterCard(g);
+ p.hand.splice(p.hand.indexOf(cardId),1);discardScenario(g,cardId);discardScenario(g,g.pendingScenario);log(g,`${p.name} cancelled the event with ${card.title}.`);g.pendingScenario=null;g.pendingRoad=null;resumeAfterCard(g);
 }
 function startQuestion(g:Game,id:number){const card=cards.find(c=>c.id===id)!;g.pending=id;g.pendingDestination=null;g.destinationChoiceReturnPhase=null;g.submittedTriviaAnswer=null;g.triviaResult=null;g.pendingQuestion=card.questions[Math.floor(Math.random()*card.questions.length)]||'Share one thing you know about this place.';g.questionDeadline=Date.now()+60000;g.phase='question';g.left=0;log(g,`${g.players[g.turn].name} chose to play ${card.name}. Trivia starts now: 60 seconds.`)}
 function askToPlayDestination(g:Game,id:number,returnPhase:'move'|'roll'|'end'){g.pendingDestination=id;g.destinationChoiceReturnPhase=returnPhase;g.phase='destination-choice';}
@@ -2685,8 +2687,8 @@ export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:Re
   case 'ski':{const resorts=['park-city','snowbird','logan','suu'];const resort=choice==='cedar-city'?'suu':choice;relocateDriver(g,p,resorts.includes(resort||'')?resort!:resorts[Math.floor(Math.random()*resorts.length)]);checkArrival=true;break;}
   case 'end-turn':ends=true;break;
   case 'skip-two':p.skipTurns+=2;ends=true;break;
-  case 'add-two':if(returnPhase==='roll')g.nextRollBonus+=2;else g.left+=2;break;
-  case 'snowstorm':if(returnPhase==='roll')g.halveNextRoll=true;else g.left=Math.ceil(g.left/2);break;
+  case 'add-two':if(returnPhase==='end')p.nextRollBonus=(p.nextRollBonus??0)+2;else if(returnPhase==='roll')g.nextRollBonus+=2;else g.left+=2;break;
+  case 'snowstorm':if(returnPhase==='end')p.halveNextRoll=true;else if(returnPhase==='roll')g.halveNextRoll=true;else g.left=Math.ceil(g.left/2);break;
   case 'speeding-ticket':{const held=choice&&p.hand.includes(choice)?choice:p.hand[0];if(held){p.hand.splice(p.hand.indexOf(held),1);discardScenario(g,held);}break;}
   case 'move-cone':{const all=g.players.flatMap(owner=>owner.cones.map(key=>({owner,key})));if(all.length){const moved=all[Math.floor(Math.random()*all.length)],used=new Set(g.players.flatMap(player=>player.cones)),open=[...validBlackDots].filter(dot=>!used.has(dot));if(open.length)moved.owner.cones[moved.owner.cones.indexOf(moved.key)]=open[Math.floor(Math.random()*open.length)];}break;}
   case 'business-trip':{const destination=p.cards.find(cardId=>!p.visited.includes(cardId));if(destination){const colleague=Number.isInteger(selected)&&selected!==g.turn?selected:left;relocateDriver(g,g.players[colleague],destinations.find(d=>d.id===destination)!.hub);g.pendingScenario=null;discardScenario(g,id);g.pendingRoad=null;g.cardDrawReturnPhase=null;startQuestion(g,destination);return;}break;}
@@ -2694,13 +2696,13 @@ export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:Re
   case 'stay-put':ends=true;break;
   case 'extra-turn':p.extraTurns++;break;
   case 'electric-car':p.electricRoad=p.road;break;
-  case 'new-car':p.doubleTurn=true;break;
+  case 'new-car':if(returnPhase==='end')p.doubleNextTurn=true;else p.doubleTurn=true;break;
   default:break;
  }
  discardScenario(g,id);g.pendingScenario=null;g.pendingRoad=null;g.cardDrawReturnPhase=null;
  if(checkArrival&&maybeQuestionAtCurrentSpace(g,ends?'end':returnPhase))return;
  if(ends){log(g,`${p.name} ends the turn because of ${card.title}.`);endTurn(g);return;}
- g.phase=returnPhase;
+ if(returnPhase==='end')endTurn(g);else g.phase=returnPhase;
 }
 export function nearbyCones(g:Game){const pos=g.players[g.turn].pos;return edges.filter(e=>(e.a===pos&&g.players.some(p=>p.cones.includes(e.b)||p.cones.includes(edgeKey(e.a,e.b))))||(e.b===pos&&g.players.some(p=>p.cones.includes(e.a)||p.cones.includes(edgeKey(e.a,e.b))))).map(e=>e.a===pos?e.b:e.a).filter((id,index,list)=>list.indexOf(id)===index);}
 export function dismissConstructionChoice(g:Game){if(g.phase!=='move'||!nearbyCones(g).length)throw Error('There is no nearby construction zone to dismiss.');g.constructionPromptDismissed=true;}
@@ -2764,12 +2766,12 @@ export function roll(g:Game,value=die()){
  if(g.phase!=='roll')throw Error('Finish the current turn first.');
  if(g.players[g.turn].roadCardDue){drawDueRoadCard(g,g.players[g.turn]);return;}
  if(!Number.isInteger(value)||value<1||value>6)throw Error('Invalid die.');
- g.roll=value;const allowance=value+g.nextRollBonus;g.nextRollBonus=0;g.left=g.halveNextRoll?Math.ceil(allowance/2):allowance;g.halveNextRoll=false;g.coneMovedThisTurn=false;g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;g.phase='move';log(g,`${g.players[g.turn].name} rolled ${value}.`);
+ const p=g.players[g.turn];g.roll=value;g.movedThisTurn=false;const allowance=value+g.nextRollBonus+(p.nextRollBonus??0);g.nextRollBonus=0;p.nextRollBonus=0;g.left=g.halveNextRoll||p.halveNextRoll?Math.ceil(allowance/2):allowance;g.halveNextRoll=false;p.halveNextRoll=false;if(p.doubleNextTurn){p.doubleTurn=true;p.doubleNextTurn=false;}g.coneMovedThisTurn=false;g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;g.phase='move';log(g,`${g.players[g.turn].name} rolled ${value}.`);
  if(!allowed(g).length&&!roadChangeOptions(g).length&&!nearbyCones(g).length){log(g,'No open road: wait for another roll or take a different route next turn.');endTurn(g);}
 }
 export function move(g:Game,to:string,consumeSavedPass=true,stopAtDestination=true){
  const e=allowed(g).find(e=>e.to===to);if(!e)throw Error('That space is not available on this roll.');
- const p=g.players[g.turn],cost=moveCost(g,e);if(consumeSavedPass&&isConstruction(g,e)&&g.roll!==5&&p.passCount>0)p.passCount--;p.lastRoadSegment={from:p.pos,to,road:e.road};p.pos=to;if(p.electricRoad&&p.electricRoad!==e.road)p.electricRoad=null;p.road=e.road;g.left=Math.max(0,g.left-cost);g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;
+ const p=g.players[g.turn],cost=moveCost(g,e);if(consumeSavedPass&&isConstruction(g,e)&&g.roll!==5&&p.passCount>0)p.passCount--;p.lastRoadSegment={from:p.pos,to,road:e.road};p.pos=to;g.movedThisTurn=true;if(p.electricRoad&&p.electricRoad!==e.road)p.electricRoad=null;p.road=e.road;g.left=Math.max(0,g.left-cost);g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;
  const destination=p.cards.find(id=>!p.visited.includes(id)&&destinationHubs(id).includes(to));
  if(destination&&stopAtDestination){askToPlayDestination(g,destination,'move');return;}
  if(to===p.homeBase&&p.visited.length===p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
