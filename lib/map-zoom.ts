@@ -1,6 +1,6 @@
 // Map-wheel zoom uses the pointer as its focus instead of the viewport center.
 export const minMapZoom = 1;
-export const maxMapZoom = 6;
+export const maxMapZoom = 12;
 
 export function wheelMapZoom(current: number, deltaY: number, deltaMode: number, viewportHeight: number, min = minMapZoom, max = maxMapZoom): number {
   const pixels = deltaY * (deltaMode === 1 ? 16 : deltaMode === 2 ? viewportHeight : 1);
