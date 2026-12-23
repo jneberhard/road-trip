@@ -1788,7 +1788,27 @@ for(const [a,b,path,minutes,ref] of [
 ] as [string,string,number[][],number,InterstateNumber][])slcAddSegment(a,b,'Freeway',projectPath(path as LonLat[]),minutes,ref);
 slcAddSegment('brigham-city','ogden-logan-2','Highway',northBrighamUS91,13);
 slcAddSegment('ogden',northOgdenExit,'County road',projectPath(northPaths.ogdenAccess as LonLat[]),4);
-slcAddSegment('ogden',wasatchUS89,'Highway',projectPath(northPaths.ogdenUS89 as LonLat[]),10);
+// Weber State is a through destination on the US-89 board corridor rather
+// than a separate county-road spur. Snap the campus to the nearest point on
+// the existing red route, preserve its card/space ID, and inherit the actual
+// approach geometry and travel time in both directions.
+const weberUS89Path=projectPath(northPaths.ogdenUS89 as LonLat[]);
+const weberCampus=spaces['weber-state'];
+let weberRoadPoint=weberUS89Path[0],weberRoadDistance=Infinity;
+for(let i=1;i<weberUS89Path.length;i++){
+ const a=weberUS89Path[i-1],b=weberUS89Path[i],dx=b.x-a.x,dy=b.y-a.y;
+ const t=Math.max(0,Math.min(1,((weberCampus.x-a.x)*dx+(weberCampus.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+ const point={x:a.x+dx*t,y:a.y+dy*t},distance=Math.hypot(weberCampus.x-point.x,weberCampus.y-point.y);
+ if(distance<weberRoadDistance){weberRoadPoint=point;weberRoadDistance=distance;}
+}
+const [weberNorth, weberSouth]=splitAtPoint(weberUS89Path,weberRoadPoint);
+const weberNorthMinutes=10*segmentLength(weberNorth)/(segmentLength(weberNorth)+segmentLength(weberSouth));
+slcRemoveSegment(repairSegment('ogden','weber-state','County road'));
+slcMakeNode('weber-state','Weber State University',weberRoadPoint);
+const weberHub=hubs.findIndex(([id])=>id==='weber-state');
+if(weberHub>=0){const [id,name]=hubs[weberHub];hubs[weberHub]=[id,name,weberRoadPoint.x,weberRoadPoint.y];}
+slcAddSegment('ogden','weber-state','Highway',weberNorth,weberNorthMinutes);
+slcAddSegment('weber-state',wasatchUS89,'Highway',weberSouth,10-weberNorthMinutes);
 slcAddSegment(northI84,'hill-aerospace-museum','County road',projectPath(northPaths.hill as LonLat[]),7);
 slcAddSegment('kaysville','cherry-hill','County road',projectPath(northPaths.cherry as LonLat[]),7);
 slcAddSegment('cherry-hill','lagoon','County road',projectPath(northPaths.cherryLagoon as LonLat[]),7);
