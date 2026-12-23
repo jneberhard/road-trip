@@ -4,7 +4,7 @@ import {useMemo} from 'react';
 import cards from '../lib/cards.json';
 import us89Reference from '../lib/slc-us89-reference.json';
 import {colors,displayJunctionIds,destinations,destinationHubs,homeBases,interstateRouteMarkers,mappedLakes,projectRoadPoint,roadMapSegments,spaces,type Edge,type Game,type Road} from '../lib/game';
-import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadStrokeWidth,availableMoveColor,availableMoveOutline,roadDotRadius,roadDotColor,connectRoadEndpoints,playerCarScale} from '../lib/map-display';
+import {blackDotLocationIds,destinationHubIds,numberedBlackDots,roadColors,roadStrokeWidth,availableMoveColor,availableMoveOutline,roadDotRadius,roadDotColor,roadDotHitRadius,connectRoadEndpoints,playerCarScale} from '../lib/map-display';
 import {saltLakeDetailArea,saltLakeRegionalBounds,saltLakeRegionalIds,saltLakeRegionalLabels,saltLakeRegionalPoint,saltLakeRegionalViewBox,saltLakePortalContainsLocation} from '../lib/slc-detail';
 import {DestinationStar,destinationStarColorForType} from './destination-star';
 import {RoadRouteMarkerLayer} from './road-route-marker-layer';
@@ -83,7 +83,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
         const fill=reachable?availableMoveColor:other?roadColors[other]:selectable?'#fff5d4':roadDotColor;
         const label=selectable?`Place cone at ${space.name}`:reachable?`Drive to ${space.name}`:other?`Switch to ${other} toward ${space.name}`:`${number?'Dot '+number+': ':''}${space.name}`;
         return <g key={id} data-map-location={id} data-regional-location={id} data-move-target={reachable||other?id:undefined} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={label} onKeyDown={event=>{if(active)keyAction(event,()=>markerAction(id));}} onClick={()=>markerAction(id)} style={{cursor:active?'pointer':'default'}}>
-          <circle cx={x} cy={y} r={active?2.5:1.75} fill="transparent" pointerEvents="all"/>
+          <circle cx={x} cy={y} r={Math.min(active?2.5:1.75,roadDotHitRadius(id))} fill="transparent" pointerEvents="all"/>
           {displayJunctionIds.has(id)&&!active&&!base?<rect x="-1.15" y="-1.15" width="2.3" height="2.3" rx=".18" transform={`translate(${x},${y}) rotate(45)`} fill={fill} stroke="#fffdf8" strokeWidth=".25" pointerEvents="none"/>:<circle cx={x} cy={y} data-regular-road-dot={active?undefined:'true'} data-move-dot={reachable||other?'true':undefined} r={active?1.7:roadDotRadius} fill={fill} stroke={selectable?'#d85f3c':reachable?availableMoveOutline:other?roadColors[other]:'none'} strokeWidth={active ? .32 : 0} pointerEvents="none"/>}
         </g>;
       }
@@ -108,7 +108,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       })}
       {interstateRouteMarkers.filter(m=>m.route!=='15'&&m.route!=='215'&&saltLakeRegionalIds.has(m.a)&&saltLakeRegionalIds.has(m.b)).map((m,i)=>{
         const a=spaces[m.a],b=spaces[m.b],x=(a.x+b.x)/2+m.offsetX*.5,y=(a.y+b.y)/2+m.offsetY*.5;
-        return <g key={i} transform={`translate(${x},${y})`} pointerEvents="none"><rect x="-3.3" y="-1.9" width="6.6" height="3.8" rx=".7" fill={roadColors.Freeway} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.9" fill="#fff">I-{m.route}</text></g>;
+        return <g key={i} transform={`translate(${x},${y}) scale(.72)`} pointerEvents="none"><rect x="-3.3" y="-1.9" width="6.6" height="3.8" rx=".7" fill={roadColors.Freeway} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.9" fill="#fff">I-{m.route}</text></g>;
       })}
     </g>
     {/* These labels sit on verified UDOT centerlines, not generated
@@ -117,7 +117,7 @@ export function SaltLakeRegionalMap({game,mine,busy,moves,alternateMoves,zoom,cl
       {regionalHighwayShields.map(({key,ref,p,x,y,color})=>
         <g key={key} data-regional-interstate-shield={ref} data-road-anchor-x={p.x} data-road-anchor-y={p.y}>
           <line x1={p.x} y1={p.y} x2={x} y2={y} stroke={color} strokeWidth=".4"/>
-          <g transform={`translate(${x},${y})`}><rect x="-3.9" y="-1.85" width="7.8" height="3.7" rx=".7" fill={color} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.8" fill="#fff">{ref}</text></g>
+          <g transform={`translate(${x},${y}) scale(${ref.startsWith("I-")?.72:1})`}><rect x="-3.9" y="-1.85" width="7.8" height="3.7" rx=".7" fill={color} stroke="#fff" strokeWidth=".27"/><text textAnchor="middle" dominantBaseline="middle" fontWeight="700" fontSize="1.8" fill="#fff">{ref}</text></g>
         </g>
       )}
     </g>

@@ -91,7 +91,7 @@ for (let pass = 0; pass < 150; pass++) {
 // True geographic anchors and movement never change. Pick the closest free
 // half-unit position, with a 10.5-unit circle clearance to every road space
 // and the existing 17.2-unit separation between destination stars.
-const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','golden-spike','spiral-jetty','blanding','uvu','byu','utah-tech','snow-canyon'];
+const southeasternClearanceIds=['natural-bridges','dark-canyon','bears-ears','valley-of-the-gods','goosenecks','monument-valley','hill-aerospace-museum','weber-state','golden-spike','spiral-jetty','blanding','uvu','byu','utah-tech','snow-canyon','nephi-salina-1'];
 const southeasternRoadDots=Object.values(spaces).filter(s=>!destinationHubIds.has(s.id));
 for(const id of southeasternClearanceIds){
   const marker=displayMarkerSeeds.find(m=>m.hub===id)!;
@@ -204,13 +204,13 @@ for (const marker of displayMarkerSeeds) { blackDotPositions.push({ x: marker.x,
 // Register new extension dots after the original dots so existing dot numbers remain stable.
 const isNewIdahoExtensionDot=(id:string)=>id==='i84-idaho-map-edge'||id.startsWith('i84-idaho-extension-');
 const isExtensionDot=(id:string)=>isNewIdahoExtensionDot(id)||id==='las-vegas'||id==='grand-junction'||id==='junction-i70-cisco'||id==='junction-i80-bonneville'||id==='junction-us89-bear-lake-marina'||id.startsWith('evanston-garden-city-')||id.startsWith('junction-i70-cisco-grand-junction-')||id.startsWith('mesquite-las-vegas-')||id.startsWith('price-nine-mile-canyon-1-nine-mile-canyon-');
-for (const [id,name,x,y] of [...hubs].sort((a,b) => Number(cityLabels.has(b[0])) - Number(cityLabels.has(a[0])))) if (!isExtensionDot(id) && !destinationHubIds.has(id) && !homeBases.includes(id as typeof homeBases[number]) && !hiddenHubDots.has(id)) { registerBlackDot(`hub:${id}`, x, y, 2.4, name); }
-for (const space of Object.values(spaces).filter(space => !space.hub && !isExtensionDot(space.id))) { registerBlackDot(`space:${space.id}`, space.x, space.y, 2.05, space.name); }
+for (const [id,name,x,y] of [...hubs].sort((a,b) => Number(cityLabels.has(b[0])) - Number(cityLabels.has(a[0])))) if (!isExtensionDot(id) && !destinationHubIds.has(id) && (!homeBases.includes(id as typeof homeBases[number])||id==='richfield') && !hiddenHubDots.has(id)) { registerBlackDot(`hub:${id}`, x, y, 2.4, name); }
+for (const space of Object.values(spaces).filter(space => !space.hub && !destinationHubIds.has(space.id) && !isExtensionDot(space.id))) { registerBlackDot(`space:${space.id}`, space.x, space.y, 2.05, space.name); }
 for(const space of Object.values(spaces).filter(space=>isExtensionDot(space.id)&&!isNewIdahoExtensionDot(space.id))) registerBlackDot((space.hub?'hub:':'space:')+space.id,space.x,space.y,space.hub?2.4:2.05,space.name);
 // Register the new Idaho dots last so existing extension-dot numbers stay stable.
 const idahoDotOrder=(id:string)=>id==='i84-idaho-map-edge'?Infinity:Number(id.split('-').at(-1));
 for(const space of Object.values(spaces).filter(space=>isNewIdahoExtensionDot(space.id)).sort((a,b)=>idahoDotOrder(a.id)-idahoDotOrder(b.id))) registerBlackDot('space:'+space.id,space.x,space.y,2.05,space.name);
-export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id => id.slice(id.indexOf(':') + 1)));
+export const blackDotLocationIds = new Set([...numberedBlackDots.keys()].map(id => id.slice(id.indexOf(':') + 1)).filter(id=>!homeBases.includes(id as typeof homeBases[number])));
 
 // One distinct rendered circle per numbered location. True neighboring
 // intersections remain separate game spaces, but at this board scale a
@@ -330,11 +330,11 @@ for (const seed of seeds) {
 function overlaps(a: LabelBox, b: LabelBox, padding = 2) {
   return a.left < b.right + padding && a.right > b.left - padding && a.top < b.bottom + padding && a.bottom > b.top - padding;
 }
-const nearbyTimpanogosLabels=new Set(['timpanogos-cave','mount-timpanogos']);
+const nearbyTimpanogosLabels=new Set(['timpanogos-cave','mount-timpanogos','soldier-hollow']);
 const saltLakePortalLabelNW=projectRoadPoint([-112.260216,40.921848]),saltLakePortalLabelSE=projectRoadPoint([-111.553188,40.414169]);
 const saltLakePortalLabelBox={left:saltLakePortalLabelNW.x,right:saltLakePortalLabelSE.x-8,top:saltLakePortalLabelNW.y,bottom:saltLakePortalLabelSE.y-6};
-// These two long destination names share a very crowded corridor. Reserve
-// nearby two-line labels before city and other destination text are packed.
+// These neighboring destination names share a very crowded corridor. Reserve
+// compact labels before city and other destination text are packed.
 for(const seed of seeds.filter(s=>nearbyTimpanogosLabels.has(s.location)&&s.color)){
  const b=destinationLabelBox(0,0,seed.text),hw=b.right,hh=b.bottom;
  let best:{label:MapLabel;box:LabelBox;score:number}|undefined;

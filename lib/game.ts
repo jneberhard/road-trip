@@ -14,8 +14,11 @@ import maladThrough from './malad-i15-through.json';
 import sr30Actual from './sr30-real-junction.json';
 import slcBelt from './slc-i215-belt.json';
 import slcBangerter from './slc-bangerter.json';
+import downtownMainline from './slc-downtown-mainline.json';
+import centralInterstates from './central-interstate-mainlines.json';
 import sr28Gunnison from './sr28-gunnison.json';
 import cards from './cards.json';
+import {gradeTriviaAnswer,getTriviaKeys,revisedTriviaKeyFor,triviaKeyFor,type TriviaGrade} from './trivia-grading';
 import {scenarioCards,type ScenarioEffect} from './scenarios';
 import roadMap from './road-map-data.json';
 import goldenSpikeAccess from './golden-spike-access.json';
@@ -2224,6 +2227,114 @@ slcMakeNode(needlesJunction,'SR-211 / National Park Highway · Needles approach'
 addRoute('newspaper-rock',needlesJunction,'State road',canyonlandsNeedles.state as LonLat[],canyonlandsNeedles.stateMinutes,'newspaper-rock-needles');
 slcAddSegment(needlesJunction,needlesStar,'County road',projectPath(canyonlandsNeedles.local as LonLat[]),canyonlandsNeedles.localMinutes);
 spaces.canyonlands.name='Canyonlands · Island in the Sky';
+// Central Utah previously had separately generated destination routes drawn
+// on top of the same interstate. One ordered playable mainline makes every
+// actual junction count exactly once, in both driving directions.
+const centralI15Ids=['fillmore','fillmore-nephi-1','interstate-access-delta-scipio-2--scipio--1','interstate-access-nephi-salina-3--nephi-salina-4--1','nephi-salina-3','yuba-i15-exit','fillmore-nephi-2','nephi','interstate-access-nephi--nephi-goshen-1--1','interstate-access-nephi--nephi-goshen-1--2','spanish-fork-nephi-1'];
+const oldYubaStar='nephi-salina-1',oldYubaDot='yuba-state-park',oldNephiExit='interstate-access-nephi--nephi-salina-1--1';
+const centralI15Old=new Set([...centralI15Ids,oldYubaStar,oldNephiExit,'nephi-salina-2']);
+for(const segment of roadMapSegments.filter(s=>
+ (s.road==='Freeway'&&centralI15Old.has(s.a)&&centralI15Old.has(s.b))||
+ edgeKey(s.a,s.b)===edgeKey('spanish-fork','spanish-fork-nephi-1')||
+ edgeKey(s.a,s.b)===edgeKey('nephi',centralI15Ids[8])||
+ [oldNephiExit,oldYubaDot].includes(s.a)||[oldNephiExit,oldYubaDot].includes(s.b)
+))slcRemoveSegment(segment);
+repairRetire([oldNephiExit],['nephi']);
+repairRetire(['nephi-salina-2'],[centralI15Ids[4],centralI15Ids[5],centralI15Ids[6]]);
+repairRetire([oldYubaDot],[oldYubaStar]);
+function installCentralMainline(ids:string[],data:{nodes:Record<string,number[]>;legs:number[][][];miles:number[]},ref:InterstateNumber,names:Record<string,string>,preserve=new Set<string>()){
+ for(let i=0;i<ids.length;i++){
+  const id=ids[i],point=projectRoadPoint(data.nodes[String(data.miles[i])] as LonLat);
+  if(!preserve.has(id))ucHubPoint(id,names[id]??spaces[id].name,point);
+ }
+ for(let i=0;i<ids.length-1;i++){
+  const a=ids[i],b=ids[i+1],points=projectPath(data.legs[i] as LonLat[]);
+  slcAddSegment(a,b,'Freeway',points,(data.miles[i+1]-data.miles[i])*60/70,ref);
+ }
+}
+installCentralMainline(centralI15Ids,centralInterstates.i15,15,{
+ 'fillmore-nephi-1':'I-15 · north of Fillmore',
+ 'interstate-access-delta-scipio-2--scipio--1':'I-15 / US-50 · Holden Exit 179',
+ 'interstate-access-nephi-salina-3--nephi-salina-4--1':'I-15 / US-50 · Scipio Exit 188',
+ 'nephi-salina-3':'I-15 · north of Scipio',
+ 'yuba-i15-exit':'I-15 · Yuba Lake Exit 202',
+ 'fillmore-nephi-2':'I-15 · north of Yuba Lake',
+ 'nephi':'Nephi · I-15 / SR-28',
+ 'interstate-access-nephi--nephi-goshen-1--1':'I-15 · Nephi Exit 225',
+ 'interstate-access-nephi--nephi-goshen-1--2':'I-15 · north of Nephi',
+},new Set(['spanish-fork-nephi-1']));
+splitInterstateEdges.set(edgeKey('nephi','payson'),edgeKey('nephi',centralI15Ids[8]));
+// Use the real Oasis entrance via Exit 202, with a separate shared turnoff
+// toward SR-28 instead of the erroneous blue path to the park.
+const yubaCountyJunction='junction-yuba-dam-old-botham';
+ucHubPoint(oldYubaStar,'Yuba Lake - SP',projectRoadPoint(centralInterstates.yuba.park as LonLat));
+slcMakeNode(yubaCountyJunction,'Yuba Dam Road / Old Botham Road',projectRoadPoint(centralInterstates.yuba.intersection as LonLat));
+slcAddSegment('yuba-i15-exit',yubaCountyJunction,'County road',projectPath(centralInterstates.yuba.exitToJunction as LonLat[]),6);
+slcAddSegment(yubaCountyJunction,oldYubaStar,'County road',projectPath(centralInterstates.yuba.junctionToPark as LonLat[]),7);
+// Old SR-28 Yuba junction was for the Painted Rocks area. Place the shared
+// junction on the actual Old Botham Road crossing, splitting the green road.
+const oldSr28North='sr28-nephi-yuba-1';
+const sr28Full=[...projectPath(sr28Gunnison.north as LonLat[]),...projectPath(sr28Gunnison.south as LonLat[]).slice(1)];
+const sr28At=ucNearestOnLine(sr28Full,projectRoadPoint(centralInterstates.yuba.sr28 as LonLat));
+const [sr28Before,sr28After]=splitAtPoint(sr28Full,sr28At);
+const sr28Mid=ucNearestOnLine(sr28Before,spaces[oldSr28North]),sr28SouthMid=ucNearestOnLine(sr28After,spaces[yubaSouthDot]);
+const [sr28A,sr28B]=splitAtPoint(sr28Before,sr28Mid),[sr28C,sr28D]=splitAtPoint(sr28After,sr28SouthMid);
+for(const segment of roadMapSegments.filter(s=>s.road==='State road'&&[oldSr28North,yubaTurnoff,yubaSouthDot].some(id=>s.a===id||s.b===id)))slcRemoveSegment(segment);
+slcMakeNode(yubaTurnoff,'SR-28 / Old Botham Road · Yuba access',sr28At);
+slcMakeNode(oldSr28North,'SR-28 · Nephi–Levan',sr28Mid);
+slcMakeNode(yubaSouthDot,'SR-28 · Yuba turnoff–Gunnison',sr28SouthMid);
+const sr28Total=sr28Gunnison.northMinutes+sr28Gunnison.southMinutes;
+for(const [a,b,path] of [['nephi',oldSr28North,sr28A],[oldSr28North,yubaTurnoff,sr28B],[yubaTurnoff,yubaSouthDot,sr28C],[yubaSouthDot,gunnison,sr28D]] as [string,string,MapPoint[]][])slcAddSegment(a,b,'State road',path,sr28Total*segmentLength(path)/segmentLength(sr28Full));
+slcAddSegment(yubaCountyJunction,yubaTurnoff,'County road',projectPath(centralInterstates.yuba.junctionToSr28 as LonLat[]),22);
+// Richfield home base and #539 are the same game intersection. Make the
+// I-70 corridor a single chain through the Fremont Indian destination and
+// US-89 junction, rather than three overlapping blue approaches.
+const centralI70Ids=['junction-i15-i70','fremont-indian','circleville-richfield-2','richfield-fremont-indian-1','richfield','salina'];
+const centralI70Old=new Set([...centralI70Ids,richExit,'cove-fort-salina-1','richfield-fremont-indian-2']);
+for(const segment of roadMapSegments.filter(s=>(s.road==='Freeway'&&centralI70Old.has(s.a)&&centralI70Old.has(s.b))||edgeKey(s.a,s.b)===edgeKey(richExit,'richfield')))slcRemoveSegment(segment);
+repairRetire([richExit],['richfield']);
+repairRetire(['cove-fort-salina-1'],['fremont-indian']);
+repairRetire(['richfield-fremont-indian-2'],['circleville-richfield-2']);
+installCentralMainline(centralI70Ids,centralInterstates.i70,70,{
+ 'fremont-indian':'Fremont Indian - SP',
+ 'circleville-richfield-2':'I-70 / US-89 · Sevier junction',
+ 'richfield-fremont-indian-1':'I-70 · south of Richfield',
+ 'richfield':'Richfield · I-70 / SR-120',
+ 'salina':'Salina · I-70 / US-89',
+},new Set(['junction-i15-i70']));
+knownBlackDotLocations.delete('richfield'); // Home-base marker is not a cone placement target.
+// Downtown's legacy destination approaches were parallel copies of the
+// real freeway. Collapse them into the one I-15/I-80 spine and preserve
+// the actual northern and southern I-80 merges as ordinary intersections.
+const downtown='salt-lake-city';
+const downtownSouth='interstate-access-salt-lake-city--salt-lake-city-bingham-canyon-mine-1--2';
+const obsoleteDowntown=[
+ 'interstate-access-salt-lake-city--salt-lake-city-bingham-canyon-mine-1--1',
+ 'interstate-access-salt-lake-city--salt-lake-city-spanish-fork-1--1',
+ 'interstate-access-park-city-salt-lake-city-2--salt-lake-city--1',
+ 'salt-lake-city-spanish-fork-1','salt-lake-city-spanish-fork-2'
+];
+const downtownFreeway=new Set(downtownMainline.segments.flatMap(s=>[s.a,s.b]));
+for(const segment of roadMapSegments.filter(s=>obsoleteDowntown.includes(s.a)||obsoleteDowntown.includes(s.b)||
+ (s.road==='Freeway'&&downtownFreeway.has(s.a)&&downtownFreeway.has(s.b)&&edgeKey(s.a,s.b)!==edgeKey(slcSouth,slcWest))
+)){
+ slcRemoveSegment(segment);
+}
+repairRetire(obsoleteDowntown,[downtown,downtownSouth,'sandy','draper','lehi',slcEast,slcSouth]);
+ucHubPoint(downtown,'Salt Lake City · I-15 / I-80 downtown',projectRoadPoint(downtownMainline.anchors[downtown] as LonLat));
+slcMakeNode(downtownSouth,'I-15 / I-80 · South downtown interchange',projectRoadPoint(downtownMainline.anchors[downtownSouth] as LonLat));
+for(const id of ['sandy','draper'] as const)ucHubPoint(id,spaces[id].name,projectRoadPoint(downtownMainline.anchors[id] as LonLat));
+for(const {a,b,coordinates,refs} of downtownMainline.segments){
+ const path=coordinates as LonLat[],minutes=path.slice(1).reduce((total,point,i)=>total+kilometers(path[i],point),0)/95*60;
+ slcAddSegment(a,b,'Freeway',projectPath(path),minutes,refs[0] as InterstateNumber);
+ auditedInterstateEdges.set(edgeKey(a,b),refs as InterstateNumber[]);
+}
+// Keep the real 600 North interchange, but make its very short downtown
+// street-to-SR-268 connector one board space, so a Temple Square driver
+// doesn't stop twice on the same city access.
+const templeShort=repairJoined('temple-square',templeNorthStreet,templeNorthFreeway);
+slcAddSegment('temple-square',templeNorthFreeway,'State road',templeShort.points,templeShort.minutes);
+repairRetire([templeNorthStreet],[templeNorthFreeway]);
 export const boardJunctionIds=new Set<string>(verifiedJunctionIds);
 const neighborsBySpace=new Map<string,(Edge&{to:string})[]>();
 for(const edge of edges)for(const [from,to] of [[edge.a,edge.b],[edge.b,edge.a]]){
@@ -2277,6 +2388,9 @@ if(coloradoShield)interstateRouteMarkers.push({route:'70',a:coloradoShield.a,b:c
 for(const segment of roadMapSegments.filter(s=>s.road==='Freeway'&&(s.a===bonnevilleExit||s.b===bonnevilleExit)))interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
 // The split I-84 segment only becomes freeway after leaving SR-102.
 for(const segment of roadMapSegments.filter(s=>s.road==='Freeway'&&(s.a===spikeI84Exit||s.b===spikeI84Exit)))interstateSegmentKeys.add(edgeKey(segment.a,segment.b));
+// Mark central Utah using actual shared mainline edges, not a retired
+// duplicate approach to a destination.
+interstateRouteMarkers.push({route:'70',a:'richfield-fremont-indian-1',b:'richfield',offsetX:-10,offsetY:-7});
 // Mark the previously unlabelled eastern corridors and the Salt Lake belt route.
 for(const route of [80,84,215] as const){
  const center=route===80?projectRoadPoint([-111.69,40.735]):route===84?projectRoadPoint([-111.66,41.03]):projectRoadPoint([-112.01,40.83]);
@@ -2289,6 +2403,18 @@ for(const route of [80,84,215] as const){
 // The freeway remains marked north of Brigham City, on its own centerline.
 const crowdedNorthShield=interstateRouteMarkers.find(m=>m.route==='15'&&[m.a,m.b].some(id=>['lagoon','kaysville','junction-i15-sr108'].includes(id)));
 if(crowdedNorthShield){crowdedNorthShield.a='brigham-city';crowdedNorthShield.b='tremonton';crowdedNorthShield.offsetX=-12;crowdedNorthShield.offsetY=-5;}
+export function roadRouteName(a:string,b:string,road:Road):string|undefined{
+ const key=edgeKey(a,b);
+ if(road==='Freeway'){
+  const refs=auditedInterstateEdges.get(key);
+  if(refs?.length)return refs.map(ref=>'I-'+ref).join(' / ');
+ }
+ if(road==='State road'){
+  if([a,b].includes(templeNorthFreeway)&&[a,b].includes('temple-square'))return 'SR-268 / 600 North';
+  if([a,b].includes(slcBangerterExit)&&[a,b].includes(slcBangerterWest))return 'SR-154 / Bangerter Highway';
+ }
+ return undefined;
+}
 export function isInterstateSegment(a:string,b:string){
  return interstateSegmentKeys.has(edgeKey(a,b))&&edges.some(edge=>edgeKey(edge.a,edge.b)===edgeKey(a,b)&&edge.road==='Freeway');
 }
@@ -2305,9 +2431,10 @@ export const destinationLocations=[
 export const destinations=cards.map(card=>({id:card.id,hub:destinationLocations[card.id-1],alternateHubs:card.id===41?['grand-canyon-south-rim']:card.id===37?[needlesStar]:[],type:card.id<=32?'easy' as StopType:card.id<=72?'hard' as StopType:'education' as StopType}));
 export function destinationHubs(destination:number|typeof destinations[number]){const selected=typeof destination==='number'?destinations.find(item=>item.id===destination):destination;return selected?[selected.hub,...selected.alternateHubs]:[]}
 export const homeBases=['st-george','richfield','blanding','provo','fillmore','salt-lake-city','ogden','logan'] as const;
-export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
+export type Player={name:string;bot:boolean;pos:string;homeBase:string;road:Road|null;lastRoadSegment?:{from:string;to:string;road:Road};cards:number[];visited:number[];cones:string[];hand:string[];skipTurns:number;extraTurns:number;passCount:number;roadCardDue:boolean;reservedRoadCard?:string;electricRoad:Road|null;doubleTurn:boolean;slowRoad:Road|null;token?:string};
 export type CardReveal={id:string;ownerSeat:number;recipientSeat:number;cardId:string};
-export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;submittedTriviaAnswer:string|null;questionDeadline:number|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
+export type TriviaResult=TriviaGrade&{cardId:number;question:string;response:string;timedOut:boolean};
+export type Game={players:Player[];turn:number;round:number;roll:number;left:number;phase:'lobby'|'cones'|'roll'|'move'|'relocate'|'question'|'trivia-result'|'destination-choice'|'event'|'hand'|'card-reveal'|'won';pending:number|null;pendingDestination:number|null;destinationChoiceReturnPhase:'move'|'roll'|'end'|null;pendingQuestion:string|null;submittedTriviaAnswer:string|null;questionDeadline:number|null;triviaResult?:TriviaResult|null;pendingScenario:string|null;pendingRoad:Road|null;roadChangeDot:string|null;roadChangeType:Road|null;coneToMove:string|null;coneMovedThisTurn:boolean;constructionChoiceMade:boolean;constructionPromptDismissed:boolean;roadChoicePending:boolean;cardDrawReturnPhase:'move'|'roll'|null;nextRollBonus:number;halveNextRoll:boolean;cardReveals:CardReveal[];scenarioDeck:string[];scenarioDiscard:string[];stock:number[];stopMix:StopMix;log:string[];winner:number|null;humans:number;online:boolean;host?:string;rev:number;connectedHumans?:number};
 export function edgeKey(a:string,b:string){return [a,b].sort().join('|')}
 export function isConstruction(g:Game,e:Edge){const key=edgeKey(e.a,e.b),to=(e as Edge & {to?:string}).to;return e.barrel||g.players.some(p=>p.cones.includes(key)||(!!to&&p.cones.includes(to)))}
 export function die(){return 1+Math.floor(Math.random()*6)}
@@ -2369,7 +2496,13 @@ export function hydrateGame(game:Game,validBlackDots?:ReadonlySet<string>){
  game.log??=[];for(const driver of game.players)recoverUnavailableRoad(game,driver);if(recoveredPosition)game.log=['Recovered an older save with an outdated map position; the affected driver returned to their home base.',...game.log].slice(0,40);
  if(recoveredBoisePosition||recoveredBoiseCone)game.log=['The Boise road was retired. Drivers on that road returned to the Idaho line, and affected construction cones were reassigned.',...game.log].slice(0,40);
  game.pendingQuestion??=game.pending===null?null:cards.find(c=>c.id===game.pending)?.questions[0]??null;
- game.submittedTriviaAnswer??=null;if(game.phase!=='question')game.submittedTriviaAnswer=null;
+ game.submittedTriviaAnswer??=null;if(game.phase!=='question')game.submittedTriviaAnswer=null;game.triviaResult??=null;
+ // Re-ask revised/unknown older prompts rather than grading a different question.
+ if(game.phase==='question'&&game.pending!==null){
+  const key=triviaKeyFor(game.pending,game.pendingQuestion);
+  if(!key){const fresh=revisedTriviaKeyFor(game.pending,game.pendingQuestion)??getTriviaKeys(game.pending)[0];if(fresh){game.pendingQuestion=fresh.question;game.submittedTriviaAnswer=null;game.questionDeadline=Date.now()+60000;}}
+  else if(game.submittedTriviaAnswer){const response=game.submittedTriviaAnswer;game.submittedTriviaAnswer=null;game.questionDeadline=Date.now()+60000;submitTriviaAnswer(game,response);}
+ }
  game.pendingDestination??=null;game.destinationChoiceReturnPhase??=null;game.cardReveals??=[];if(game.submittedTriviaAnswer)game.questionDeadline=null;else game.questionDeadline??=game.phase==='question'?Date.now()+60000:null;game.pendingScenario??=null;game.pendingRoad??=null;game.roadChangeDot??=null;game.roadChangeType??=null;game.coneToMove??=null;game.coneMovedThisTurn??=false;game.constructionChoiceMade??=false;game.constructionPromptDismissed??=false;game.roadChoicePending??=false;game.cardDrawReturnPhase??=null;game.nextRollBonus??=0;game.halveNextRoll??=false;
  if(game.roadChangeDot===oldGoshen)game.roadChangeDot=goshenStar;
  if(game.roadChangeDot===oldEphraim)game.roadChangeDot=snowStar;
@@ -2389,6 +2522,7 @@ function recoverUnavailableRoad(g:Game,p:Player){
  if(!p.road||neighbors(p.pos).some(e=>e.road===p.road))return;
  const previous=p.road;
  p.road=null;
+ delete p.lastRoadSegment;
  p.electricRoad=null;
  log(g,`${p.name} arrived at ${spaces[p.pos].name}, where ${previous} is unavailable. Choose an available road without drawing another card.`);
 }
@@ -2399,6 +2533,7 @@ function relocateDriver(g:Game,p:Player,to:string){
  // Every road at the new location is a free first choice, even if the
  // previously selected color also happens to be present there.
  p.road=null;
+ delete p.lastRoadSegment;
  // Keep an active mileage benefit only if the chosen departure road matches.
  log(g,`${p.name} was relocated to ${spaces[to].name}. Choose any connected road without drawing another card.`);
 }
@@ -2477,7 +2612,7 @@ export function changeRoad(g:Game,road:Road){
  if(!p.road){if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;p.road=road;log(g,`${p.name} chose ${road} for the first road.`);return;}
  const id=drawScenarioId(g);
  if(!id)throw Error('No scenario cards are available. Stay on this road for now.');
- p.road=road;p.roadCardDue=true;p.reservedRoadCard=id;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;
+ p.road=road;delete p.lastRoadSegment;p.roadCardDue=true;p.reservedRoadCard=id;g.roadChoicePending=false;g.roadChangeDot=null;g.roadChangeType=null;if(p.electricRoad&&p.electricRoad!==road)p.electricRoad=null;
  log(g,`${p.name} drew a scenario card to change to ${road}. Reveal it before rolling next turn.`);endTurn(g);
 }
 export function beginRoadChange(g:Game,to:string,road:Road){
@@ -2522,7 +2657,7 @@ export function cancelScenario(g:Game,cardId:string){
  if(!card||card.effect!=='cancel-event'||!p.hand.includes(cardId))throw Error('Choose a held birthday or Christmas card.');
  p.hand.splice(p.hand.indexOf(cardId),1);discardScenario(g,cardId);discardScenario(g,g.pendingScenario);log(g,`${p.name} cancelled the event with ${card.title}.`);g.pendingScenario=null;g.pendingRoad=null;g.phase=resumeAfterCard(g);
 }
-function startQuestion(g:Game,id:number){const card=cards.find(c=>c.id===id)!;g.pending=id;g.pendingDestination=null;g.destinationChoiceReturnPhase=null;g.submittedTriviaAnswer=null;g.pendingQuestion=card.questions[Math.floor(Math.random()*card.questions.length)]||'Share one thing you know about this place.';g.questionDeadline=Date.now()+60000;g.phase='question';g.left=0;log(g,`${g.players[g.turn].name} chose to play ${card.name}. Trivia starts now: 60 seconds.`)}
+function startQuestion(g:Game,id:number){const card=cards.find(c=>c.id===id)!;g.pending=id;g.pendingDestination=null;g.destinationChoiceReturnPhase=null;g.submittedTriviaAnswer=null;g.triviaResult=null;g.pendingQuestion=card.questions[Math.floor(Math.random()*card.questions.length)]||'Share one thing you know about this place.';g.questionDeadline=Date.now()+60000;g.phase='question';g.left=0;log(g,`${g.players[g.turn].name} chose to play ${card.name}. Trivia starts now: 60 seconds.`)}
 function askToPlayDestination(g:Game,id:number,returnPhase:'move'|'roll'|'end'){g.pendingDestination=id;g.destinationChoiceReturnPhase=returnPhase;g.phase='destination-choice';}
 function distanceOnRoad(from:string,to:string,road:Road){if(from===to)return 0;const queue:[string,number][]=[[from,0]],seen=new Set([from]);for(let i=0;i<queue.length;i++){const [id,n]=queue[i];for(const e of neighbors(id).filter(edge=>edge.road===road)){if(e.to===to)return n+1;if(!seen.has(e.to)){seen.add(e.to);queue.push([e.to,n+1]);}}}return Infinity}
 function maybeQuestionAtCurrentSpace(g:Game,returnPhase:'move'|'roll'|'end'='move'){const p=g.players[g.turn],id=p.cards.find(cardId=>!p.visited.includes(cardId)&&destinationHubs(cardId).includes(p.pos));if(id!==undefined){askToPlayDestination(g,id,returnPhase);return true}return false}
@@ -2534,7 +2669,8 @@ export function chooseDestination(g:Game,play:boolean){
  g.pendingDestination=null;g.destinationChoiceReturnPhase=null;
  if(returnPhase==='end'){endTurn(g);return;}
  g.phase=returnPhase;
- if(returnPhase==='move'){if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length))endTurn(g);}
+ if(returnPhase==='move'){// A blocked next dot is a construction decision, not an automatic end turn.
+ if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length&&!nearbyCones(g).length))endTurn(g);}
 }
 export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:ReadonlySet<string>=knownBlackDotLocations){
  if(g.phase!=='event'||!g.pendingScenario)throw Error('There is no immediate scenario to resolve.');
@@ -2568,6 +2704,14 @@ export function resolveScenario(g:Game,choice:string|undefined,validBlackDots:Re
 }
 export function nearbyCones(g:Game){const pos=g.players[g.turn].pos;return edges.filter(e=>(e.a===pos&&g.players.some(p=>p.cones.includes(e.b)||p.cones.includes(edgeKey(e.a,e.b))))||(e.b===pos&&g.players.some(p=>p.cones.includes(e.a)||p.cones.includes(edgeKey(e.a,e.b))))).map(e=>e.a===pos?e.b:e.a).filter((id,index,list)=>list.indexOf(id)===index);}
 export function dismissConstructionChoice(g:Game){if(g.phase!=='move'||!nearbyCones(g).length)throw Error('There is no nearby construction zone to dismiss.');g.constructionPromptDismissed=true;}
+export function reviewConstructionChoice(g:Game){if(g.phase!=='move'||!nearbyCones(g).length)throw Error('There is no nearby construction zone.');g.constructionPromptDismissed=false;}
+export function waitAtConstruction(g:Game){
+ if(g.phase!=='move'||!nearbyCones(g).length)throw Error('Stop next to a construction cone before waiting.');
+ const driver=g.players[g.turn];
+ log(g,`${driver.name} waited beside the construction cone. Roll again on the next turn.`);
+ endTurn(g);
+}
+
 export function passConstruction(g:Game,dotId:string,cardId?:string){
  const p=g.players[g.turn],edge=edges.find(item=>(item.a===p.pos&&item.b===dotId)||(item.b===p.pos&&item.a===dotId));
  if(g.phase!=='move'||!edge||!nearbyCones(g).includes(dotId))throw Error('Choose a construction zone beside your current dot.');
@@ -2625,11 +2769,12 @@ export function roll(g:Game,value=die()){
 }
 export function move(g:Game,to:string,consumeSavedPass=true,stopAtDestination=true){
  const e=allowed(g).find(e=>e.to===to);if(!e)throw Error('That space is not available on this roll.');
- const p=g.players[g.turn],cost=moveCost(g,e);if(consumeSavedPass&&isConstruction(g,e)&&g.roll!==5&&p.passCount>0)p.passCount--;p.pos=to;if(p.electricRoad&&p.electricRoad!==e.road)p.electricRoad=null;p.road=e.road;g.left=Math.max(0,g.left-cost);g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;
+ const p=g.players[g.turn],cost=moveCost(g,e);if(consumeSavedPass&&isConstruction(g,e)&&g.roll!==5&&p.passCount>0)p.passCount--;p.lastRoadSegment={from:p.pos,to,road:e.road};p.pos=to;if(p.electricRoad&&p.electricRoad!==e.road)p.electricRoad=null;p.road=e.road;g.left=Math.max(0,g.left-cost);g.constructionChoiceMade=false;g.constructionPromptDismissed=false;g.roadChoicePending=false;
  const destination=p.cards.find(id=>!p.visited.includes(id)&&destinationHubs(id).includes(to));
  if(destination&&stopAtDestination){askToPlayDestination(g,destination,'move');return;}
  if(to===p.homeBase&&p.visited.length===p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
- if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length))endTurn(g);
+ // A blocked next dot is a construction decision, not an automatic end turn.
+ if(g.left<=0||(!allowed(g).length&&!roadChangeOptions(g).length&&!nearbyCones(g).length))endTurn(g);
 }
 export const triviaAnswerMaxLength=500;
 export function submitTriviaAnswer(g:Game,response:string){
@@ -2637,26 +2782,48 @@ export function submitTriviaAnswer(g:Game,response:string){
  if(g.submittedTriviaAnswer!==null)throw Error('Your answer has already been submitted.');
  if(g.questionDeadline===null||Date.now()>=g.questionDeadline)throw Error('The trivia timer has expired.');
  if(typeof response!=='string'||!response.trim()||response.length>triviaAnswerMaxLength)throw Error('Enter an answer of 1–500 characters.');
- // Record the answer before stopping the clock so it is visible to the group
- // and preserved when the room is rejoined. The supplied cards have no key.
- g.submittedTriviaAnswer=response.trim();g.questionDeadline=null;
+ const key=triviaKeyFor(g.pending,g.pendingQuestion);
+ if(!key)throw Error('This question changed. Refresh the game for the current question.');
+ const grade=gradeTriviaAnswer(key,response.trim());
+ // Award or replace immediately, with no player-supplied correctness flag.
+ // Keep the active turn while the player reads the automatically graded result.
+ g.triviaResult={...grade,cardId:g.pending,question:key.question,response:response.trim(),timedOut:false};
+ g.questionDeadline=null;
+ settleTrivia(g,grade.passed);
+ g.phase='trivia-result';
 }
-export function answer(g:Game,correct:boolean){
+export function expireTriviaQuestion(g:Game){
+ if(g.phase!=='question'||g.pending===null||g.questionDeadline===null||Date.now()<g.questionDeadline)throw Error('The trivia timer has not expired.');
+ const key=triviaKeyFor(g.pending,g.pendingQuestion);
+ if(!key){answer(g,false);return;}
+ g.triviaResult={matched:0,required:key.required,percent:0,passed:false,expected:key.answer,cardId:g.pending,question:key.question,response:'',timedOut:true};
+ settleTrivia(g,false);g.phase='trivia-result';
+}
+// Apply the card award/replacement exactly once before leaving the question.
+function settleTrivia(g:Game,correct:boolean){
  if(g.phase!=='question'||g.pending===null)throw Error('No destination question is waiting.');
  const p=g.players[g.turn],id=g.pending;if(g.questionDeadline!==null&&Date.now()>=g.questionDeadline)correct=false;
- if(correct){p.visited.push(id);log(g,`${p.name} answered correctly and collected ${spaces[p.pos].name}!`);}
+ if(correct){if(!p.visited.includes(id))p.visited.push(id);log(g,`${p.name} answered correctly and collected ${spaces[p.pos].name}!`);}
  else{
   const index=p.cards.indexOf(id),type=destinations.find(d=>d.id===id)?.type;
   const replacement=g.stock.findIndex(next=>destinations.find(d=>d.id===next)?.type===type);
-  if(index>=0&&replacement>=0){
-   p.cards[index]=g.stock.splice(replacement,1)[0];
-   log(g,`${p.name} missed the question and drew a new destination of the same type.`);
-  }else log(g,`${p.name} missed the question. No matching destination cards are left, so this stop stays on the itinerary for another try.`);
+  if(index>=0&&replacement>=0){p.cards[index]=g.stock.splice(replacement,1)[0];log(g,`${p.name} missed the question and drew a new destination of the same type.`);}
+  else log(g,`${p.name} missed the question. No matching destination cards are left, so this stop stays on the itinerary for another try.`);
  }
-
  g.pending=null;g.pendingQuestion=null;g.submittedTriviaAnswer=null;g.questionDeadline=null;
+}
+function finishTriviaTurn(g:Game){
+ const p=g.players[g.turn];
  if(p.pos===p.homeBase&&p.visited.length===p.cards.length&&p.cards.length){g.phase='won';g.winner=g.turn;log(g,`${p.name} reached home and wins the Tour of Utah!`);return;}
  endTurn(g);
+}
+export function continueTrivia(g:Game){
+ if(g.phase!=='trivia-result'||!g.triviaResult)throw Error('No graded trivia result is waiting.');
+ g.triviaResult=null;finishTriviaTurn(g);
+}
+// Internal bot/simulation path. The player API never accepts a correctness flag.
+export function answer(g:Game,correct:boolean){
+ settleTrivia(g,correct);g.triviaResult=null;finishTriviaTurn(g);
 }
 function distance(from:string,target:string){const queue:[string,number][]=[[from,0]];const seen=new Set([from]);for(let i=0;i<queue.length;i++){let [id,n]=queue[i];if(id===target)return n;for(const e of neighbors(id))if(!seen.has(e.to)){seen.add(e.to);queue.push([e.to,n+1]);}}return Infinity;}
 export function botTurn(g:Game,validBlackDots:ReadonlySet<string>=knownBlackDotLocations){
@@ -2675,6 +2842,7 @@ export function botTurn(g:Game,validBlackDots:ReadonlySet<string>=knownBlackDotL
  if(g.phase==='hand'){const incoming=g.pendingScenario;if(incoming)discardHeldCard(g,g.players[g.turn].hand[0]??incoming);return;}
  if(g.phase==='relocate'){const used=new Set(g.players.flatMap(player=>player.cones));const open=[...validBlackDots].find(id=>!used.has(id));if(open)relocateCone(g,open,validBlackDots);return;}
  if(g.phase==='question'){answer(g,true);return;}
+ if(g.phase==='trivia-result'){continueTrivia(g);return;}
  const turn=g.turn;const p=g.players[turn];const targets=p.cards.filter(id=>!p.visited.includes(id)).map(id=>destinationHubs(id).sort((a,b)=>distance(p.pos,a)-distance(p.pos,b))[0]);if(!targets.length)targets.push(p.homeBase);
  const target=targets.sort((a,b)=>distance(p.pos,a)-distance(p.pos,b))[0];
  if(target===p.pos){

@@ -13,8 +13,8 @@ assert.match(tooltip,/role="tooltip" class="road-dot-hover-card"/);assert.match(
 const route=(ids:string[],road:string)=>{for(let i=1;i<ids.length;i++)assert.ok(neighbors(ids[i-1]).some(e=>e.to===ids[i]&&e.road===road),ids.slice(i-1,i+1).join(' -> '))};
 route(['tooele-dugway-1','junction-sr73-faust','camp-floyd','spanish-fork-camp-floyd-4','spanish-fork-camp-floyd-3','interstate-access-spanish-fork-camp-floyd-2--spanish-fork-camp-floyd-3--1'],'State road');
 route(['beaver-fillmore-2','meadow-lava-tubes','fillmore'],'Freeway');
-route(['junction-i15-i70','cove-fort-salina-1','interstate-access-richfield--richfield-cove-fort-1--1','salina'],'Freeway');
-route(['interstate-access-richfield--richfield-cove-fort-1--1','richfield'],'State road');
+route(['junction-i15-i70','fremont-indian','circleville-richfield-2','richfield-fremont-indian-1','richfield','salina'],'Freeway');
+route(['richfield','richfield-loa-1'],'State road');
 route(['ely-baker-3','milford-baker-6','baker-delta-1'],'Highway');
 route(['milford-baker-5','baker','milford-baker-6'],'State road');
 route(['sr95-junction-natural-bridges--natural-bridges-rainbow-bridge-1--2','natural-bridges-blanding-1','natural-bridges-blanding-2','us191-junction-natural-bridges-blanding-2--blanding--1'],'State road');
