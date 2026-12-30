@@ -1,3 +1,4 @@
+import { clientKey, createThrottle, readJsonObject, RequestError } from "../../../lib/request-security";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { rooms } from "../../../db/schema";
@@ -45,12 +46,35 @@ function makeCode() {
   return Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => alphabet[byte % alphabet.length]).join("");
 }
 
+const roomActions = new Set(["create", "join", "get", "expire-question", "dismiss-card-reveal", "start", "bot", "cone", "begin-cone-move", "pass-construction", "dismiss-construction", "review-construction", "wait-construction", "choose-destination", "begin-road-change", "confirm-road-change", "keep-card-private", "show-card", "stay-road", "relocate-cone", "switch-road", "play-change-road", "play-construction-pass", "discard-held", "resolve-scenario", "cancel-scenario", "roll", "move", "end", "submit-trivia-answer", "continue-trivia", "answer"]);
+const allowRoomCreation = createThrottle(12, 60_000);
+const allowRoomJoin = createThrottle(80, 60_000);
+
+function validateAction(value: Record<string, unknown>): Action {
+  if (typeof value.action !== "string" || !roomActions.has(value.action)) throw new RequestError(400, "Invalid action.");
+  for (const [key, limit] of Object.entries({ name: 128, code: 6, token: 64, to: 200, edge: 400, targetEdge: 400, road: 32, scenarioId: 200, choice: 200, revealId: 200, triviaAnswer: 4000 })) {
+    const field = value[key];
+    if (field !== undefined && (typeof field !== "string" || field.length > limit)) throw new RequestError(400, "Invalid request.");
+  }
+  if (value.stopMix !== undefined && (!value.stopMix || typeof value.stopMix !== "object" || Array.isArray(value.stopMix))) throw new RequestError(400, "Invalid stop mix.");
+  if (value.action !== "create" && value.action !== "join" && (typeof value.token !== "string" || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value.token))) throw new RequestError(403, "Join this room before playing.");
+  return value as Action;
+}
+
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as Action;
+    const body = validateAction(await readJsonObject(req, 8 * 1024));
+    if (body.action === "create" && !allowRoomCreation(clientKey(req))) return response({ error: "Too many room creation attempts. Try again in a minute." }, 429);
+    if (body.action === "join" && !allowRoomJoin(clientKey(req))) return response({ error: "Too many join attempts. Try again in a minute." }, 429);
     return await roomAction(body);
   } catch (error) {
-    return response({ error: error instanceof Error ? error.message : "Unable to update the game." }, 400);
+    if (error instanceof RequestError) return response({ error: error.message }, error.status);
+    // Database errors can contain SQL, bind parameters, and private game state.
+    if (!(error instanceof Error) || error.name !== "Error" || error.cause !== undefined) {
+      console.error("Game request failed", error instanceof Error ? error.name : "UnknownError");
+      return response({ error: "Unable to update the game." }, 503);
+    }
+    return response({ error: error.message }, 400);
   }
 }
 
