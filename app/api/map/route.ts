@@ -16,6 +16,7 @@ export async function GET() {
     }
     return Response.json({ settings: stored ? { ...defaultMapSettings, ...stored, positions: { ...defaultMapSettings.positions, ...stored.positions }, labelPositions } : defaultMapSettings, updated: row?.updated ?? null }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : 'Unable to read the shared map.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    console.error('Map read failed', error instanceof Error ? error.name : 'UnknownError');
+    return Response.json({ error: 'Unable to read the shared map.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }
